@@ -1,0 +1,16 @@
+# MaestrIA — Plataforma de Governança BIM, Padronização ISO/ABNT e Auditoria LO
+
+Repositório organizado contendo a **Política de Projetos MaestrIA**, o **POP de Projeto BIM (com trilha 100% gratuita e prints)**, **Skills/Prompts Universais v2.2**, **Automação CAD/AutoLISP**, **Motor Python de Clash Detection 3D & Validação Stage-Gate (6/6 Gates)** e o pacote validado **SLMB / UEG (`RF.14` — `0` Clashes Críticos — `LO`)**.
+
+## Estrutura Ordenada do Repositório
+
+- **`00-politica-e-pop/`** — Política de Projetos MaestrIA, POP BIM (com prints de FreeCAD BIM, Blender+Bonsai, QCAD/LibreCAD e Online 3D Viewer) e Árvore Horizontal/Vertical v2.2.
+- **`01-skills-e-prompts/`** — Habilidade `.skill` (`padronizacao-pranchas-iso/SKILL.md`), skill 3D (`desenho-tecnico-3d`) e `pranchas-iso-master-prompt.md` (compatível com qualquer IA).
+- **`02-automacao-cad/`** — AutoLISP `UEG_PageSetup_ISO_PorAba.lsp` (comando `UEG_ISO_LO`), `UEG_ISO128_CTB_Spec.json` e `dwg_dxf_converter.py`.
+- **`03-scripts-bim-clash/`** — `clash_detection_3d.py` (v2.0 SI metros + luvas NBR), `corrigir_hid_clashes_ifc.py` (`RF.13 → RF.14`) e `fluxo_validacao_iso_lo.py` (`Gates 0 a 5`).
+- **`04-projetos/SLMB-UEG/`** — Memorial Descritivo ISO atualizado, Relatório Consolidado, **HTML Interativo de Validação (`fluxo-interativo-validacao-iso-lo.html`)**, **Visualizador 3D Local (`visualizador_3d_auditoria_slmb.html`)**, `MANIFESTO_ATUAL.json`, `relatorio_clash_3d_rf14.json`, `validacao_fluxo_gates_lo.json` e DXFs `LO`.
+- **`05-plugins-nuvem/`** — Plugins `google-drive-bridge` e `office-onedrive-bridge` (incluindo `sync_atual_onedrive.py` via `$MS_GRAPH_TOKEN`).
+
+## Responsável Técnico (RT)
+**JOSEJANE BUENO FAGUNDES** — Engenheiro Civil — **CREA-GO 17852/D-GO** (`RNP 1008914959`)
+**Resultado da Validação Automatizada (`RF.14`):** `APROVADO_LO_0_GAPS_BLOQUEANTES (6/6 Gates | 0 Clashes Críticos | 58 Aberturas/Luvas NBR)`

@@ -1,0 +1,115 @@
+{
+  "status_final": "APROVADO_LO_0_GAPS_BLOQUEANTES",
+  "total_gates": 6,
+  "gates_aprovados": 6,
+  "gates": [
+    {
+      "gate": "GATE 0",
+      "title": "Topo da Arvore (Projeto + Memorial ISO + Gestao PMBOK/ISO 21502)",
+      "status": "APROVADO",
+      "details": {
+        "projeto": "Hospital Escola Veterinário — UEG Câmpus São Luís de Montes Belos (SLMB)",
+        "arvore_v2_2": true,
+        "skill_v2_2": true,
+        "prompt_v2_2": true
+      }
+    },
+    {
+      "gate": "GATE 1",
+      "title": "Carimbo UEG/GEINFRA + RT/CREA-GO + Validacao EdiLabs OK-02",
+      "status": "APROVADO",
+      "details": {
+        "nome": "JOSEJANE BUENO FAGUNDES",
+        "titulo": "ENGENHEIRO CIVIL",
+        "crea_go": "17852/D-GO",
+        "rnp": "1008914959",
+        "validacao_estrutural": "EdiLabs — Esforços e Armação Verificados (OK-02)"
+      }
+    },
+    {
+      "gate": "GATE 2",
+      "title": "Completude Multidisciplinar da Pasta SLMB (Todas as Disciplinas)",
+      "status": "APROVADO",
+      "details": {
+        "total_pastas_disciplinas": 19,
+        "disciplinas": [
+          "02_PROJETOS_FINAIS_ASSINADOS",
+          "03_ILUMINACAO_EXTERNA",
+          "04_CALCADAS_E_PAVIMENTACAO",
+          "05_DWG_E_MODELO_3D",
+          "1. Levantamento planialtimétrico",
+          "2. Implantação arquitetura",
+          "3. Arquitetura",
+          "4. Sondagem",
+          "5. Estrutura de concreto e fundação",
+          "6. Estrutura metálica",
+          "7. Hidrossanitário",
+          "8. Incêndio",
+          "9. Ar condicionado",
+          "10. Eletrico",
+          "11. Iluminação externa (ART)",
+          "12. Cabeamento estruturado",
+          "13. Gases",
+          "14. SPDA",
+          "15. Pavimentação (ART)"
+        ]
+      }
+    },
+    {
+      "gate": "GATE 3",
+      "title": "Padronizacao CAD/ISO (DXFs LO, ISO 3098, EXTMIN/EXTMAX, AutoLISP & CTB)",
+      "status": "APROVADO",
+      "details": {
+        "dxfs": [
+          {
+            "file": "PRANCHAS_D20_D21_UEG_A0_R07_REV04_LO_ISO.dxf",
+            "iso3098_ok": true,
+            "bad_heights": [],
+            "extmin_extmax_ok": true,
+            "lo_banner_clean": true,
+            "bad_banners": []
+          },
+          {
+            "file": "UEG_SLMB_VO05C3_D-03_PLANTA_LOC_LO_ISO.dxf",
+            "iso3098_ok": true,
+            "bad_heights": [],
+            "extmin_extmax_ok": true,
+            "lo_banner_clean": true,
+            "bad_banners": []
+          }
+        ],
+        "autolisp_pagesetup": true,
+        "ctb_iso128": true
+      }
+    },
+    {
+      "gate": "GATE 4",
+      "title": "Modelo 3D BIM/IFC RF.14 (Familias, 16 Disciplinas, Luvas NBR 6118 & 0 Clashes)",
+      "status": "APROVADO",
+      "details": {
+        "ifc": "RF.14_SLMB_COMPLETO_HID_CLASH_FREE_LO.ifc",
+        "unit": "mm",
+        "elements": 1000,
+        "critical_clashes": 0,
+        "high_clashes": 0,
+        "validated_structural_sleeves": 58,
+        "expected_pavement_contacts": 2202,
+        "families_ok": true,
+        "systems_16_ok": true,
+        "pset_rt_ok": true,
+        "ilu_style_ok": true,
+        "voids_ok": true
+      }
+    },
+    {
+      "gate": "GATE 5",
+      "title": "Governanca ISO 19650 (Manifesto SHA-256 RF.14 + Viewer 3D + Relatorio)",
+      "status": "APROVADO",
+      "details": {
+        "ultima_versao_manifesto": "RF.14_SLMB_COMPLETO_HID_CLASH_FREE_LO.ifc",
+        "viewer_3d_ok": true,
+        "relatorio_ok": true
+      }
+    }
+  ]
+}

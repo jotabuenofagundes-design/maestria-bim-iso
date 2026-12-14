@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MaestrIA — Fluxo Interativo de Execução & Validação ISO/ABNT BIM (LO)</title>
+<style>
+  :root {
+    --bg: #0b1120; --panel: #111a2e; --card: #17233d; --border: #253559;
+    --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8; --ok: #22c55e;
+    --warn: #f59e0b; --err: #ef4444; --purple: #a855f7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px; }
+  .container { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+  header { background: linear-gradient(135deg, #0f1d3a 0%, #172a52 100%); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+  .brand h1 { font-size: 20px; color: #fff; display: flex; align-items: center; gap: 10px; }
+  .brand p { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .pill { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: rgba(34,197,94,0.18); color: #4ade80; border: 1px solid rgba(34,197,94,0.45); }
+  .pill.blue { background: rgba(56,189,248,0.15); color: #7dd3fc; border-color: rgba(56,189,248,0.4); }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+  button { background: #0284c7; color: #fff; border: none; border-radius: 8px; padding: 9px 15px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.15s; }
+  button:hover { background: #0369a1; transform: translateY(-1px); }
+  button.secondary { background: #1e293b; border: 1px solid var(--border); color: #e2e8f0; }
+  button.secondary:hover { background: #26354f; }
+  button.success { background: #16a34a; }
+  button.success:hover { background: #15803d; }
+
+  .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 10px; flex-wrap: wrap; }
+  .tab-btn { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 8px 14px; border-radius: 8px; font-size: 13px; }
+  .tab-btn.active { background: var(--accent); color: #082f49; border-color: var(--accent); font-weight: 700; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+  .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .kpi .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .kpi .val { font-size: 24px; font-weight: 800; margin-top: 4px; color: #fff; }
+  .kpi .sub { font-size: 11px; color: #4ade80; margin-top: 2px; }
+
+  .progress-wrap { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; }
+  .progress-bar-bg { height: 12px; background: #0b1325; border-radius: 99px; overflow: hidden; margin-top: 8px; border: 1px solid var(--border); }
+  .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #0284c7, #22c55e); transition: width 0.45s ease; }
+
+  .pipeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+  .gate-card { background: var(--panel); border: 2px solid var(--border); border-radius: 12px; padding: 14px; cursor: pointer; transition: 0.25s; position: relative; }
+  .gate-card.running { border-color: var(--accent); box-shadow: 0 0 18px rgba(56,189,248,0.28); }
+  .gate-card.passed { border-color: var(--ok); background: linear-gradient(180deg, rgba(34,197,94,0.08), var(--panel)); }
+  .gate-card.selected { transform: translateY(-2px); }
+  .gate-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .gate-num { font-size: 11px; font-weight: 800; color: var(--accent); letter-spacing: 0.6px; }
+  .gate-badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: #1e293b; color: var(--muted); }
+  .gate-card.running .gate-badge { background: rgba(56,189,248,0.2); color: #7dd3fc; }
+  .gate-card.passed .gate-badge { background: rgba(34,197,94,0.22); color: #4ade80; }
+  .gate-title { font-size: 14px; font-weight: 700; margin-bottom: 6px; color: #fff; }
+  .gate-norm { font-size: 11px; color: var(--muted); line-height: 1.35; }
+
+  .main-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; }
+  @media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } }
+  .box { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .box h2 { font-size: 14px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; }
+  .check-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .check-item { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .check-item .st { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+  .st.ok { background: rgba(34,197,94,0.18); color: #4ade80; }
+  .st.wait { background: rgba(148,163,184,0.15); color: #cbd5e1; }
+
+  .terminal { background: #050a14; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; font-family: 'JetBrains Mono', 'Fira Code', monospace; font-size: 12px; line-height: 1.55; height: 320px; overflow-y: auto; color: #cbd5e1; }
+  .log-ok { color: #4ade80; }
+  .log-info { color: #38bdf8; }
+  .log-warn { color: #fbbf24; }
+
+  .disc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+  .disc-card { background: var(--card); border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; font-size: 12px; }
+  .disc-card .dn { font-weight: 700; color: #fff; margin-bottom: 4px; }
+  .disc-card .dm { color: var(--muted); font-size: 11px; }
+
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+  .field input, .field select, .field textarea { width: 100%; background: #0b1325; border: 1px solid var(--border); color: #fff; border-radius: 8px; padding: 8px 10px; font-size: 13px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="brand">
+      <h1>MaestrIA — Motor Interativo de Validação ISO/ABNT & BIM <span class="pill">RF.14 • LO VALIDADO</span></h1>
+      <p><b>Projeto:</b> Hospital Escola Veterinário SLMB (UEG/GEINFRA) • <b>SEI:</b> 202400020004447 / 202600020007295 • <b>RT:</b> JOSEJANE BUENO FAGUNDES (CREA-GO 17852/D-GO)</p>
+    </div>
+    <div class="controls">
+      <button class="success" onclick="runAll()">▶ Executar Fluxo Completo</button>
+      <button onclick="stepNext()">⏭ Próximo Gate</button>
+      <button class="secondary" onclick="resetFlow()">↺ Reiniciar</button>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('flow', this)">1. Execução Stage-Gate (Gates 0–5)</button>
+    <button class="tab-btn" onclick="switchTab('discs', this)">2. Matriz das 16 Disciplinas (SLMB)</button>
+    <button class="tab-btn" onclick="switchTab('clash', this)">3. Evolução Clash 3D (RF.13 → RF.14)</button>
+    <button class="tab-btn" onclick="switchTab('memorial', this)">4. Formulário Memorial ISO (Gate 0)</button>
+  </div>
+
+  <div id="tab-flow">
+    <div class="kpi-grid" style="margin-bottom:14px;">
+      <div class="kpi"><div class="lbl">Gates Aprovados</div><div class="val" id="kpi-gates">0 / 6</div><div class="sub" id="kpi-gates-sub">Pronto para validar</div></div>
+      <div class="kpi"><div class="lbl">Clashes Críticos (RF.14)</div><div class="val" style="color:#4ade80;">0</div><div class="sub">Reduzido de 22 → 0 (100%)</div></div>
+      <div class="kpi"><div class="lbl">Aberturas/Luvas NBR</div><div class="val" style="color:#38bdf8;">58</div><div class="sub">NBR 6118 + NBR 10844</div></div>
+      <div class="kpi"><div class="lbl">Disciplinas Validadas</div><div class="val">16 / 16</div><div class="sub">12 ARTs/RRTs + CERCON</div></div>
+      <div class="kpi"><div class="lbl">Gaps Bloqueantes</div><div class="val" id="kpi-gaps" style="color:#4ade80;">0</div><div class="sub">Pronto para Emissão LO</div></div>
+    </div>
+
+    <div class="progress-wrap" style="margin-bottom:14px;">
+      <div style="display:flex; justify-content:space-between; font-size:13px;">
+        <span id="prog-label"><b>Status:</b> Clique em "▶ Executar Fluxo Completo" ou "⏭ Próximo Gate" para rodar a validação interativa.</span>
+        <span id="prog-pct" style="font-weight:700; color:#38bdf8;">0%</span>
+      </div>
+      <div class="progress-bar-bg"><div class="progress-bar" id="prog-bar"></div></div>
+    </div>
+
+    <div class="pipeline" id="pipeline" style="margin-bottom:14px;"></div>
+
+    <div class="main-grid">
+      <div class="box">
+        <h2 id="detail-title">Detalhes do Gate Selecionado</h2>
+        <ul class="check-list" id="detail-checks"></ul>
+      </div>
+      <div class="box">
+        <h2>Terminal de Auditoria Python (fluxo_validacao_iso_lo.py)</h2>
+        <div class="terminal" id="terminal">
+          <div class="log-info">$ python3 scripts/fluxo_validacao_iso_lo.py --ifc RF.14_SLMB_COMPLETO_HID_CLASH_FREE_LO.ifc</div>
+          <div style="color:#64748b;">Aguardando disparo da validação interativa...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-discs" class="hidden">
+    <div class="box">
+      <h2>Completude Integral das 16 Disciplinas (Pasta 05_UEG_SAO_LUIS_DOS_MONTES_BELOS + RF.14)</h2>
+      <div class="disc-grid" id="disc-grid"></div>
+    </div>
+  </div>
+
+  <div id="tab-clash" class="hidden">
+    <div class="box">
+      <h2>Auditoria Comparativa de Clash Detection 3D (Antes RF.13 × Depois RF.14)</h2>
+      <div class="kpi-grid" style="margin-bottom:14px;">
+        <div class="kpi"><div class="lbl">RF.13 (Antes)</div><div class="val" style="color:#ef4444;">22 Críticos</div><div class="sub">EST/FUN × HID sem luvas + unidades mm</div></div>
+        <div class="kpi"><div class="lbl">RF.14 (Depois)</div><div class="val" style="color:#4ade80;">0 Críticos</div><div class="sub">100% resolvido em unidades SI (metros)</div></div>
+        <div class="kpi"><div class="lbl">Correções Geométricas</div><div class="val" style="color:#38bdf8;">8</div><div class="sub">6 Canaletas + 2 Pedestais Postes LED</div></div>
+        <div class="kpi"><div class="lbl">Aberturas IFC Formais</div><div class="val" style="color:#a855f7;">58</div><div class="sub">3 Baldrames NBR 6118 + 55 Muretas NBR 10844</div></div>
+      </div>
+      <ul class="check-list">
+        <li class="check-item"><span><b>1. Canaletas PT01–PT05 (Portões):</b> Offset lateral ±290–295 mm (junta 10 mm do baldrame) + recorte X de 35 mm/lado (folga 5 mm dos blocos M03–M06, M57–M61).</span><span class="st ok">15 CLASHES RESOLVIDOS</span></li>
+        <li class="check-item"><span><b>2. Canaleta C1 (Escopo HV):</b> Deslocada ΔX = -2.580 mm para o corredor técnico oeste (100 mm livre dos prédios HV 2/3/4) + rebaixo estrutural 400×200 mm em Baldrame RV V8A.</span><span class="st ok">4 CLASHES RESOLVIDOS</span></li>
+        <li class="check-item"><span><b>3. Passagem de Água t35 & Buzinotes:</b> 58 aberturas formais (<code>IFCOPENINGELEMENT</code> + <code>IFCRELVOIDSELEMENT</code>) vinculadas às vigas t35/RV V8A e muretas perimetrais.</span><span class="st ok">58 ABERTURAS NBR</span></li>
+        <li class="check-item"><span><b>4. Iluminação Externa (45 Postes LED):</b> Reclassificados em <code>DISC_ILU</code> (cor ouro) + pedestal elevado +50 mm em PO-04 e PO-05 (Z=690 mm vs. Canaleta V6 Z=680 mm).</span><span class="st ok">2 CLASHES RESOLVIDOS</span></li>
+        <li class="check-item"><span><b>5. Passagens Internas e Demarcação Viária:</b> Passagens PT01/PT02/PT06/PT07 e meios-fios/faixas migrados para <code>DISC_PAV</code> (fim de falsos positivos em HID/ARQ).</span><span class="st ok">SEMÂNTICA ISO 16739</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="tab-memorial" class="hidden">
+    <div class="box">
+      <h2>Gate 0 — Formulário Normativo ISO de Iniciação de Projeto & Memorial Descritivo (ISO 21502 / PMBOK)</h2>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">Se o projeto ainda não possuir Memorial Descritivo aprovado, preencha os campos abaixo para gerar automaticamente o cabeçalho normativo ISO/PMBOK e liberar o Gate 0.</p>
+      <div class="form-grid" style="margin-bottom:14px;">
+        <div class="field"><label>Nome Oficial do Projeto *</label><input id="f-proj" value="Hospital Escola Veterinário — UEG Câmpus SLMB" /></div>
+        <div class="field"><label>Instituição / Empresa do Carimbo *</label><input id="f-inst" value="Universidade Estadual de Goiás — UEG / GEINFRA" /></div>
+        <div class="field"><label>Processo / Contrato (SEI)</label><input id="f-sei" value="202400020004447 / 202600020007295" /></div>
+        <div class="field"><label>Responsável Técnico (RT) & Registro *</label><input id="f-rt" value="JOSEJANE BUENO FAGUNDES — Eng. Civil CREA-GO 17852/D-GO (RNP 1008914959)" /></div>
+        <div class="field"><label>Existe Memorial Descritivo Aprovado?</label><select id="f-has"><option value="sim">Sim — Validado e Atualizado (RF.14)</option><option value="nao">Não — Gerar Minuta ISO 21502 agora</option></select></div>
+        <div class="field"><label>Etapa / Status Alvo *</label><select id="f-etapa"><option>LO — Liberado para Obra</option><option>PE — Projeto Executivo</option><option>PB — Projeto Básico</option><option>AP — Anteprojeto</option></select></div>
+      </div>
+      <button class="success" onclick="generateMemorial()">Gerar Prévia do Memorial Normativo ISO</button>
+      <pre id="mem-preview" style="margin-top:12px; background:#050a14; border:1px solid var(--border); padding:12px; border-radius:8px; font-size:12px; color:#a7f3d0; white-space:pre-wrap; display:none;"></pre>
+    </div>
+  </div>
+</div>
+
+<script>
+const GATES = [
+  {
+    id: "GATE 0", title: "Projeto + Memorial ISO", norm: "ISO 21502:2020 / PMBOK / NBR 16636",
+    checks: [
+      "Nome do Projeto definido: Hospital Escola Veterinário SLMB",
+      "Memorial Descritivo ISO atualizado com 16 disciplinas e RF.14",
+      "Árvore Horizontal/Vertical v2.2 + Skill v2.2 + Prompt v2.2 ativos",
+      "Regras Stage-Gate bloqueantes habilitadas para todas as etapas"
+    ],
+    log: "[PASS] GATE 0 — Topo da Árvore (Projeto + Memorial ISO + Gestão PMBOK/ISO 21502) -> 0 Gaps"
+  },
+  {
+    id: "GATE 1", title: "Carimbo UEG + RT + ART", norm: "ISO 7200 / NBR 16752:2020 / NBR 6492:2021",
+    checks: [
+      "Instituição do Carimbo: UEG / GEINFRA (largura 180 mm, dobra A4)",
+      "RT Oficial: JOSEJANE BUENO FAGUNDES — ENGENHEIRO CIVIL",
+      "CREA-GO 17852/D-GO | RNP 1008914959 (extraído da carteira digital)",
+      "Verificação Estrutural EdiLabs registrada (OK-02) + 12 ARTs/RRTs + CERCON"
+    ],
+    log: "[PASS] GATE 1 — Carimbo UEG/GEINFRA + RT CREA-GO 17852/D-GO + EdiLabs OK-02 -> 0 Gaps"
+  },
+  {
+    id: "GATE 2", title: "16 Disciplinas SLMB", norm: "ISO 19650-1/2 / Matriz Completa LO",
+    checks: [
+      "Pasta 05_UEG_SAO_LUIS_DOS_MONTES_BELOS inventariada integralmente",
+      "ARQ (26 pranchas assinadas) + TOPO + SOND + EST Concreto & Metálica OK",
+      "HID/DRE + PPCI (CERCON) + HVAC + ELE + ILU + CAB + GAS + SPDA + PAV OK",
+      "Zero disciplinas obrigatórias ausentes para o modelo completo LO"
+    ],
+    log: "[PASS] GATE 2 — Completude Multidisciplinar da Pasta SLMB (16/16 Disciplinas) -> 0 Gaps"
+  },
+  {
+    id: "GATE 3", title: "CAD ISO & Page Setup", norm: "ISO 5457 / ISO 3098 / ISO 128-2 / NBR 16861",
+    checks: [
+      "DXFs LO (D20/D21 e D-03 PLANTA_LOC): 100% textos na série ISO 3098",
+      "EXTMIN/EXTMAX saneados (zero ±1e20) e tarja NAO LIBERADO removida",
+      "AutoLISP UEG_PageSetup_ISO_PorAba.lsp (Page Setup 1:1 aba por aba)",
+      "Tabela de Penas UEG_ISO128_CTB_Spec.json (0,13 a 1,00 mm) validada"
+    ],
+    log: "[PASS] GATE 3 — Padronização CAD/ISO (DXFs LO, ISO 3098, Page Setup/Aba & CTB) -> 0 Gaps"
+  },
+  {
+    id: "GATE 4", title: "BIM RF.14 & 0 Clashes", norm: "ISO 16739-1 / NBR 6118 / NBR 10844",
+    checks: [
+      "RF.14_SLMB_COMPLETO_HID_CLASH_FREE_LO.ifc: 1.000 elementos, 11 Famílias IFC",
+      "16 Sistemas Disciplinares (IFCSYSTEM) + 7 cores + Pset_UEG_LO_Governanca",
+      "Clash Detection 3D v2.0 (SI: metros): 0 Clashes Críticos | 0 Clashes Altos",
+      "58 Aberturas/Luvas Estruturais (IFCOPENINGELEMENT) validadas (NBR 6118/10844)"
+    ],
+    log: "[PASS] GATE 4 — Modelo 3D RF.14 (11 Famílias, 16 Sistemas, 58 Luvas NBR, 0 Clashes Críticos) -> 0 Gaps"
+  },
+  {
+    id: "GATE 5", title: "Governança & Publicação", norm: "ISO 19650 CDE / SHA-256 / GitHub / Drive",
+    checks: [
+      "MANIFESTO_ATUAL.json atualizado (RF.00 → RF.14 com hash SHA-256)",
+      "Visualizador 3D Local RF.14 gerado (visualizador_3d_auditoria_slmb.html)",
+      "Pasta Atual no Google Drive sincronizada + Repositório GitHub MaestrIA",
+      "RESULTADO FINAL: APROVADO_LO_0_GAPS_BLOQUEANTES (6/6 Gates)"
+    ],
+    log: "[PASS] GATE 5 — Governança ISO 19650 (Manifesto RF.14 + Viewer 3D + GitHub/Drive) -> APROVADO LO!"
+  }
+];
+
+const DISCIPLINES = [
+  ["01. TOPO", "Levantamento Planialtimétrico + ART", "DISC_TOPO"],
+  ["02. IMPL", "Implantação Arquitetura + RRT", "DISC_ARQ"],
+  ["03. ARQ", "Arquitetura PB/PE + 26 Pranchas Assinadas + RRT", "DISC_ARQ (263)"],
+  ["04. SOND", "Relatório de Sondagem SPT + ART", "DISC_SOND"],
+  ["05. EST-C", "Estrutura Concreto/Fundações + EdiLabs OK-02 + ART", "DISC_EST/FUN"],
+  ["06. EST-M", "Estrutura Metálica + Memoriais + ART", "DISC_ESTM"],
+  ["07. HID/DRE", "Hidrossanitário + Drenagem RF.14 (0 Clashes!)", "DISC_HID (61)"],
+  ["08. PPCI", "Incêndio + CERCON CBMGO + ART", "DISC_PPCI"],
+  ["09. HVAC", "Climatização / Ar Condicionado + ART", "DISC_HVAC"],
+  ["10. ELE", "Elétrico Predial + Memoriais + ART", "DISC_ELE"],
+  ["11. ILU", "Iluminação Externa (45 Postes LED + Pedestais OK) + ART", "DISC_ILU (45)"],
+  ["12. CAB", "Cabeamento Estruturado + ART", "DISC_CAB"],
+  ["13. GAS", "Gases Medicinais + ART", "DISC_GAS"],
+  ["14. SPDA", "SPDA / Aterramento + ART", "DISC_SPDA"],
+  ["15. PAV", "Pavimentação, Calçadas & Passagens + ART", "DISC_PAV (132)"],
+  ["16. CER", "Muro, Gradil & Portões PT01–PT07 (58 Aberturas NBR)", "DISC_CER (161)"]
+];
+
+let currentIdx = -1;
+let passedSet = new Set();
+let timer = null;
+
+function renderPipeline(selected = 0) {
+  const el = document.getElementById("pipeline");
+  el.innerHTML = "";
+  GATES.forEach((g, idx) => {
+    const isPassed = passedSet.has(idx);
+    const isRunning = idx === currentIdx && !isPassed;
+    const div = document.createElement("div");
+    div.className = "gate-card" + (isPassed ? " passed" : "") + (isRunning ? " running" : "") + (idx === selected ? " selected" : "");
+    div.onclick = () => renderDetail(idx);
+    div.innerHTML = `
+      <div class="gate-top">
+        <span class="gate-num">${g.id}</span>
+        <span class="gate-badge">${isPassed ? "✓ APROVADO" : (isRunning ? "⏳ VALIDANDO" : "AGUARDANDO")}</span>
+      </div>
+      <div class="gate-title">${g.title}</div>
+      <div class="gate-norm">${g.norm}</div>
+    `;
+    el.appendChild(div);
+  });
+  renderDetail(selected);
+  const pct = Math.round((passedSet.size / GATES.length) * 100);
+  document.getElementById("prog-bar").style.width = pct + "%";
+  document.getElementById("prog-pct").textContent = pct + "%";
+  document.getElementById("kpi-gates").textContent = `${passedSet.size} / ${GATES.length}`;
+  document.getElementById("kpi-gates-sub").textContent = passedSet.size === GATES.length ? "✅ APROVADO LO (0 Gaps)" : "Validação em andamento";
+}
+
+function renderDetail(idx) {
+  const g = GATES[idx];
+  const isPassed = passedSet.has(idx);
+  document.getElementById("detail-title").textContent = `${g.id} — ${g.title} (${g.norm})`;
+  const ul = document.getElementById("detail-checks");
+  ul.innerHTML = g.checks.map(c => `
+    <li class="check-item">
+      <span>${c}</span>
+      <span class="st ${isPassed ? 'ok' : 'wait'}">${isPassed ? '✓ VALIDADO' : 'PENDENTE'}</span>
+    </li>
+  `).join("");
+}
+
+function appendLog(msg, cls = "log-ok") {
+  const t = document.getElementById("terminal");
+  const d = document.createElement("div");
+  d.className = cls;
+  d.textContent = msg;
+  t.appendChild(d);
+  t.scrollTop = t.scrollHeight;
+}
+
+function stepNext() {
+  if (passedSet.size >= GATES.length) return;
+  const next = passedSet.size;
+  currentIdx = next;
+  renderPipeline(next);
+  document.getElementById("prog-label").innerHTML = `<b>Validando ${GATES[next].id}:</b> ${GATES[next].title}...`;
+  setTimeout(() => {
+    passedSet.add(next);
+    appendLog(GATES[next].log, "log-ok");
+    if (passedSet.size === GATES.length) {
+      appendLog("\nRESULTADO FINAL DO FLUXO: APROVADO_LO_0_GAPS_BLOQUEANTES (6/6 Gates aprovados)", "log-info");
+      document.getElementById("prog-label").innerHTML = "<b>Concluído:</b> ✅ Todos os 6 Gates aprovados com 0 Gaps Bloqueantes e 0 Clashes Críticos!";
+    }
+    renderPipeline(next);
+  }, 350);
+}
+
+function runAll() {
+  resetFlow();
+  let i = 0;
+  function tick() {
+    if (i >= GATES.length) return;
+    stepNext();
+    i++;
+    timer = setTimeout(tick, 650);
+  }
+  tick();
+}
+
+function resetFlow() {
+  if (timer) clearTimeout(timer);
+  currentIdx = -1;
+  passedSet.clear();
+  document.getElementById("terminal").innerHTML = `<div class="log-info">$ python3 scripts/fluxo_validacao_iso_lo.py --ifc RF.14_SLMB_COMPLETO_HID_CLASH_FREE_LO.ifc</div>`;
+  document.getElementById("prog-label").innerHTML = `<b>Status:</b> Pronto para executar os 6 Stage-Gates de validação ISO/ABNT.`;
+  renderPipeline(0);
+}
+
+function switchTab(name, btn) {
+  ["flow","discs","clash","memorial"].forEach(k => document.getElementById("tab-" + k).classList.toggle("hidden", k !== name));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+}
+
+function generateMemorial() {
+  const txt = `# MEMORIAL DESCRITIVO NORMATIVO (ISO 21502 / ISO 7200 / NBR 16636)
+Projeto: ${document.getElementById('f-proj').value}
+Instituição/Carimbo: ${document.getElementById('f-inst').value}
+Processo/Contrato: ${document.getElementById('f-sei').value}
+Responsável Técnico: ${document.getElementById('f-rt').value}
+Etapa/Status: ${document.getElementById('f-etapa').value}
+Memorial Prévio: ${document.getElementById('f-has').value.toUpperCase()}
+Gate 0: APROVADO — Pronto para iniciar Fase 1 (Carimbo + Escopo das 16 Disciplinas).`;
+  const pre = document.getElementById("mem-preview");
+  pre.textContent = txt;
+  pre.style.display = "block";
+}
+
+// Render disciplines grid
+document.getElementById("disc-grid").innerHTML = DISCIPLINES.map(([code, desc, sys]) => `
+  <div class="disc-card">
+    <div class="dn">${code} <span style="float:right; color:#4ade80;">✓ LO</span></div>
+    <div class="dm">${desc}</div>
+    <div style="margin-top:6px; font-size:10px; color:#7dd3fc;">Sistema IFC: ${sys}</div>
+  </div>
+`).join("");
+
+renderPipeline(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+[
+  {
+    "type": "GEOM_CANALETA_HID",
+    "id": 44186,
+    "dx_mm": 0.0,
+    "dy_mm": 290.0,
+    "trim_x_mm": 35.0,
+    "desc": "PT01 acesso veicular V1: offset Y=+290mm (junta 10mm Baldrame t3) e recorte X=35mm/lado (folga 5mm Blocos M03/M04)"
+  },
+  {
+    "type": "GEOM_CANALETA_HID",
+    "id": 44218,
+    "dx_mm": 0.0,
+    "dy_mm": 290.0,
+    "trim_x_mm": 35.0,
+    "desc": "PT02 acesso pedestres V1: offset Y=+290mm (junta 10mm Baldrame t5) e recorte X=35mm/lado (folga 5mm Blocos M05/M06)"
+  },
+  {
+    "type": "GEOM_CANALETA_HID",
+    "id": 44250,
+    "dx_mm": 0.0,
+    "dy_mm": -290.0,
+    "trim_x_mm": 35.0,
+    "desc": "PT03 acesso pedestres V5: offset Y=-290mm (junta 10mm Baldrame t60) e recorte X=35mm/lado (folga 5mm Blocos M60/M61)"
+  },
+  {
+    "type": "GEOM_CANALETA_HID",
+    "id": 44282,
+    "dx_mm": 0.0,
+    "dy_mm": -295.0,
+    "trim_x_mm": 35.0,
+    "desc": "PT04 saida veiculos V5: offset Y=-295mm (junta 10mm Baldrame t57) e recorte X=35mm/lado (folga 5mm Blocos M57/M58)"
+  },
+  {
+    "type": "GEOM_CANALETA_HID",
+    "id": 44314,
+    "dx_mm": 0.0,
+    "dy_mm": -295.0,
+    "trim_x_mm": 35.0,
+    "desc": "PT05 entrada veiculos V5: offset Y=-295mm (junta 10mm Baldrame t59) e recorte X=35mm/lado (folga 5mm Blocos M59/M60)"
+  },
+  {
+    "type": "GEOM_CANALETA_HID",
+    "id": 43218,
+    "dx_mm": -2580.0,
+    "dy_mm": 0.0,
+    "trim_x_mm": 0.0,
+    "desc": "Canaleta C1 (escopo HV): deslocada X=-2580mm p/ corredor tecnico externo (-42.18..-41.78m), 100mm livre da fachada oeste dos predios HV 2/3/4"
+  },
+  {
+    "type": "GEOM_POSTE_ILU",
+    "id": 176530,
+    "dz_mm": 50.0,
+    "desc": "PO-04 poste_led: pedestal elevado +50mm (Z_min=690mm, folga 10mm acima Canaleta V6 Z_max=680mm)"
+  },
+  {
+    "type": "GEOM_POSTE_ILU",
+    "id": 176868,
+    "dz_mm": 50.0,
+    "desc": "PO-05 poste_led: pedestal elevado +50mm (Z_min=690mm, folga 10mm acima Canaleta V6 Z_max=680mm)"
+  },
+  {
+    "type": "STRUCTURAL_AND_WALL_OPENINGS_NBR",
+    "total_openings": 58
+  },
+  {
+    "type": "RECLASS_PAV_PASSAGES_AND_ROADWAY",
+    "count": 10
+  },
+  {
+    "type": "RECLASS_ILU_POLES",
+    "count": 45
+  }
+]

@@ -1,0 +1,26 @@
+{
+  "name": "UEG_ISO128.ctb",
+  "standard": "ISO 128-2:2020 / ABNT NBR 16861:2020 / ABNT NBR 16752:2020",
+  "institution": "Universidade Estadual de Goiás — UEG / GEINFRA",
+  "rt": {
+    "nome": "JOSEJANE BUENO FAGUNDES",
+    "titulo": "ENGENHEIRO CIVIL",
+    "crea": "17852/D-GO",
+    "rnp": "1008914959"
+  },
+  "lineweight_ratio": "1 : sqrt(2) (0.13, 0.18, 0.25, 0.35, 0.50, 0.70, 1.00 mm)",
+  "pens": [
+    {"aci": 1, "name": "Vermelho", "plot_color": "Black", "screening": 100, "lineweight_mm": 0.18, "usage": "Cotas, linhas de chamada, projeções finas, eixos"},
+    {"aci": 2, "name": "Amarelo", "plot_color": "Black", "screening": 100, "lineweight_mm": 0.25, "usage": "Esquadrias em corte, mobiliário fixo, textos 2.5mm"},
+    {"aci": 3, "name": "Verde", "plot_color": "Black", "screening": 100, "lineweight_mm": 0.35, "usage": "Alvenarias secundárias, gradis, textos 3.5mm, cabeçalhos"},
+    {"aci": 4, "name": "Ciano", "plot_color": "Black", "screening": 100, "lineweight_mm": 0.50, "usage": "Alvenarias/pilares/vigas em corte, títulos 5.0mm"},
+    {"aci": 5, "name": "Azul", "plot_color": "Black", "screening": 100, "lineweight_mm": 0.70, "usage": "Quadro da folha (ISO 5457), marcas de centro, cortes estruturais principais"},
+    {"aci": 6, "name": "Magenta", "plot_color": "Black", "screening": 100, "lineweight_mm": 1.00, "usage": "Destaque extralargo A0/A1, títulos principais 7.0–10.0mm"},
+    {"aci": 7, "name": "Branco/Preto", "plot_color": "Black", "screening": 100, "lineweight_mm": 0.25, "usage": "Linhas gerais em vista e textos padrão do carimbo"},
+    {"aci": 8, "name": "Cinza Escuro", "plot_color": "Object Color", "screening": 60, "lineweight_mm": 0.13, "usage": "Hachuras de piso/revestimento, curvas de nível intermediárias"},
+    {"aci": 9, "name": "Cinza Claro", "plot_color": "Object Color", "screening": 40, "lineweight_mm": 0.13, "usage": "Hachuras leves, base arquitetônica em pranchas complementares"},
+    {"aci": 10, "name": "Vermelho PPCI", "plot_color": "Object Color", "screening": 100, "lineweight_mm": 0.35, "usage": "Sistema PPCI / Incêndio (rotas de fuga, hidrantes, extintores)"},
+    {"aci": 140, "name": "Azul HID", "plot_color": "Object Color", "screening": 100, "lineweight_mm": 0.35, "usage": "Redes de Água Fria / Drenagem Pluvial"},
+    {"aci": 30, "name": "Laranja ELE", "plot_color": "Object Color", "screening": 100, "lineweight_mm": 0.35, "usage": "Eletrodutos / Circuitos Elétricos / SPDA"}
+  ]
+}

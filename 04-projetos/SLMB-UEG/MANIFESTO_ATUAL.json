@@ -1,0 +1,282 @@
+{
+  "padrao": "ISO 19650-1/2:2018 + ISO 16739 + ISO 21502:2020 + ABNT NBR 16752:2020",
+  "projeto": "Hospital Escola Veterinário — UEG Câmpus São Luís de Montes Belos (SLMB)",
+  "instituicao": "Universidade Estadual de Goiás — UEG / GEINFRA",
+  "processos_sei": [
+    "202400020004447",
+    "202600020007295"
+  ],
+  "responsavel_tecnico": {
+    "nome": "JOSEJANE BUENO FAGUNDES",
+    "titulo": "ENGENHEIRO CIVIL",
+    "crea_go": "17852/D-GO",
+    "rnp": "1008914959",
+    "validacao_estrutural": "EdiLabs — Esforços e Armação Verificados (OK-02)"
+  },
+  "pasta_atual_google_drive": "https://drive.google.com/drive/folders/1EaQwF3lrETIpNE_2EWlWYEcWWFA_uAyn",
+  "ultima_versao": "RF.14_SLMB_COMPLETO_HID_CLASH_FREE_LO.ifc",
+  "revisoes_sequenciais": [
+    {
+      "rev": "RF.00",
+      "arquivo": "RF.00_SLMB_MURO_COORDENACAO_MULTIDISCIPLINAR_REV35.ifc",
+      "status": "HISTORICO"
+    },
+    {
+      "rev": "RF.01",
+      "arquivo": "RF.01_SLMB_MURO_COORDENACAO_IFC_REV36_R05_20261103.ifc",
+      "status": "HISTORICO"
+    },
+    {
+      "rev": "RF.02",
+      "arquivo": "RF.02_SLMB_MURO_COORDENACAO_IFC_REV37_R05_CORTES_DRENAGEM_20261103.ifc",
+      "status": "HISTORICO"
+    },
+    {
+      "rev": "RF.03",
+      "arquivo": "RF.03_SLMB_MURO_COORDENACAO_IFC_REV38_PORTOES_ESTACIONAMENTO_20261103.ifc",
+      "status": "HISTORICO"
+    },
+    {
+      "rev": "RF.04",
+      "arquivo": "RF.04_SLMB_MURO_R05.ifc",
+      "status": "HISTORICO"
+    },
+    {
+      "rev": "RF.05",
+      "arquivo": "RF.05_SLMB_MURO_R05_IFC2x3_Revit.ifc",
+      "status": "HISTORICO"
+    },
+    {
+      "rev": "RF.06",
+      "arquivo": "RF.06_SLMB_MURO_R05P.ifc",
+      "status": "HISTORICO"
+    },
+    {
+      "rev": "RF.07",
+      "arquivo": "RF.07_SLMB_MURO_R05P_IFC2x3_Revit.ifc",
+      "status": "HISTORICO"
+    },
+    {
+      "rev": "RF.08",
+      "arquivo": "RF.08_SLMB_VO05_C2_MODELO_IFC4_COORDENACAO.ifc",
+      "status": "HISTORICO"
+    },
+    {
+      "rev": "RF.09",
+      "arquivo": "RF.09_SLMB_VO05_C2_MODELO_IFC2X3_COORDENACAO.ifc",
+      "status": "HISTORICO"
+    },
+    {
+      "rev": "RF.10",
+      "arquivo": "RF.10_SLMB_VO05_C3_MODELO_IFC4_COORDENACAO.ifc",
+      "status": "HISTORICO"
+    },
+    {
+      "rev": "RF.11",
+      "arquivo": "RF.11_SLMB_VO05_C3_MODELO_IFC2X3_COORDENACAO.ifc",
+      "status": "AUDITORIA_3DVIEWER"
+    },
+    {
+      "rev": "RF.12",
+      "arquivo": "RF.12_SLMB_VO05_C3_MODELO_COMPLETO_ISO_CORRIGIDO.ifc",
+      "status": "ISO_SEMANTICO_CORES"
+    },
+    {
+      "rev": "RF.13",
+      "arquivo": "RF.13_SLMB_COMPLETO_FAMILIAS_DISCIPLINAS_LO.ifc",
+      "sha256": "2d7465d579de183ef76ea706b42562ec1c2035d935892c58de7ba10bc69c53d9",
+      "size_bytes": 10234201,
+      "familias_ifc": 11,
+      "sistemas_disciplinares": 16,
+      "clashes_3d_detectados": 1611,
+      "clashes_criticos": 22,
+      "status": "LO_CONSOLIDADO_FAMILIAS_DISCIPLINAS"
+    },
+    {
+      "rev": "RF.14",
+      "arquivo": "RF.14_SLMB_COMPLETO_HID_CLASH_FREE_LO.ifc",
+      "sha256": "0d66a7acbcf98ac41643e8125021678278c901d61213e13d9e752cf1225c8aae",
+      "size_bytes": 10261498,
+      "familias_ifc": 11,
+      "sistemas_disciplinares": 16,
+      "clashes_criticos": 0,
+      "clashes_rigidos_total": 0,
+      "luvas_estruturais_nbr6118_validadas": 2,
+      "contatos_pav_esperados": 2202,
+      "status": "LO_VALIDADO_0_CLASHES_CRITICOS",
+      "luvas_aberturas_nbr_validadas": 58
+    }
+  ],
+  "dxfs_lo_corrigidos": [
+    {
+      "arquivo": "PRANCHAS_D20_D21_UEG_A0_R07_REV04_LO_ISO.dxf",
+      "sha256": "676679f625308f945742c795dcbb30c79321e01de6773456499eed9eb08c68c1",
+      "status": "LO_ISO_3098_RT_PREENCHIDO"
+    },
+    {
+      "arquivo": "UEG_SLMB_VO05C3_D-03_PLANTA_LOC_LO_ISO.dxf",
+      "sha256": "3674da913320a8b1e92f0f69810f42229892e6b7f10ef17730b1cb571f182de7",
+      "status": "LO_ISO_3098_RT_PREENCHIDO"
+    }
+  ],
+  "disciplinas_pasta_slmb": {
+    "02_PROJETOS_FINAIS_ASSINADOS": {
+      "qtd_itens": 26,
+      "arquivos": [
+        "HV_SLMB_prancha_01.26_assinado (1).pdf",
+        "HV_SLMB_prancha_02.26_assinado.pdf",
+        "HV_SLMB_prancha_03.26_assinado.pdf",
+        "HV_SLMB_prancha_04.26_assinado.pdf",
+        "HV_SLMB_prancha_05.26_assinado.pdf",
+        "HV_SLMB_prancha_06.26_assinado.pdf",
+        "HV_SLMB_prancha_07.26_assinado.pdf",
+        "HV_SLMB_prancha_08.26_assinado.pdf",
+        "HV_SLMB_prancha_09.26_assinado.pdf",
+        "HV_SLMB_prancha_10.26_assinado.pdf"
+      ]
+    },
+    "03_ILUMINACAO_EXTERNA": {
+      "qtd_itens": 2,
+      "arquivos": [
+        "HV_SLMB_Elétrico_pranchas.pdf",
+        "HV_SLMB_PE_ELE_2023.06.14_R00_PRANCHAS.pdf"
+      ]
+    },
+    "04_CALCADAS_E_PAVIMENTACAO": {
+      "qtd_itens": 1,
+      "arquivos": [
+        "HV_SLMB_Pavimentação externa.pdf"
+      ]
+    },
+    "05_DWG_E_MODELO_3D": {
+      "qtd_itens": 0,
+      "arquivos": []
+    },
+    "1. Levantamento planialtimétrico": {
+      "qtd_itens": 2,
+      "arquivos": [
+        "HV_SLMB_ART Levantamento Planialtimétrico.pdf",
+        "HV_SLMB_Levantamento Planialtimétrico.PDF"
+      ]
+    },
+    "2. Implantação arquitetura": {
+      "qtd_itens": 2,
+      "arquivos": [
+        "HV_SLMB_Implantação arquitetura_Pranchas.pdf",
+        "HV_SLMB_Implantação arquitetura_RRT.pdf"
+      ]
+    },
+    "3. Arquitetura": {
+      "qtd_itens": 5,
+      "arquivos": [
+        "Editáveis",
+        "HV_SLMB_PB_ARQ_MEMORIAL_2023.07.06.pdf",
+        "HV_SLMB_PB_ARQ_PRANCHAS_2023.07.06.pdf",
+        "HV_SLMB_PB_ARQ_RRT_2023.07.06.pdf",
+        "Pranchas"
+      ]
+    },
+    "4. Sondagem": {
+      "qtd_itens": 2,
+      "arquivos": [
+        "HV_SLMB_ART Sondagem.pdf",
+        "HV_SLMB_Relatório de Sondagem.pdf"
+      ]
+    },
+    "5. Estrutura de concreto e fundação": {
+      "qtd_itens": 3,
+      "arquivos": [
+        "1. HV_SLMB_Estrutura de concreto_ART.pdf",
+        "2. HV_SLMB_Estrutura de concreto_Memorial Descritivo.pdf",
+        "HVSLMB-PE-EST-001-030-R00 - ASSINADO.pdf"
+      ]
+    },
+    "6. Estrutura metálica": {
+      "qtd_itens": 4,
+      "arquivos": [
+        "HV_SLMB_Metalica_ ART.pdf",
+        "HV_SLMB_Metalica_Pranchas.pdf",
+        "HV_SLMB_Metálica_Memorial de calculo.pdf",
+        "HV_SLMB_Metálica_memorial descritivo..pdf"
+      ]
+    },
+    "7. Hidrossanitário": {
+      "qtd_itens": 2,
+      "arquivos": [
+        "2. HV_SLMB_HIdrossanitário_ART.pdf",
+        "PDF"
+      ]
+    },
+    "8. Incêndio": {
+      "qtd_itens": 4,
+      "arquivos": [
+        "1. HV_SLMB_Incendio_CERCON.pdf",
+        "2. HV_SLMB_Incendio_ART.pdf",
+        "3. HV_SLMB_Incendio_Memorial Descritivo.pdf",
+        "4. HV_SLMB_Incendio_pranchas_.pdf"
+      ]
+    },
+    "9. Ar condicionado": {
+      "qtd_itens": 5,
+      "arquivos": [
+        "HV_SLMB_Climatização_ART.pdf",
+        "HV_SLMB_Climatização_lista de materiais.pdf",
+        "HV_SLMB_Climatização_Memorial Descritivo.pdf",
+        "HV_SLMB_Climatização_pranchas.pdf",
+        "plot.log"
+      ]
+    },
+    "10. Eletrico": {
+      "qtd_itens": 5,
+      "arquivos": [
+        "HV_SLMB_Eletrico_ART.pdf",
+        "HV_SLMB_Eletrico_Memorial de cálculo.pdf",
+        "HV_SLMB_Eletrico_Memorial Descritivo.pdf",
+        "HV_SLMB_Elétrico_lista de materiais.pdf",
+        "HV_SLMB_Elétrico_pranchas.pdf"
+      ]
+    },
+    "11. Iluminação externa (ART)": {
+      "qtd_itens": 2,
+      "arquivos": [
+        "ART ESTACIONAMENTO UEG.pdf",
+        "HV_SLMB_PE_ELE_2023.06.14_R00_PRANCHAS.pdf"
+      ]
+    },
+    "12. Cabeamento estruturado": {
+      "qtd_itens": 4,
+      "arquivos": [
+        "HV_SLMB_Cabeamento_ART.pdf",
+        "HV_SLMB_Cabeamento_lista de materiais.pdf",
+        "HV_SLMB_Cabeamento_Memorial Descritivo.pdf",
+        "HV_SLMB_Cabeamento_pranchas.pdf"
+      ]
+    },
+    "13. Gases": {
+      "qtd_itens": 4,
+      "arquivos": [
+        "1. HV_SLMB_Gases_ART.pdf",
+        "2. HV_SLMB_Gases_Memorial Descritivo.pdf",
+        "3. HV_SLMB_Gases_pranchas.pdf",
+        "4. HV_SLMB_Gases_lista de materiais.pdf"
+      ]
+    },
+    "14. SPDA": {
+      "qtd_itens": 5,
+      "arquivos": [
+        "HV_SLMB_SPDA_ART.pdf",
+        "HV_SLMB_SPDA_Lista de materiais.pdf",
+        "HV_SLMB_SPDA_Memorial de cálculo.pdf",
+        "HV_SLMB_SPDA_Memorial Descritivo.pdf",
+        "HV_SLMB_SPDA_Pranchas.pdf"
+      ]
+    },
+    "15. Pavimentação (ART)": {
+      "qtd_itens": 2,
+      "arquivos": [
+        "ART ESTACIONAMENTO UEG.pdf",
+        "HV_SLMB_Pavimentação externa.pdf"
+      ]
+    }
+  }
+}

@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MaestrIA — BPMN Walkthrough & Mapa Mental Interativo (Estilo Imagem 2)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  body { background: #f1f5f9; color: #0f172a; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+  .topbar { background: #0f172a; color: #fff; padding: 10px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 2px solid #2563eb; }
+  .topbar h1 { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  .topbar .sub { font-size: 11px; color: #94a3b8; }
+  .btn-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  button { border: none; border-radius: 7px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.15s; }
+  button:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  .btn-play { background: #f97316; color: #fff; }
+  .btn-next { background: #2563eb; color: #fff; }
+  .btn-err  { background: #dc2626; color: #fff; }
+  .btn-fix  { background: #16a34a; color: #fff; }
+  .btn-rst  { background: #334155; color: #f8fafc; }
+  .btn-dio  { background: #0ea5e9; color: #082f49; }
+
+  .legend-bar { background: #ffffff; border-bottom: 1px solid #cbd5e1; padding: 7px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; }
+  .leg-items { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+  .leg-item { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+  .line-sample { width: 28px; height: 0; border-top: 3px solid #94a3b8; display: inline-block; }
+  .line-sample.running { border-top: 3px dashed #f97316; }
+  .line-sample.done    { border-top: 3px solid #2563eb; }
+  .line-sample.error   { border-top: 3px solid #dc2626; }
+  .line-sample.pending { border-top: 3px solid #94a3b8; }
+
+  .workspace { flex: 1; display: grid; grid-template-columns: 1fr 370px; overflow: hidden; }
+  @media (max-width: 980px) { .workspace { grid-template-columns: 1fr; } }
+
+  .canvas-area { position: relative; background: #ffffff; overflow: hidden; cursor: grab; border-right: 1px solid #cbd5e1; }
+  .canvas-area:active { cursor: grabbing; }
+  svg#bpmn { width: 100%; height: 100%; display: block; }
+
+  /* Estados BPMN — Cores Exatas Solicitadas */
+  .node-shape { transition: all 0.3s ease; }
+  .state-pending .node-shape { fill: #f8fafc; stroke: #94a3b8; stroke-width: 2; stroke-dasharray: none; }
+  .state-pending .node-title { fill: #64748b; }
+  .state-pending .node-ai    { fill: #94a3b8; }
+
+  .state-running .node-shape { fill: #fff7ed; stroke: #f97316; stroke-width: 3.5; stroke-dasharray: 8 4; animation: dash-march 0.8s linear infinite; filter: drop-shadow(0 0 8px rgba(249,115,22,0.45)); }
+  .state-running .node-title { fill: #9a3412; font-weight: 700; }
+  .state-running .node-ai    { fill: #ea580c; font-weight: 700; }
+
+  .state-done .node-shape { fill: #eff6ff; stroke: #2563eb; stroke-width: 2.8; stroke-dasharray: none; filter: drop-shadow(0 2px 6px rgba(37,99,235,0.18)); }
+  .state-done .node-title { fill: #1e3a8a; font-weight: 700; }
+  .state-done .node-ai    { fill: #2563eb; font-weight: 700; }
+
+  .state-error .node-shape { fill: #fef2f2; stroke: #dc2626; stroke-width: 3.5; stroke-dasharray: none; filter: drop-shadow(0 0 10px rgba(220,38,38,0.45)); }
+  .state-error .node-title { fill: #991b1b; font-weight: 700; }
+  .state-error .node-ai    { fill: #dc2626; font-weight: 700; }
+
+  .edge-path { fill: none; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.3s ease; }
+  .edge-pending { stroke: #94a3b8; stroke-width: 2; stroke-dasharray: none; marker-end: url(#arr-gray); }
+  .edge-running { stroke: #f97316; stroke-width: 3.2; stroke-dasharray: 9 5; animation: dash-march 0.7s linear infinite; marker-end: url(#arr-orange); }
+  .edge-done    { stroke: #2563eb; stroke-width: 2.8; stroke-dasharray: none; marker-end: url(#arr-blue); }
+  .edge-error   { stroke: #dc2626; stroke-width: 3.2; stroke-dasharray: none; marker-end: url(#arr-red); }
+
+  @keyframes dash-march { to { stroke-dashoffset: -28; } }
+
+  /* Painel Walkthrough Lateral */
+  .side { background: #0f172a; color: #f8fafc; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+  .side-card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 12px; font-size: 12.5px; line-height: 1.5; }
+  .side-card h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: #38bdf8; margin-bottom: 6px; }
+  .ai-pill { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; background: #1d4ed8; color: #fff; margin-bottom: 6px; }
+  .cmd-box { background: #020617; border: 1px solid #334155; border-radius: 7px; padding: 9px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #38bdf8; white-space: pre-wrap; word-break: break-all; margin-top: 6px; }
+  .step-list { display: flex; flex-direction: column; gap: 5px; }
+  .step-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 9px; border-radius: 7px; background: #0f172a; border: 1px solid #334155; cursor: pointer; font-size: 11.5px; }
+  .step-row.running { border-color: #f97316; background: rgba(249,115,22,0.14); }
+  .step-row.done    { border-color: #2563eb; background: rgba(37,99,235,0.14); }
+  .step-row.error   { border-color: #dc2626; background: rgba(220,38,38,0.18); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+  .dot.pending { background: #94a3b8; }
+  .dot.running { background: #f97316; }
+  .dot.done    { background: #2563eb; }
+  .dot.error   { background: #dc2626; }
+  .zoom-controls { position: absolute; bottom: 14px; left: 14px; display: flex; gap: 6px; background: rgba(15,23,42,0.88); padding: 6px; border-radius: 8px; }
+  .zoom-controls button { padding: 5px 10px; font-size: 12px; background: #1e293b; color: #fff; border: 1px solid #475569; }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <h1>MaestrIA — Fluxograma BPMN Walkthrough &amp; Mapa Mental (Trilha de Comandos + Escolha de IAs)</h1>
+      <div class="sub">Baseado na Imagem 2 (BPMN Raias) • Hospital Escola Veterinário SLMB (UEG/GEINFRA) • RT: JOSEJANE BUENO FAGUNDES (CREA-GO 17852/D-GO)</div>
+    </div>
+    <div class="btn-group">
+      <button class="btn-play" onclick="playWalkthrough()">▶ Executar Walkthrough</button>
+      <button class="btn-next" onclick="nextStep()">⏭ Próximo Passo</button>
+      <button class="btn-err"  onclick="simulateInterrupt()">⛔ Simular Interrupção (Vermelho)</button>
+      <button class="btn-fix"  onclick="resumeFromError()">🔧 Corrigir &amp; Retomar</button>
+      <button class="btn-rst"  onclick="resetAll()">↺ Reiniciar</button>
+      <button class="btn-dio"  onclick="window.open('https://app.diagrams.net/', '_blank')">↗ Abrir app.diagrams.net</button>
+    </div>
+  </div>
+
+  <div class="legend-bar">
+    <div class="leg-items">
+      <span class="leg-item"><span class="line-sample running"></span> <span style="color:#ea580c;">Em Execução (Tracejado Laranja)</span></span>
+      <span class="leg-item"><span class="line-sample done"></span> <span style="color:#2563eb;">Finalizado (Contínuo Azul)</span></span>
+      <span class="leg-item"><span class="line-sample error"></span> <span style="color:#dc2626;">Interrompido / Gap (Vermelho)</span></span>
+      <span class="leg-item"><span class="line-sample pending"></span> <span style="color:#64748b;">Não Executado (Cinza)</span></span>
+    </div>
+    <div style="font-size:11.5px; color:#475569;"><b>Modo Mapa Mental:</b> Clique em qualquer nó ou use Walkthrough para dar zoom automático na etapa.</div>
+  </div>
+
+  <div class="workspace">
+    <div class="canvas-area" id="canvas-area">
+      <svg id="bpmn" viewBox="0 0 1540 780">
+        <defs>
+          <marker id="arr-gray"   viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/></marker>
+          <marker id="arr-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f97316"/></marker>
+          <marker id="arr-blue"   viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/></marker>
+          <marker id="arr-red"    viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/></marker>
+        </defs>
+
+        <g id="viewport">
+          <!-- Cabeçalho Institucional Estilo Imagem 2 -->
+          <rect x="20" y="14" width="620" height="72" fill="#f8fafc" stroke="#334155" stroke-width="1.5" />
+          <polygon points="36,30 62,22 62,48" fill="#1d4ed8"/>
+          <polygon points="36,52 62,48 62,74" fill="#0ea5e9"/>
+          <text x="74" y="37" font-size="15" font-weight="800" fill="#0f172a">MaestrIA | Execução BIM &amp; ISO/ABNT (UEG/SLMB)</text>
+          <text x="74" y="56" font-size="11" fill="#334155"><tspan font-weight="700">RT:</tspan> JOSEJANE BUENO FAGUNDES (CREA-GO 17852/D-GO)  |  <tspan font-weight="700">Versão:</tspan> 2.2 (RF.14 LO)</text>
+          <text x="74" y="73" font-size="10.5" fill="#475569"><tspan font-weight="700">Repo:</tspan> github.com/jotabuenofagundes-design/maestria-bim-iso  |  <tspan font-weight="700">Diagrama:</tspan> app.diagrams.net (.drawio)</text>
+
+          <!-- Piscina + 2 Raias BPMN (Imagem 2) -->
+          <rect x="20" y="100" width="1500" height="655" fill="#ffffff" stroke="#334155" stroke-width="1.6" />
+          <rect x="20" y="100" width="38" height="655" fill="#e2e8f0" stroke="#334155" stroke-width="1.4" />
+          <text x="44" y="430" font-size="12.5" font-weight="800" fill="#0f172a" transform="rotate(-90 44 430)" text-anchor="middle">Execução MaestrIA — Projetos BIM &amp; ISO/ABNT</text>
+
+          <!-- Raia 1 -->
+          <rect x="58" y="100" width="32" height="450" fill="#f8fafc" stroke="#64748b" stroke-width="1.2" />
+          <text x="78" y="325" font-size="11.5" font-weight="700" fill="#334155" transform="rotate(-90 78 325)" text-anchor="middle">Orquestrador MaestrIA (Escolha de IAs &amp; Automação)</text>
+          <line x1="58" y1="550" x2="1520" y2="550" stroke="#64748b" stroke-width="1.4" />
+
+          <!-- Raia 2 -->
+          <rect x="58" y="550" width="32" height="205" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2" />
+          <text x="78" y="652" font-size="11.5" font-weight="700" fill="#334155" transform="rotate(-90 78 652)" text-anchor="middle">RT / UEG / Órgãos</text>
+
+          <!-- Container dinâmico de arestas e nós -->
+          <g id="edges-layer"></g>
+          <g id="nodes-layer"></g>
+        </g>
+      </svg>
+
+      <div class="zoom-controls">
+        <button onclick="zoomBy(1.18)">＋ Zoom</button>
+        <button onclick="zoomBy(0.84)">－ Zoom</button>
+        <button onclick="resetView()">⊡ Visão Completa</button>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="side-card" id="walk-detail">
+        <h2>Walkthrough Ativo (Mapa Mental)</h2>
+        <div id="wd-pill" class="ai-pill">MaestrIA Orquestrador</div>
+        <div id="wd-title" style="font-size:15px; font-weight:800; color:#fff; margin-bottom:4px;">Clique em ▶ Executar Walkthrough</div>
+        <div id="wd-desc" style="color:#cbd5e1; margin-bottom:6px;">Percorra o fluxo BPMN passo a passo com foco automático em cada etapa, escolha da IA e trilha de comandos.</div>
+        <div style="font-size:11px; color:#94a3b8;"><b>Norma:</b> <span id="wd-norm">ISO 21502 / ISO 19650 / ISO 16739</span></div>
+        <div class="cmd-box" id="wd-cmd"># Aguardando início do walkthrough...</div>
+      </div>
+
+      <div class="side-card">
+        <h2>Trilha de Execução (12 Etapas BPMN)</h2>
+        <div class="step-list" id="step-list"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const NODES = [
+  { id: "start", type: "start", x: 132, y: 175, w: 38, h: 38, title: "Início", ai: "Ordem Projeto", norm: "ISO 21502", lane: 1,
+    desc: "Abertura da demanda de projeto na plataforma MaestrIA (Hospital Escola Veterinário SLMB).",
+    cmd: "# Início do fluxo MaestrIA (Render Workflows / CLI)\nrender workflows dev -- python main.py" },
+
+  { id: "g0", type: "task", x: 205, y: 142, w: 162, h: 68, title: "Gate 0: Projeto +\nMemorial ISO", ai: "IA: Claude / ChatGPT", norm: "ISO 21502 / PMBOK", lane: 1,
+    desc: "Registra o Nome do Projeto no topo da árvore e verifica se existe Memorial Descritivo ISO; se não existir, aciona o formulário normativo ISO 21502.",
+    cmd: "# Gate 0: Carregar ou gerar Memorial Descritivo ISO\npython3 03-scripts-bim-clash/fluxo_validacao_iso_lo.py --gate 0" },
+
+  { id: "d_mem", type: "diamond", x: 405, y: 142, w: 68, h: 68, title: "Memorial\nOK?", ai: "Decisão Gate 0", norm: "ISO 21502", lane: 1,
+    desc: "Decisão BPMN: se não há Memorial Descritivo aprovado, desvia para preenchimento pelo RT na raia inferior.",
+    cmd: "# Verificação de baseline do Memorial Descritivo\ntest -f 04-projetos/SLMB-UEG/memorial-descritivo-iso-slmb-lo.md" },
+
+  { id: "rt_mem", type: "task", x: 360, y: 615, w: 162, h: 68, title: "RT Valida Memorial\n& Dados CREA-GO", ai: "RT: Josejane Fagundes", norm: "ISO 7200 / CREA-GO", lane: 2,
+    desc: "Responsável Técnico confirma Memorial ISO, carteira CREA-GO 17852/D-GO (RNP 1008914959) e aprovação das premissas.",
+    cmd: "# Dados RT oficiais validados no carimbo UEG/GEINFRA\nRT='JOSEJANE BUENO FAGUNDES' CREA='17852/D-GO' RNP='1008914959'" },
+
+  { id: "g1", type: "task", x: 525, y: 142, w: 168, h: 68, title: "Gate 1: Carimbo UEG\n+ RT/ART (ISO 7200)", ai: "IA: Antigravity", norm: "ISO 7200 / NBR 16752", lane: 1,
+    desc: "Configura o carimbo UEG/GEINFRA (largura 180 mm, dobra A4), Processo SEI e vincula as 12 ARTs/RRTs + CERCON.",
+    cmd: "# Gate 1: Injetar RT/CREA-GO e remover tarja NAO LIBERADO\npython3 02-automacao-cad/dwg_dxf_converter.py --lo-banner \"LO - LIBERADO PARA OBRA\"" },
+
+  { id: "sleep1", type: "timer", x: 586, y: 268, w: 46, h: 46, title: "ctx.sleep\n(5s)", ai: "Render Workflows", norm: "Durable Wait", lane: 1,
+    desc: "Pausa durável (ctx.sleep) do Render Workflows aguardando sincronização de nuvem/revisões entre checkpoints.",
+    cmd: "# Render Workflows — Durable Sleep entre etapas\nawait ctx.sleep(\"5s\")" },
+
+  { id: "g2", type: "task", x: 520, y: 365, w: 178, h: 70, title: "Gate 2: Ingestão das\n16 Disciplinas SLMB", ai: "IA: Gemini CLI + AGY", norm: "ISO 19650-1/2", lane: 1,
+    desc: "Inventaria e valida as 16 disciplinas completas da pasta SLMB (Drive + OneDrive + GitHub): TOPO, SOND, ARQ, EST, HID, PPCI, HVAC, ELE, ILU, CAB, GAS, SPDA, PAV, CER.",
+    cmd: "gdrive readonly ls 1jQ0cOSdWh4utowQNrAv9N3LoKXRYZi-k\npython3 05-plugins-nuvem/office-onedrive-bridge/office_onedrive_cli.py onedrive-list" },
+
+  { id: "g3", type: "task", x: 760, y: 365, w: 186, h: 70, title: "Gate 3: CAD ISO 3098\n+ Page Setup/Aba", ai: "IA: Codex CLI + LISP", norm: "ISO 5457 / ISO 3098", lane: 1,
+    desc: "Executa AutoLISP UEG_ISO_LO para Page Setup 1:1 aba por aba (ISO full bleed A0-A4), penas UEG_ISO128.ctb, textos ISO 3098 e saneamento EXTMIN/EXTMAX.",
+    cmd: "; AutoCAD / QCAD\n(load \"02-automacao-cad/UEG_PageSetup_ISO_PorAba.lsp\")\nUEG_ISO_LO" },
+
+  { id: "rt_edi", type: "task", x: 772, y: 615, w: 168, h: 68, title: "Validação EdiLabs\n(OK-02) + 3DViewer", ai: "RT + EdiLabs / 3D", norm: "ABNT NBR 6118", lane: 2,
+    desc: "Esforços e Armação validados no EdiLabs (OK-02) e conferência visual 3D no 3dviewer.net / FreeCAD BIM / Blender+Bonsai.",
+    cmd: "# Validação Estrutural OK-02 + Visualização 3D\nopen 04-projetos/SLMB-UEG/visualizador_3d_auditoria_slmb.html" },
+
+  { id: "g4", type: "task", x: 760, y: 142, w: 188, h: 70, title: "Gate 4: Modelo RF.14\n+ Clash Detection 3D", ai: "IA: Antigravity + Py", norm: "ISO 16739-1 / NBR 6118", lane: 1,
+    desc: "Gera RF.14 com 11 Famílias IFC, 16 Sistemas Disciplinares, 58 aberturas/luvas NBR 6118/10844 e roda Clash Detection 3D v2.0 (SI metros) -> 0 Clashes Críticos.",
+    cmd: "python3 03-scripts-bim-clash/corrigir_hid_clashes_ifc.py --in-ifc RF.13.ifc --out-ifc RF.14.ifc\npython3 03-scripts-bim-clash/clash_detection_3d.py --ifc RF.14.ifc --tolerance 0.02" },
+
+  { id: "d_clash", type: "diamond", x: 1005, y: 142, w: 72, h: 72, title: "0 Clashes\n0 Gaps?", ai: "Gate Bloqueante", norm: "Stage-Gate 6/6", lane: 1,
+    desc: "Barreira obrigatória: se existir qualquer clash crítico ou gap em qualquer disciplina, o fluxo interrompe em VERMELHO até correção.",
+    cmd: "python3 03-scripts-bim-clash/fluxo_validacao_iso_lo.py --repo . --ifc RF.14.ifc" },
+
+  { id: "g5", type: "task", x: 1135, y: 142, w: 192, h: 70, title: "Gate 5: Publicar LO\nGitHub + Drive + IAs", ai: "IA: Meta Muse + AGY", norm: "ISO 19650 CDE", lane: 1,
+    desc: "Atualiza MANIFESTO_ATUAL.json (SHA-256 RF.00->RF.14), instala skills em todas as IAs (Muse, Agents, Gemini, Claude), sincroniza GitHub/Drive e envia links por e-mail.",
+    cmd: "bash install_all_ais.sh && git push origin main\ngmail mutate send --to <RT> --subject \"MaestrIA LO RF.14 — Links\"" },
+
+  { id: "rt_lo", type: "task", x: 1146, y: 615, w: 172, h: 68, title: "Aprovação Final LO\n(01 - LIBERADO OBRA)", ai: "RT / UEG GEINFRA", norm: "Emissão Oficial LO", lane: 2,
+    desc: "Liberação final pelo RT com ART/SEI assinados na pasta 01 - LIBERADO PARA OBRA.",
+    cmd: "# Status Final: APROVADO_LO_0_GAPS_BLOQUEANTES (6/6 Gates)" },
+
+  { id: "end", type: "end", x: 1412, y: 157, w: 42, h: 42, title: "Fim\n(LO)", ai: "Concluído", norm: "6/6 Gates OK", lane: 1,
+    desc: "Projeto completo validado, rastreado e liberado para obra (LO) com 0 gaps bloqueantes.",
+    cmd: "# FIM — 100% Conforme ISO/ABNT" }
+];
+
+// Arestas ligando a sequência do walkthrough
+const EDGES = [
+  { id: "e0",  from: "start",   to: "g0",      d: "M 170 176 L 205 176" },
+  { id: "e1",  from: "g0",      to: "d_mem",   d: "M 367 176 L 405 176" },
+  { id: "e2",  from: "d_mem",   to: "rt_mem",  d: "M 439 210 L 439 615", label: "Validar" },
+  { id: "e3",  from: "rt_mem",  to: "g1",      d: "M 522 649 L 555 649 L 555 210" },
+  { id: "e4",  from: "g1",      to: "sleep1",  d: "M 609 210 L 609 268" },
+  { id: "e5",  from: "sleep1",  to: "g2",      d: "M 609 314 L 609 365" },
+  { id: "e6",  from: "g2",      to: "g3",      d: "M 698 400 L 760 400" },
+  { id: "e7",  from: "g3",      to: "rt_edi",  d: "M 853 435 L 853 615" },
+  { id: "e8",  from: "rt_edi",  to: "g4",      d: "M 940 649 L 972 649 L 972 177 L 948 177" },
+  { id: "e9",  from: "g4",      to: "d_clash", d: "M 948 177 L 1005 177" },
+  { id: "e10", from: "d_clash", to: "g5",      d: "M 1077 177 L 1135 177", label: "0 Gaps" },
+  { id: "e11", from: "g5",      to: "rt_lo",   d: "M 1231 212 L 1231 615" },
+  { id: "e12", from: "rt_lo",   to: "end",     d: "M 1318 649 L 1433 649 L 1433 199" }
+];
+
+// Estado de cada nó: pending | running | done | error
+const state = {};
+NODES.forEach(n => state[n.id] = "pending");
+let activeIndex = -1;
+let playTimer = null;
+
+// Pan & Zoom state (estilo mapa mental)
+let scale = 1, tx = 0, ty = 0;
+const vp = document.getElementById("viewport");
+function applyTransform() { vp.setAttribute("transform", `translate(${tx},${ty}) scale(${scale})`); }
+function zoomBy(f) { scale = Math.max(0.55, Math.min(2.2, scale * f)); applyTransform(); }
+function resetView() { scale = 1; tx = 0; ty = 0; applyTransform(); }
+function focusNode(n) {
+  const cx = n.x + n.w / 2, cy = n.y + n.h / 2;
+  scale = 1.28;
+  tx = 770 - cx * scale;
+  ty = 390 - cy * scale;
+  applyTransform();
+}
+
+function renderAll() {
+  const eLayer = document.getElementById("edges-layer");
+  const nLayer = document.getElementById("nodes-layer");
+  eLayer.innerHTML = "";
+  nLayer.innerHTML = "";
+
+  // Render edges based on target node state
+  EDGES.forEach(e => {
+    const tSt = state[e.to];
+    const fSt = state[e.from];
+    let cls = "edge-pending";
+    if (tSt === "error" || fSt === "error") cls = "edge-error";
+    else if (tSt === "running") cls = "edge-running";
+    else if (tSt === "done") cls = "edge-done";
+
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", e.d);
+    path.setAttribute("class", `edge-path ${cls}`);
+    eLayer.appendChild(path);
+
+    if (e.label) {
+      const m = e.d.match(/M\s+([\d.]+)\s+([\d.]+)\s+L\s+([\d.]+)\s+([\d.]+)/);
+      if (m) {
+        const lx = (+m[1] + +m[3]) / 2 + 6, ly = (+m[2] + +m[4]) / 2 - 6;
+        const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        txt.setAttribute("x", lx); txt.setAttribute("y", ly);
+        txt.setAttribute("font-size", "10.5"); txt.setAttribute("font-weight", "700");
+        txt.setAttribute("fill", cls === "edge-done" ? "#2563eb" : (cls === "edge-running" ? "#f97316" : (cls === "edge-error" ? "#dc2626" : "#64748b")));
+        txt.textContent = e.label;
+        eLayer.appendChild(txt);
+      }
+    }
+  });
+
+  // Render nodes
+  NODES.forEach((n, idx) => {
+    const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    g.setAttribute("class", `state-${state[n.id]}`);
+    g.style.cursor = "pointer";
+    g.onclick = () => selectNode(idx, true);
+
+    let shape;
+    if (n.type === "start" || n.type === "end" || n.type === "timer") {
+      shape = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      shape.setAttribute("cx", n.x + n.w/2);
+      shape.setAttribute("cy", n.y + n.h/2);
+      shape.setAttribute("r", n.w/2);
+    } else if (n.type === "diamond") {
+      const cx = n.x + n.w/2, cy = n.y + n.h/2;
+      shape = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+      shape.setAttribute("points", `${cx},${n.y} ${n.x+n.w},${cy} ${cx},${n.y+n.h} ${n.x},${cy}`);
+    } else {
+      shape = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      shape.setAttribute("x", n.x); shape.setAttribute("y", n.y);
+      shape.setAttribute("width", n.w); shape.setAttribute("height", n.h);
+      shape.setAttribute("rx", "9");
+    }
+    shape.setAttribute("class", "node-shape");
+    g.appendChild(shape);
+
+    const lines = n.title.split("\n");
+    const cx = n.x + n.w/2;
+    const baseY = n.type === "task" ? n.y + 22 : n.y + n.h/2 - (lines.length - 1) * 6 + 3;
+    lines.forEach((ln, li) => {
+      const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      t.setAttribute("x", cx); t.setAttribute("y", baseY + li * 14);
+      t.setAttribute("text-anchor", "middle"); t.setAttribute("font-size", n.type === "task" ? "11.5" : "10");
+      t.setAttribute("class", "node-title");
+      t.textContent = ln;
+      g.appendChild(t);
+    });
+
+    if (n.type === "task") {
+      const ta = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      ta.setAttribute("x", cx); ta.setAttribute("y", n.y + n.h - 10);
+      ta.setAttribute("text-anchor", "middle"); ta.setAttribute("font-size", "9.8");
+      ta.setAttribute("class", "node-ai");
+      ta.textContent = n.ai;
+      g.appendChild(ta);
+    }
+    nLayer.appendChild(g);
+  });
+
+  // Render sidebar step list
+  const sl = document.getElementById("step-list");
+  sl.innerHTML = NODES.map((n, idx) => `
+    <div class="step-row ${state[n.id]}" onclick="selectNode(${idx}, true)">
+      <span><span class="dot ${state[n.id]}"></span>${idx+1}. ${n.title.replace(/\n/g,' ')}</span>
+      <span style="font-size:10px; color:#94a3b8;">${state[n.id].toUpperCase()}</span>
+    </div>
+  `).join("");
+}
+
+function selectNode(idx, doZoom = false) {
+  const n = NODES[idx];
+  document.getElementById("wd-pill").textContent = `${n.ai} • ${state[n.id].toUpperCase()}`;
+  document.getElementById("wd-title").textContent = `${idx+1}. ${n.title.replace(/\n/g, ' ')}`;
+  document.getElementById("wd-desc").textContent = n.desc;
+  document.getElementById("wd-norm").textContent = n.norm;
+  document.getElementById("wd-cmd").textContent = n.cmd;
+  if (doZoom) focusNode(n);
+}
+
+function nextStep() {
+  if (activeIndex >= 0 && state[NODES[activeIndex].id] === "error") {
+    alert("Fluxo interrompido em VERMELHO! Clique em '🔧 Corrigir & Retomar' para resolver o Gap antes de avançar.");
+    return;
+  }
+  if (activeIndex >= 0 && state[NODES[activeIndex].id] === "running") {
+    state[NODES[activeIndex].id] = "done";
+  }
+  if (activeIndex + 1 < NODES.length) {
+    activeIndex++;
+    state[NODES[activeIndex].id] = "running";
+    selectNode(activeIndex, true);
+    renderAll();
+  } else {
+    renderAll();
+    resetView();
+  }
+}
+
+function playWalkthrough() {
+  resetAll();
+  function tick() {
+    if (activeIndex >= 0 && state[NODES[activeIndex].id] === "error") return;
+    if (activeIndex + 1 < NODES.length) {
+      nextStep();
+      playTimer = setTimeout(tick, 950);
+    } else {
+      if (activeIndex >= 0) state[NODES[activeIndex].id] = "done";
+      renderAll();
+      resetView();
+    }
+  }
+  tick();
+}
+
+function simulateInterrupt() {
+  if (playTimer) clearTimeout(playTimer);
+  if (activeIndex < 0) { activeIndex = 9; for (let i=0;i<9;i++) state[NODES[i].id]="done"; }
+  state[NODES[activeIndex].id] = "error";
+  selectNode(activeIndex, true);
+  document.getElementById("wd-desc").textContent = "⛔ INTERRUPÇÃO DETECTADA (VERMELHO): Gap/Clash bloqueante impedindo avanço do Stage-Gate! Clique em 'Corrigir & Retomar' para executar a auto-correção normativa.";
+  renderAll();
+}
+
+function resumeFromError() {
+  if (activeIndex < 0 || state[NODES[activeIndex].id] !== "error") return;
+  state[NODES[activeIndex].id] = "running";
+  renderAll();
+  setTimeout(() => {
+    state[NODES[activeIndex].id] = "done";
+    renderAll();
+  }, 550);
+}
+
+function resetAll() {
+  if (playTimer) clearTimeout(playTimer);
+  activeIndex = -1;
+  NODES.forEach(n => state[n.id] = "pending");
+  resetView();
+  renderAll();
+  selectNode(0, false);
+}
+
+// Mouse pan & wheel zoom
+const area = document.getElementById("canvas-area");
+let panning = false, sx = 0, sy = 0;
+area.addEventListener("mousedown", e => { panning = true; sx = e.clientX; sy = e.clientY; });
+window.addEventListener("mouseup", () => panning = false);
+window.addEventListener("mousemove", e => {
+  if (!panning) return;
+  tx += (e.clientX - sx); ty += (e.clientY - sy);
+  sx = e.clientX; sy = e.clientY;
+  applyTransform();
+});
+area.addEventListener("wheel", e => { e.preventDefault(); zoomBy(e.deltaY > 0 ? 0.92 : 1.09); }, { passive: false });
+
+resetAll();
+</script>
+</body>
+</html>

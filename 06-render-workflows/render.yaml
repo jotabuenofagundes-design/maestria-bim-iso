@@ -1,0 +1,8 @@
+services:
+  - type: workflow
+    name: maestria-bim-iso-workflow
+    runtime: python
+    region: oregon
+    rootDir: 06-render-workflows
+    buildCommand: pip install -r requirements.txt
+    startCommand: python main.py

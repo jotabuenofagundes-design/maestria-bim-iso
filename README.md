@@ -14,3 +14,8 @@ Repositório organizado contendo a **Política de Projetos MaestrIA**, o **POP d
 ## Responsável Técnico (RT)
 **JOSEJANE BUENO FAGUNDES** — Engenheiro Civil — **CREA-GO 17852/D-GO** (`RNP 1008914959`)
 **Resultado da Validação Automatizada (`RF.14`):** `APROVADO_LO_0_GAPS_BLOQUEANTES (6/6 Gates | 0 Clashes Críticos | 58 Aberturas/Luvas NBR)`
+
+
+## Skill Bonsai BIM
+
+A skill [Bonsai BIM](01-skills-e-prompts/bonsai-bim/README.md) reúne orientações em português para autoria IFC no Blender, coordenação, documentação, gestão e revisões com Git. O arquivo [SKILL.md](01-skills-e-prompts/bonsai-bim/SKILL.md) pode ser carregado em agentes compatíveis. A pasta inclui referências e um índice da documentação oficial.

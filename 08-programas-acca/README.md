@@ -60,7 +60,7 @@ Estrutura de pastas ISO 19650 pronta para o espaço do projeto SLMB/UEG: veja [`
 | 0 | Nome, memorial, gestão | usBIM.codesign (estudo preliminar, opcional) | Revisão humana obrigatória do resultado gerado por IA |
 | 2 | Completude das disciplinas | Edificius (ARQ), EdiLus-BRASIL (EST/FUND) | `MANIFESTO_ATUAL.json` |
 | 3 | Pranchas DXF LO | Edificius-CAD | `02-automacao-cad/` (AutoLISP, CTB ISO 128) |
-| 4 | Modelo IFC e 0 clashes críticos | Edificius + EdiLus-BRASIL (IFC) | [`verificar_ifc_acca.py`](verificar_ifc_acca.py) → federação dos IFCs → `03-scripts-bim-clash/clash_detection_3d.py` |
+| 4 | Modelo IFC e 0 clashes críticos | Edificius + EdiLus-BRASIL (IFC) | [`verificar_ifc_acca.py`](verificar_ifc_acca.py) → federação dos IFCs → `03-scripts-bim-clash/clash_detection_3d.py`. O que vai para o Gate 4 é o **modelo de autoria federado**; o IFC do `converter_ifc_motor_clash.py` é derivado só para clash e reprova no Gate 4 (seção 4.1 do guia) |
 | 5 | Manifesto e coordenação | usBIM + usBIM.resolver (BCF) | Manifesto SHA-256 + tópicos BCF |
 
 ---

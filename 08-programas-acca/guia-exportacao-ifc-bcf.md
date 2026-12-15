@@ -59,7 +59,7 @@ O motor de clash do repositório (`03-scripts-bim-clash/clash_detection_3d.py`) 
    ```bash
    python3 03-scripts-bim-clash/clash_detection_3d.py --ifc SLMB_FED_R03.ifc --out-json clash_fed_r03.json
    ```
-4. **Rodar o validador de gates apontando para esta rodada.** Sem `--ifc` e `--clash-json`, ele audita o relatório RF.14 já registrado no manifesto, e não o modelo recém-exportado:
+4. **Rodar o validador de gates apontando para esta rodada.** Ele precisa receber o **modelo de autoria federado**, não um derivado de conversão: o Gate 4 exige tipos (`IfcRelDefinesByType`), pelo menos 16 `IfcSystem`, o Pset de governança com a ART do responsável técnico, o estilo de iluminação e `IfcRelVoidsElement` — dados que o `converter_ifc_motor_clash.py` **não** grava (veja a nota na seção 4.1). Sem `--ifc` e `--clash-json`, ele audita o relatório RF.14 já registrado no manifesto, e não o modelo recém-exportado:
    ```bash
    python3 03-scripts-bim-clash/fluxo_validacao_iso_lo.py --ifc SLMB_FED_R03.ifc --clash-json clash_fed_r03.json
    ```
@@ -74,9 +74,20 @@ O motor `clash_detection_3d.py` só compara o que atende a estas condições. O 
 | Disciplina | Usa o `ObjectType` literal de cada elemento como código de disciplina: `ARQ`, `EST`, `FUN`, `ILU`, `CER`, `HID` ou `PAV`, em maiúsculas e sem espaços (`hid` ou ` HID ` não valem). Outro valor ou vazio: o elemento não é comparado. | Campo `disciplinas_object_type` (valores exatos que o motor vê) |
 | Pares comparados | Conflitos rígidos: `EST`, `FUN`, `ILU`, `CER` e `ARQ` contra `HID`. Contatos esperados: `EST`, `FUN`, `CER` e `ILU` contra `PAV`. | Lista `HARD_CLASH_PAIRS` e `CONTACT_INTERFACE_PAIRS` no motor |
 | Unidade | Aplica 0,001 a todo o modelo se houver qualquer `IfcSIUnit` de comprimento em milímetro no arquivo, mesmo que o projeto esteja em metro. | Alerta de escala divergente |
+| Locação | **Não aplica `ObjectPlacement`**: lê as coordenadas do BREP como se já fossem globais. Geometria em coordenadas locais com translação ou rotação é comparada na posição errada. | Campo `locacao_nao_identidade` |
+| Aberturas | Não lê `IfcRelVoidsElement`: uma luva só deixa de virar conflito se a abertura estiver **descontada da própria malha** do hospedeiro. | Campo `aberturas_na_origem` no relatório do conversor |
+
+### 4.1 Derivado só para clash
+
+O IFC gerado pelo `converter_ifc_motor_clash.py` é um **derivado de conferência geométrica**, não um modelo de entrega:
+
+- ele carrega geometria, classe, disciplina, pavimento e o GlobalId de origem, e nada mais;
+- **não** carrega tipos, sistemas, Psets, materiais, estilos nem relações de abertura;
+- por isso **reprova no Gate 4** e **nunca** deve ser submetido, validado como entrega, publicado no usBIM nem substituir o arquivo de autoria;
+- o que vai para o Gate 4 e para o cliente é sempre o **modelo de autoria federado**. O derivado serve para rodar o motor, gerar os tópicos BCF (que valem nos dois, porque o GlobalId é preservado) e nada além disso. Guarde-o fora da pasta de entregas.
 
 Se o verificador indicar `"compativel_motor_clash": false`, **o resultado do motor não vale como coordenação**. Nesse caso:
-- converta com o `03-scripts-bim-clash/converter_ifc_motor_clash.py`, que triangula a geometria em `IfcFacetedBrep`, preenche o `ObjectType` com o código da disciplina, junta vários IFCs num só e remove duplicatas entre eles (veja [`03-scripts-bim-clash/README.md`](../03-scripts-bim-clash/README.md)); **ou**
+- converta com o `03-scripts-bim-clash/converter_ifc_motor_clash.py`, que triangula a geometria em `IfcFacetedBrep`, preenche o `ObjectType` com o código da disciplina, junta vários IFCs num só e remove duplicatas comprovadas entre eles — lembrando que a saída é o derivado descrito em 4.1 (veja [`03-scripts-bim-clash/README.md`](../03-scripts-bim-clash/README.md)); **ou**
 - use uma ferramenta de clash que leia qualquer geometria IFC, como o IfcClash do IfcOpenShell (também no Blender + Bonsai), e registre o resultado nos tópicos BCF.
 
 > Relatórios de clash de disciplinas isoladas servem só para conferência interna de cada equipe. Eles **não substituem** a coordenação multidisciplinar, que exige o modelo federado.

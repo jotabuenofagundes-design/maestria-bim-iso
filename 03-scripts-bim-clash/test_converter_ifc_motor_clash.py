@@ -38,6 +38,9 @@ except ImportError:
     TEM_IFCOPENSHELL = False
 
 
+GUID_VALIDO = "0aBcDeFgHiJkLmNoPqRsTu"   # 22 caracteres no formato IFC
+
+
 def cubo(x0, y0, z0, lado=1.0):
     """Malha triangulada de um cubo (8 vértices, 12 triângulos)."""
     x1, y1, z1 = x0 + lado, y0 + lado, z0 + lado
@@ -48,11 +51,13 @@ def cubo(x0, y0, z0, lado=1.0):
     return v, t
 
 
-def elemento(nome, classe_origem, classe_motor, origem=(0, 0, 0), guid=None, object_type=None, lado=1.0):
+def elemento(nome, classe_origem, classe_motor, origem=(0, 0, 0), guid=None, object_type=None,
+             lado=1.0, predefinido=None):
     v, t = cubo(*origem, lado=lado)
     return {"guid": guid or uuid.uuid4().hex[:22], "nome": nome, "object_type": object_type,
             "tag": None, "classe_origem": classe_origem, "classe_motor": classe_motor,
-            "pavimento": "Nivel_00", "elevacao": 0.0, "vertices": v, "triangulos": t}
+            "predefinido": predefinido, "pavimento": "Nivel_00", "elevacao": 0.0,
+            "vertices": v, "triangulos": t}
 
 
 class TestUtilidades(unittest.TestCase):
@@ -129,7 +134,35 @@ class TestRegras(unittest.TestCase):
         self.assertEqual(conv.classificar(e, regras, "EST"), ("PAV", "ObjectType de origem"))
         e = elemento("X", "IfcWall", "IFCWALL", object_type="P1_40X40")
         self.assertEqual(conv.classificar(e, regras, "EST"), ("EST", "disciplina do arquivo"))
-        self.assertEqual(conv.classificar(e, regras, None), ("ARQ", "padrão da classe"))
+        self.assertEqual(conv.classificar(e, regras, None), ("ARQ", "padrão da classe IfcWall"))
+
+    def test_object_type_preserva_as_disciplinas_extras(self):
+        """ELE e GEN valem no ObjectType: um eletroduto não pode cair no padrão hidráulico."""
+        for codigo in conv.DISCIPLINAS_EXTRAS:
+            e = elemento("Eletroduto", "IfcCableSegment", "IFCFLOWSEGMENT", object_type=codigo)
+            self.assertEqual(conv.classificar(e, [], None), (codigo, "ObjectType de origem"))
+
+    def test_instalacao_nao_hidraulica_nao_vira_hid(self):
+        casos = {
+            "IfcPipeSegment": "HID", "IfcValve": "HID", "IfcSanitaryTerminal": "HID",
+            "IfcCableSegment": "ELE", "IfcCableCarrierSegment": "ELE", "IfcJunctionBox": "ELE",
+            "IfcLightFixture": "ILU",
+            "IfcDuctSegment": "GEN", "IfcAirTerminal": "GEN", "IfcDistributionFlowElement": "GEN",
+        }
+        for classe, esperado in casos.items():
+            e = elemento("X", classe, "IFCFLOWSEGMENT")
+            self.assertEqual(conv.classificar(e, [], None)[0], esperado, classe)
+
+    def test_laje_ambigua_exige_classificacao_explicita(self):
+        """Laje sem PredefinedType não pode ser presumida como pavimentação."""
+        e = elemento("Laje", "IfcSlab", "IFCSLAB")
+        disc, motivo = conv.classificar(e, [], None)
+        self.assertEqual(disc, conv.DISCIPLINA_AMBIGUA)
+        self.assertIn(conv.MOTIVO_AMBIGUO, motivo)
+        self.assertEqual(conv.classificar(
+            elemento("Laje", "IfcSlab", "IFCSLAB", predefinido="FLOOR"), [], None)[0], "EST")
+        self.assertEqual(conv.classificar(
+            elemento("Laje", "IfcSlab", "IFCSLAB"), [], "PAV")[0], "PAV")
 
     def test_regras_invalidas(self):
         for dados in ({"x": []}, {"regras": [{"nome_regex": "a"}]},
@@ -157,19 +190,45 @@ class TestRegras(unittest.TestCase):
 
 class TestDeduplicacao(unittest.TestCase):
     def test_mesmo_guid_em_arquivos_diferentes(self):
-        a = dict(elemento("P1", "IfcColumn", "IFCCOLUMN", guid="G1"), arquivo="est.ifc")
-        b = dict(elemento("P1", "IfcColumn", "IFCCOLUMN", guid="G1", origem=(9, 9, 9)), arquivo="arq.ifc")
-        mantidos, removidos = conv.deduplicar([a, b])
+        a = dict(elemento("P1", "IfcColumn", "IFCCOLUMN", guid=GUID_VALIDO), arquivo="est.ifc")
+        b = dict(elemento("P1", "IfcColumn", "IFCCOLUMN", guid=GUID_VALIDO, origem=(9, 9, 9)), arquivo="arq.ifc")
+        # GlobalId fora do formato IFC não serve de prova de identidade.
+        c = dict(elemento("P1", "IfcColumn", "IFCCOLUMN", guid="G1", origem=(20, 0, 0)), arquivo="est.ifc")
+        d = dict(elemento("P1", "IfcColumn", "IFCCOLUMN", guid="G1", origem=(30, 0, 0)), arquivo="arq.ifc")
+        self.assertEqual(len(conv.deduplicar([c, d])[0]), 2)
+        mantidos, removidos, suspeitos = conv.deduplicar([a, b])
         self.assertEqual([m["arquivo"] for m in mantidos], ["est.ifc"])
         self.assertEqual(removidos[0]["mantido_arquivo"], "est.ifc")
+        self.assertEqual(suspeitos, [])
 
     def test_mesma_caixa_e_classe_em_arquivos_diferentes(self):
         a = dict(elemento("P1", "IfcColumn", "IFCCOLUMN"), arquivo="est.ifc")
         b = dict(elemento("Pilar", "IfcColumn", "IFCCOLUMN", origem=(0.003, 0, 0)), arquivo="arq.ifc")
         c = dict(elemento("Viga", "IfcBeam", "IFCBEAM"), arquivo="arq.ifc")  # outra classe
-        mantidos, removidos = conv.deduplicar([a, b, c])
+        mantidos, removidos, suspeitos = conv.deduplicar([a, b, c])
         self.assertEqual(len(mantidos), 2)
         self.assertEqual(len(removidos), 1)
+        self.assertEqual(suspeitos, [])
+
+    def test_mesma_caixa_com_malha_diferente_nao_e_duplicata(self):
+        """Caixa igual não prova que é o mesmo elemento: descartar apagaria um conflito real."""
+        a = dict(elemento("Parede", "IfcWall", "IFCWALL", lado=1.0), arquivo="arq.ifc",
+                 disciplina="ARQ")
+        b = dict(elemento("Tubo na mesma caixa", "IfcPipeSegment", "IFCWALL", lado=1.0),
+                 arquivo="hid.ifc", disciplina="HID")
+        b["vertices"] = b["vertices"] + [(0.5, 0.5, 0.5)]   # malha diferente, mesma caixa
+        mantidos, removidos, suspeitos = conv.deduplicar([a, b])
+        self.assertEqual(len(mantidos), 2)
+        self.assertEqual(removidos, [])
+        self.assertEqual(len(suspeitos), 1)
+        self.assertIn("mantidos", suspeitos[0]["motivo"])
+
+    def test_mesma_caixa_e_malha_com_disciplinas_diferentes_nao_e_duplicata(self):
+        a = dict(elemento("Peça", "IfcColumn", "IFCCOLUMN"), arquivo="est.ifc", disciplina="EST")
+        b = dict(elemento("Peça", "IfcColumn", "IFCCOLUMN"), arquivo="arq.ifc", disciplina="ARQ")
+        mantidos, removidos, suspeitos = conv.deduplicar([a, b])
+        self.assertEqual(len(mantidos), 2)
+        self.assertEqual(len(suspeitos), 1)
 
     def test_repetidos_no_mesmo_arquivo_sao_mantidos(self):
         a = dict(elemento("A", "IfcWall", "IFCWALL"), arquivo="arq.ifc")
@@ -209,7 +268,7 @@ class TestConversaoLidaPeloMotor(unittest.TestCase):
             elemento("P1", "IfcColumn", "IFCCOLUMN"),
             elemento("B1", "IfcFooting", "IFCFOOTING", origem=(0, 0, -1)),
             elemento("E1", "IfcPile", "IFCPILE", origem=(0, 0, -2)),
-            elemento("L1", "IfcSlab", "IFCSLAB", origem=(3, 0, 0)),
+            elemento("L1", "IfcSlab", "IFCSLAB", origem=(3, 0, 0), predefinido="FLOOR"),
             elemento("G1", "IfcRailing", "IFCRAILING", origem=(6, 0, 0)),
             elemento("D1", "IfcDoor", "IFCDOOR", origem=(9, 0, 0)),
             elemento("M1", "IfcMember", "IFCMEMBER", origem=(12, 0, 0)),

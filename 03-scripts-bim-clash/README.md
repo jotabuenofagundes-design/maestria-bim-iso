@@ -22,9 +22,14 @@ O `converter_ifc_motor_clash.py` faz o seguinte:
    1. as regras do JSON, por nome e classe;
    2. o `ObjectType` de origem, se já for um código válido;
    3. a disciplina definida para o arquivo inteiro (`--disciplina-arquivo`);
-   4. o padrão pela classe: estaca e bloco → `FUN`; pilar, viga e barra → `EST`; laje → `PAV`; guarda-corpo → `CER`; parede e porta → `ARQ`; tubulação → `HID`.
-3. **Remove duplicatas entre arquivos**: mesmo `GlobalId`, ou mesma classe com a mesma caixa envolvente, arredondada a 1 cm. O primeiro arquivo informado é mantido.
-4. **Grava um IFC2X3 completo**: projeto em metros, terreno, edificação, pavimentos de origem e relações de contenção. Usa as classes que o motor reconhece. A classe de origem fica registrada na `Description`, e cada elemento **mantém o GlobalId de origem**.
+   4. o padrão **pela classe de origem**, só quando ela é inequívoca: estaca e bloco → `FUN`; pilar, viga e barra → `EST`; guarda-corpo → `CER`; parede, porta e janela → `ARQ`; tubo, válvula e louça → `HID`; luminária → `ILU`; cabo, eletroduto e quadro → `ELE`.
+
+   O que a classe não diz fica em **`GEN`**, e o motor não o compara: duto de ar, elemento de instalação genérico (`IfcDistributionFlowElement`) e laje sem `PredefinedType` — uma laje pode ser piso estrutural ou pavimentação, e presumir errado esconde tubulações que a atravessam. Esses elementos saem listados em `classificacao_ambigua`, com aviso na tela: acrescente uma regra, corrija o `ObjectType` ou use `--disciplina-arquivo`.
+3. **Desconta as aberturas** (`IfcOpeningElement`) do hospedeiro, para que uma passagem coordenada não vire conflito — o motor não lê `IfcRelVoidsElement`, então a abertura precisa estar na própria malha. O relatório diz quantas havia na origem; com `--aberturas ignorar`, grava o sólido cheio.
+4. **Remove duplicatas entre arquivos** só quando a identidade está comprovada: mesmo `GlobalId` válido, ou mesma classe com a mesma caixa envolvente **e** a mesma malha **e** a mesma disciplina. Caixa igual com malha ou disciplina diferente (um tubo dentro de um pilar) **não** é duplicata: os dois ficam no modelo e o par vai para `duplicatas_suspeitas`. O primeiro arquivo informado é mantido.
+5. **Grava um IFC2X3 completo**: projeto em metros, terreno, edificação, pavimentos de origem (com a cota convertida para metros) e relações de contenção. Usa as classes que o motor reconhece. A classe de origem fica registrada na `Description`, e cada elemento **mantém o GlobalId de origem**.
+
+> **A saída é um derivado só para clash.** Ela não carrega tipos, sistemas, Psets, materiais nem estilos, então **reprova no Gate 4** e não serve como entrega: não publique no usBIM nem submeta no lugar do modelo de autoria. Os tópicos BCF valem nos dois arquivos, porque o GlobalId é preservado. Veja a seção 4.1 do [guia de exportação](../08-programas-acca/guia-exportacao-ifc-bcf.md).
 
 ## Uso
 

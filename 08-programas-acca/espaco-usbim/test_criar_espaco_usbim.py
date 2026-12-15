@@ -62,14 +62,40 @@ class TestEspacoUsbim(unittest.TestCase):
         self.assertTrue(dados.endswith(b"\r\n"))
         self.assertNotIn(b"\r\r", dados)
 
-    def test_regeracao_identica_e_limpa(self):
+    def test_regeracao_identica(self):
         out = self.dir / "out"
         ceu.criar(self._def(BASE), out)
         primeiro = (out / "TESTE.zip").read_bytes()
-        (out / "TESTE/sobra").mkdir()
-        ceu.criar(self._def(BASE), out)
+        res = ceu.criar(self._def(BASE), out)
         self.assertEqual(primeiro, (out / "TESTE.zip").read_bytes())
-        self.assertFalse((out / "TESTE/sobra").exists())
+        self.assertEqual(res["arquivos_preservados"], [])
+
+    def test_regeracao_preserva_arquivos_do_usuario(self):
+        """Regerar não pode apagar IFC, PDF ou planilha que o usuário pôs na árvore."""
+        out = self.dir / "out"
+        ceu.criar(self._def(BASE), out)
+        modelo = out / "TESTE/01_WIP/ARQ/SLMB_ARQ_R03.ifc"
+        modelo.write_bytes(b"ISO-10303-21;")
+        (out / "TESTE/sobra").mkdir()
+        (out / "TESTE/sobra/nota.txt").write_text("minha nota", encoding="utf-8")
+        for limpar in (False, True):   # nem --limpar pode levar arquivo do usuário
+            with self.subTest(limpar=limpar):
+                res = ceu.criar(self._def(BASE), out, limpar=limpar)
+                self.assertEqual(modelo.read_bytes(), b"ISO-10303-21;")
+                self.assertEqual((out / "TESTE/sobra/nota.txt").read_text(encoding="utf-8"), "minha nota")
+                self.assertIn("01_WIP/ARQ/SLMB_ARQ_R03.ifc", res["arquivos_preservados"])
+                self.assertIn("TESTE/sobra", res["pastas_fora_da_definicao"])
+
+    def test_limpar_remove_so_o_que_foi_gerado(self):
+        out = self.dir / "out"
+        ceu.criar(self._def(BASE), out)
+        vazia = out / "TESTE/zona_antiga/ARQ"
+        vazia.mkdir(parents=True)
+        (vazia / "LEIA-ME.txt").write_text("de uma geração anterior", encoding="utf-8")
+        res = ceu.criar(self._def(BASE), out, limpar=True)
+        self.assertFalse((out / "TESTE/zona_antiga").exists())   # só LEIA-ME.txt dentro: sai
+        self.assertTrue((out / "TESTE/01_WIP/ARQ/LEIA-ME.txt").exists())
+        self.assertEqual(res["pastas_fora_da_definicao"], [])
 
     def test_rejeita_travessia_de_diretorio_e_acentos(self):
         for campo, valor in (("espaco", "../fora"), ("espaco", "a/b"), ("espaco", "GESTÃO"), ("espaco", "")):

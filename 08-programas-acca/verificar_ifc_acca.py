@@ -78,6 +78,24 @@ _M = {
     "forma": re.compile(r"#(\d+)=IFCPRODUCTDEFINITIONSHAPE\([^,]*,[^,]*,\((#\d+)\)\);"),
     "elemento": re.compile(r"#(\d+)=(" + "|".join(CLASSES_MOTOR_CLASH) + r")\(([^;]+)\);"),
 }
+# O motor NÃO aplica ObjectPlacement: ele lê as coordenadas do BREP como se fossem
+# globais. Estas expressões são do verificador (não do motor) e servem para conferir
+# se a cadeia de locação de cada elemento é a identidade.
+_P = {
+    "direcao": re.compile(r"#(\d+)=IFCDIRECTION\(\(([^)]+)\)\);"),
+    "eixos": re.compile(r"#(\d+)=IFCAXIS2PLACEMENT3D\(([^;]+)\);"),
+    "local": re.compile(r"#(\d+)=IFCLOCALPLACEMENT\(([^;]+)\);"),
+}
+PROFUNDIDADE_LOCACAO = 64   # corta cadeias cíclicas ou absurdas
+
+
+def _numeros(texto: str) -> List[float]:
+    try:
+        return [float(x) for x in texto.split(",")]
+    except ValueError:
+        return []
+
+
 _M_MILLI = re.compile(r"IFCSIUNIT\s*\(\s*\*\s*,\s*\.LENGTHUNIT\.\s*,\s*\.MILLI\.\s*,\s*\.METRE\.\s*\)")
 _M_CENTI = re.compile(r"IFCSIUNIT\s*\(\s*\*\s*,\s*\.LENGTHUNIT\.\s*,\s*\.CENTI\.\s*,\s*\.METRE\.\s*\)")
 
@@ -114,8 +132,14 @@ class EmuladorMotor:
         self.breps: Dict[int, int] = {}
         self.reps: Dict[int, int] = {}
         self.formas: Dict[int, int] = {}
-        self.elementos: List[Tuple[str, str, Optional[int]]] = []
+        self.elementos: List[Tuple[str, str, Optional[int], Optional[int]]] = []
         self.milli = self.centi = False
+        # Locação: guardam-se só os ids canônicos (origem e eixos Z/X), que são poucos;
+        # qualquer id fora deles já é deslocamento ou rotação.
+        self.pontos_origem: set = set()
+        self.direcoes: Dict[int, str] = {}
+        self.eixos: Dict[int, Tuple[Optional[int], Optional[int], Optional[int]]] = {}
+        self.locais: Dict[int, Tuple[Optional[int], Optional[int]]] = {}
 
     def registro(self, reg: str) -> None:
         txt = reg.strip() + ";"
@@ -127,8 +151,35 @@ class EmuladorMotor:
             self.centi = True
         m = _M["ponto"].match(txt)
         if m:
-            if len(m.group(2).split(",")) >= 3:
+            coords = m.group(2).split(",")
+            if len(coords) >= 3:
                 self.pontos.add(int(m.group(1)))
+                valores = _numeros(m.group(2))
+                if len(valores) >= 3 and not any(abs(v) > 1e-9 for v in valores[:3]):
+                    self.pontos_origem.add(int(m.group(1)))
+            return
+        m = _P["direcao"].match(txt)
+        if m:
+            v = _numeros(m.group(2))
+            if len(v) >= 3:
+                if abs(v[0]) < 1e-9 and abs(v[1]) < 1e-9 and v[2] > 0:
+                    self.direcoes[int(m.group(1))] = "z"
+                elif v[0] > 0 and abs(v[1]) < 1e-9 and abs(v[2]) < 1e-9:
+                    self.direcoes[int(m.group(1))] = "x"
+            return
+        m = _P["eixos"].match(txt)
+        if m:
+            a = _argumentos_motor(m.group(2))
+            def _ref(i):
+                return int(a[i][1:]) if len(a) > i and a[i].startswith("#") else None
+            self.eixos[int(m.group(1))] = (_ref(0), _ref(1), _ref(2))
+            return
+        m = _P["local"].match(txt)
+        if m:
+            a = _argumentos_motor(m.group(2))
+            def _ref2(i):
+                return int(a[i][1:]) if len(a) > i and a[i].startswith("#") else None
+            self.locais[int(m.group(1))] = (_ref2(0), _ref2(1))
             return
         for chave, destino in (("laco", self.lacos), ("face", self.faces), ("casca", self.cascas)):
             m = _M[chave].match(txt)
@@ -150,7 +201,8 @@ class EmuladorMotor:
             partes = _argumentos_motor(m.group(3))
             disc = partes[4].strip("'") if len(partes) > 4 and partes[4] != "$" else "GEN"
             forma = int(partes[6][1:]) if len(partes) > 6 and partes[6].startswith("#") else None
-            self.elementos.append((m.group(2), disc, forma))
+            loc = int(partes[5][1:]) if len(partes) > 5 and partes[5].startswith("#") else None
+            self.elementos.append((m.group(2), disc, forma, loc))
 
     def _tem_pontos(self, forma: Optional[int]) -> bool:
         if not forma or forma not in self.formas:
@@ -164,18 +216,50 @@ class EmuladorMotor:
                     return True
         return False
 
+    def _eixos_identidade(self, eid: Optional[int]) -> bool:
+        if eid is None:
+            return True                      # sem eixos declarados: identidade implícita
+        if eid not in self.eixos:
+            return False                     # referência que não é um IfcAxis2Placement3D
+        ponto, z, x = self.eixos[eid]
+        return (
+            (ponto is None or ponto in self.pontos_origem)
+            and (z is None or self.direcoes.get(z) == "z")
+            and (x is None or self.direcoes.get(x) == "x")
+        )
+
+    def locacao_identidade(self, loc: Optional[int]) -> bool:
+        """A cadeia de ObjectPlacement é a identidade (geometria já em coordenadas globais)?"""
+        visitados = set()
+        atual = loc
+        for _ in range(PROFUNDIDADE_LOCACAO):
+            if atual is None:
+                return True
+            if atual in visitados or atual not in self.locais:
+                return False
+            visitados.add(atual)
+            pai, eixos = self.locais[atual]
+            if not self._eixos_identidade(eixos):
+                return False
+            atual = pai
+        return False
+
     def resultado(self) -> Dict[str, Any]:
         lidos: Counter = Counter()
         nao_lidos: Counter = Counter()
         disciplinas: Counter = Counter()
-        for classe, disc, forma in self.elementos:
+        locados: Counter = Counter()
+        for classe, disc, forma, loc in self.elementos:
             if self._tem_pontos(forma):
                 lidos[classe] += 1
                 disciplinas[disc] += 1
+                if not self.locacao_identidade(loc):
+                    locados[classe] += 1
             else:
                 nao_lidos[classe] += 1
         escala = 0.001 if self.milli else 0.01 if self.centi else 1.0
-        return {"lidos": lidos, "nao_lidos": nao_lidos, "disciplinas": disciplinas, "escala": escala}
+        return {"lidos": lidos, "nao_lidos": nao_lidos, "disciplinas": disciplinas,
+                "escala": escala, "locacao_nao_identidade": locados}
 
 # Entidades guardadas por id para resolver a unidade de comprimento do projeto.
 ENTIDADES_UNIDADE = {"IFCUNITASSIGNMENT", "IFCSIUNIT", "IFCCONVERSIONBASEDUNIT",
@@ -436,7 +520,14 @@ def avaliar(caminho: Path) -> Dict[str, Any]:
         relatorio.update(situacao="REPROVADO", bloqueantes=bloqueantes, alertas=alertas)
         return relatorio
 
-    fatos = analisar_ifc(caminho)
+    try:
+        fatos = analisar_ifc(caminho)
+    except ValueError as exc:
+        # Registro STEP malformado: reprova este arquivo e segue para os próximos,
+        # em vez de interromper o lote com traceback.
+        bloqueantes.append(f"Registro STEP malformado, o arquivo não pôde ser lido: {exc}")
+        relatorio.update(situacao="REPROVADO", bloqueantes=bloqueantes, alertas=alertas)
+        return relatorio
     contagem: Counter = fatos["contagem"]
 
     if not fatos["cabecalho_iso"]:
@@ -501,6 +592,14 @@ def avaliar(caminho: Path) -> Dict[str, Any]:
     ignoradas = {c: contagem[c] for c in CLASSES_FORA_DO_MOTOR if contagem.get(c)}
     if ignoradas:
         problemas_motor.append(f"Classes construtivas que o motor não lê e ignora em silêncio: {ignoradas}.")
+    locados = motor["locacao_nao_identidade"]
+    if locados:
+        problemas_motor.append(
+            f"Elementos cuja cadeia de ObjectPlacement não é a identidade: {dict(locados)}. "
+            "O motor não aplica a locação: ele leria as coordenadas locais do BREP como se "
+            "fossem globais, comparando posições erradas. Converta para coordenadas globais "
+            "(converter_ifc_motor_clash.py grava assim)."
+        )
     fora = {k: v for k, v in motor["disciplinas"].items() if k not in DISCIPLINAS_MOTOR_CLASH}
     if fora:
         problemas_motor.append(
@@ -549,6 +648,7 @@ def avaliar(caminho: Path) -> Dict[str, Any]:
         classes_construtivas={c: contagem[c] for c in CLASSES_CONSTRUTIVAS if contagem.get(c)},
         disciplinas_object_type=dict(motor["disciplinas"]),
         elementos_lidos_motor=dict(motor["lidos"]),
+        locacao_nao_identidade=dict(motor["locacao_nao_identidade"]),
         compativel_motor_clash=not problemas_motor,
         sha256=fatos["sha256"],
         bloqueantes=bloqueantes,

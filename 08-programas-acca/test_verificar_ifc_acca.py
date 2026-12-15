@@ -263,6 +263,45 @@ class TestVerificador(unittest.TestCase):
         rel = vif.avaliar(self._arquivo(montar(corpo=self._corpo_motor() + "#82=IFCEXTRUDEDAREASOLID(#1,#2,#3,1.);\n")))
         self.assertTrue(rel["compativel_motor_clash"], rel["alertas"])
 
+    # Cadeias de ObjectPlacement: identidade, deslocada e girada.
+    LOCACAO = (
+        "#60=IFCCARTESIANPOINT((0.,0.,0.));\n#61=IFCDIRECTION((0.,0.,1.));\n"
+        "#62=IFCDIRECTION((1.,0.,0.));\n#63=IFCAXIS2PLACEMENT3D(#60,#61,#62);\n"
+        "#64=IFCLOCALPLACEMENT($,#63);\n"
+        "#65=IFCCARTESIANPOINT((5000.,0.,0.));\n#66=IFCAXIS2PLACEMENT3D(#65,#61,#62);\n"
+        "#67=IFCLOCALPLACEMENT(#64,#66);\n"
+        "#68=IFCDIRECTION((0.,1.,0.));\n#69=IFCAXIS2PLACEMENT3D(#60,#68,#62);\n"
+        "#80=IFCLOCALPLACEMENT(#64,#69);\n"
+    )
+
+    def test_locacao_nao_identidade_invalida_o_clash(self):
+        """O motor não aplica ObjectPlacement: BREP em coordenadas locais daria posição errada."""
+        base = self._corpo_motor() + self.LOCACAO
+        # Cadeia identidade (ponto na origem, eixos Z e X canônicos): continua compatível.
+        rel = vif.avaliar(self._arquivo(montar(corpo=base.replace("'Parede',$,'ARQ',$,#79",
+                                                                  "'Parede',$,'ARQ',#64,#79"))))
+        self.assertTrue(rel["compativel_motor_clash"], rel["alertas"])
+        self.assertEqual(rel["locacao_nao_identidade"], {})
+        for rotulo, loc in (("deslocada", "#67"), ("girada", "#80")):
+            with self.subTest(rotulo=rotulo):
+                corpo = base.replace("'Parede',$,'ARQ',$,#79", f"'Parede',$,'ARQ',{loc},#79")
+                rel = vif.avaliar(self._arquivo(montar(corpo=corpo)))
+                self.assertEqual(rel["locacao_nao_identidade"], {"IFCWALL": 1})
+                self.assertFalse(rel["compativel_motor_clash"])
+                self.assertTrue(any("ObjectPlacement" in a for a in rel["alertas"]))
+
+    def test_registro_malformado_reprova_sem_interromper_o_lote(self):
+        """#10=IFCWALL('c')); não pode derrubar a execução com traceback."""
+        bom = self._arquivo(montar(corpo=self._corpo_motor()))
+        ruim = self._arquivo(montar(corpo=CORPO_VALIDO + "#910=IFCPROJECT('c'));\n"), nome="ruim.ifc")
+        rel = vif.avaliar(ruim)
+        self.assertEqual(rel["situacao"], "REPROVADO")
+        self.assertTrue(any("malformado" in b for b in rel["bloqueantes"]), rel["bloqueantes"])
+        destino = self.dir / "lote.json"
+        self.assertEqual(vif.main([str(ruim), str(bom), "--json", str(destino)]), 1)
+        dados = json.loads(destino.read_text(encoding="utf-8"))
+        self.assertEqual([a["situacao"] for a in dados["arquivos"]], ["REPROVADO", "APROVADO"])
+
     def test_concorda_com_o_motor_nos_casos_que_ele_descarta(self):
         casos = {
             "espacos na sintaxe": self._corpo_motor().replace("#77=IFCFACETEDBREP(#76);", "#77 = IFCFACETEDBREP(#76);"),

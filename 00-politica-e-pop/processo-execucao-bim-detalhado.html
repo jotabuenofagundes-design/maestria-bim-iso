@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MaestrIA — Processo Detalhado de Execução BIM (Árvore Vertical Interativa)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  body { background: #0f172a; color: #f8fafc; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  .topbar { background: #020617; padding: 10px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 2px solid #2563eb; }
+  .topbar h1 { font-size: 15px; font-weight: 800; color: #fff; }
+  .topbar .sub { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+  .btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  button { border: none; border-radius: 7px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.15s; }
+  button:hover { filter: brightness(1.1); transform: translateY(-1px); }
+  .b-play { background: #f97316; color: #fff; }
+  .b-next { background: #2563eb; color: #fff; }
+  .b-err  { background: #dc2626; color: #fff; }
+  .b-fix  { background: #16a34a; color: #fff; }
+  .b-rst  { background: #334155; color: #f8fafc; }
+
+  .legend { background: #111827; border-bottom: 1px solid #1e293b; padding: 7px 18px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; font-size: 12px; }
+  .leg { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+  .ls { width: 26px; height: 0; display: inline-block; }
+  .ls.run { border-top: 3px dashed #f97316; }
+  .ls.ok  { border-top: 3px solid #2563eb; }
+  .ls.err { border-top: 3px solid #dc2626; }
+  .ls.pnd { border-top: 3px solid #64748b; }
+
+  .wrap { flex: 1; display: grid; grid-template-columns: 1fr 390px; overflow: hidden; }
+  @media (max-width: 980px) { .wrap { grid-template-columns: 1fr; } }
+
+  .canvas { position: relative; background: #111318; overflow: hidden; cursor: grab; border-right: 1px solid #1e293b; }
+  .canvas:active { cursor: grabbing; }
+  svg { width: 100%; height: 100%; display: block; }
+
+  /* Estados exatos solicitados */
+  .n-shape { transition: all 0.28s ease; }
+  .st-pending .n-shape { fill: #1c1f26; stroke: #64748b; stroke-width: 1.8; }
+  .st-pending .n-txt   { fill: #94a3b8; }
+
+  .st-running .n-shape { fill: #2c1a0e; stroke: #f97316; stroke-width: 3.4; stroke-dasharray: 9 5; animation: march 0.75s linear infinite; filter: drop-shadow(0 0 10px rgba(249,115,22,0.55)); }
+  .st-running .n-txt   { fill: #ffedd5; font-weight: 700; }
+
+  .st-done .n-shape    { fill: #0e1e3d; stroke: #2563eb; stroke-width: 2.8; stroke-dasharray: none; filter: drop-shadow(0 0 8px rgba(37,99,235,0.35)); }
+  .st-done .n-txt      { fill: #dbeafe; font-weight: 700; }
+
+  .st-error .n-shape   { fill: #311014; stroke: #dc2626; stroke-width: 3.4; stroke-dasharray: none; filter: drop-shadow(0 0 12px rgba(220,38,38,0.6)); }
+  .st-error .n-txt     { fill: #fee2e2; font-weight: 700; }
+
+  .e-path { fill: none; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.25s; }
+  .e-pending { stroke: #475569; stroke-width: 1.8; marker-end: url(#ag); }
+  .e-running { stroke: #f97316; stroke-width: 3.2; stroke-dasharray: 9 5; animation: march 0.7s linear infinite; marker-end: url(#ao); }
+  .e-done    { stroke: #2563eb; stroke-width: 2.8; marker-end: url(#ab); }
+  .e-error   { stroke: #dc2626; stroke-width: 3.2; marker-end: url(#ar); }
+  @keyframes march { to { stroke-dashoffset: -28; } }
+
+  .side { background: #0b1120; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+  .card { background: #131c31; border: 1px solid #253559; border-radius: 10px; padding: 13px; font-size: 12.5px; line-height: 1.5; }
+  .card h2 { font-size: 11px; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px; }
+  .pill { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; background: #1d4ed8; color: #fff; margin-right: 5px; margin-bottom: 6px; }
+  .pill.free { background: #15803d; }
+  .kv { margin: 4px 0; color: #cbd5e1; font-size: 12px; }
+  .kv b { color: #f8fafc; }
+  .cmd { background: #020617; border: 1px solid #253559; border-radius: 7px; padding: 9px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #7dd3fc; white-space: pre-wrap; margin-top: 6px; }
+  .slist { display: flex; flex-direction: column; gap: 5px; }
+  .srow { display: flex; justify-content: space-between; align-items: center; padding: 6px 9px; border-radius: 7px; background: #0f172a; border: 1px solid #1e293b; cursor: pointer; font-size: 11.5px; }
+  .srow.running { border-color: #f97316; background: rgba(249,115,22,0.16); }
+  .srow.done    { border-color: #2563eb; background: rgba(37,99,235,0.16); }
+  .srow.error   { border-color: #dc2626; background: rgba(220,38,38,0.2); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+  .dot.pending { background: #64748b; } .dot.running { background: #f97316; } .dot.done { background: #2563eb; } .dot.error { background: #dc2626; }
+  .zctrl { position: absolute; bottom: 14px; left: 14px; display: flex; gap: 6px; background: rgba(2,6,23,0.9); padding: 6px; border-radius: 8px; border: 1px solid #334155; }
+  .zctrl button { background: #1e293b; color: #fff; padding: 5px 10px; font-size: 12px; }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <h1>MaestrIA — Processo Detalhado de Execução BIM (Fluxo Vertical Stage-Gate)</h1>
+      <div class="sub">Fiel à Árvore Vertical de Referência • Hospital Escola Veterinário SLMB (UEG/GEINFRA) • RT: JOSEJANE BUENO FAGUNDES (CREA-GO 17852/D-GO) • RF.14 LO</div>
+    </div>
+    <div class="btns">
+      <button class="b-play" onclick="playAll()">▶ Executar Fluxo BIM</button>
+      <button class="b-next" onclick="stepNext()">⏭ Próximo Passo</button>
+      <button class="b-err"  onclick="triggerGap()">⛔ Simular Gap / Loop Vermelho</button>
+      <button class="b-fix"  onclick="fixGap()">🔧 Corrigir Gap &amp; Avançar</button>
+      <button class="b-rst"  onclick="resetAll()">↺ Reiniciar</button>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span class="leg"><span class="ls run"></span><span style="color:#fb923c;">Em Execução (Tracejado Laranja)</span></span>
+    <span class="leg"><span class="ls ok"></span><span style="color:#60a5fa;">Validado / Finalizado (Contínuo Azul)</span></span>
+    <span class="leg"><span class="ls err"></span><span style="color:#f87171;">Gap / Interrupção (Vermelho + Loop)</span></span>
+    <span class="leg"><span class="ls pnd"></span><span style="color:#94a3b8;">Aguardando (Cinza)</span></span>
+  </div>
+
+  <div class="wrap">
+    <div class="canvas" id="canvas">
+      <svg id="svg" viewBox="0 0 1620 1980">
+        <defs>
+          <marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#475569"/></marker>
+          <marker id="ao" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#f97316"/></marker>
+          <marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#2563eb"/></marker>
+          <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#dc2626"/></marker>
+        </defs>
+        <g id="vp">
+          <g id="elayer"></g>
+          <g id="nlayer"></g>
+        </g>
+      </svg>
+      <div class="zctrl">
+        <button onclick="zoom(1.18)">＋</button>
+        <button onclick="zoom(0.84)">－</button>
+        <button onclick="fitView()">⊡ Visão Completa</button>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <h2>Detalhamento Técnico BIM da Etapa</h2>
+        <div><span class="pill" id="d-ai">MaestrIA</span><span class="pill free" id="d-sw">Software Gratuito</span></div>
+        <div id="d-title" style="font-size:15px; font-weight:800; margin-bottom:6px; color:#fff;">Selecione uma etapa ou clique em ▶</div>
+        <div id="d-desc" style="color:#cbd5e1; margin-bottom:8px;">Walkthrough vertical detalhado cobrindo Iniciação ISO 21502, Setup BIM, Modelagem das 16 Disciplinas (LOD 300–400), Extração CAD ISO, Federação RF.14 + Clash 3D e Emissão LO.</div>
+        <div class="kv"><b>Norma / LOD:</b> <span id="d-norm">ISO 19650 / ISO 16739 / ISO 21502</span></div>
+        <div class="kv"><b>Entregável / Critério Gate:</b> <span id="d-gate">0 Gaps Bloqueantes</span></div>
+        <div class="cmd" id="d-cmd"># Clique em ▶ Executar Fluxo BIM para percorrer</div>
+      </div>
+      <div class="card">
+        <h2>Sequência Stage-Gate BIM (15 Marcos)</h2>
+        <div class="slist" id="slist"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const NODES = [
+  { id:"top",  shape:"pill",    x:90,  y:30,  w:390, h:54,  txt:"TOPO: NOME DO PROJETO + MEMORIAL DESCRITIVO (ISO)\nBEP/PEB + EIR/AIR (ISO 21502 / ISO 19650)", ai:"Claude / ChatGPT", sw:"LibreOffice / Google Docs", norm:"ISO 21502:2020", gate:"Nome Oficial + Escopo Baseline", cmd:"# Topo da Árvore BIM\nProjeto: Hospital Escola Veterinário SLMB (UEG/GEINFRA)", desc:"Inicia o ciclo BIM definindo o Nome do Projeto, Requisitos de Informação (EIR/AIR), Plano de Execução BIM (BEP/PEB) e Memorial Descritivo baseline." },
+  { id:"qmem", shape:"diamond", x:185, y:120, w:200, h:115, txt:"Existe Memorial Descritivo\naprovado para o projeto?", ai:"Decisão Gate 0", sw:"HTML Form ISO", norm:"ISO 21502 / PMBOK", gate:"Sim -> Gate 0 | Não -> Formulário ISO", cmd:"test -f 04-projetos/SLMB-UEG/memorial-descritivo-iso-slmb-lo.md", desc:"Verifica se existe Memorial Descritivo ISO aprovado. Se não existir, dispara o Formulário Normativo ISO (TAP + EAP + Riscos + Matriz LOD/LOI)." },
+  { id:"g0",   shape:"diamond", x:215, y:275, w:210, h:130, txt:"GATE 0:\nGaps de Iniciação /\nMemorial / BEP = 0?", ai:"Antigravity Gate 0", sw:"fluxo_validacao_iso_lo.py", norm:"ISO 21502 / NBR 16636", gate:"0 Gaps de Iniciação", cmd:"python3 03-scripts-bim-clash/fluxo_validacao_iso_lo.py --gate 0", desc:"Barreira obrigatória: nenhum projeto entra em modelagem sem Memorial Descritivo ISO, EAP das 16 disciplinas e BEP aprovados." },
+  { id:"f1",   shape:"rect",    x:385, y:460, w:340, h:76,  txt:"FASE 1: Setup BIM, Carimbo & Dados RT/CREA/ART\nSIRGAS 2000 + IfcBuildingStorey + Carimbo 180mm\nUEG/GEINFRA | Josejane Fagundes | CREA-GO 17852/D-GO", ai:"Antigravity", sw:"FreeCAD BIM / QCAD", norm:"ISO 7200 / NBR 16752", gate:"Origem comum + RT/CREA/ARTs validados", cmd:"# Setup Origem + Dados RT Oficiais\nRT='JOSEJANE BUENO FAGUNDES' CREA='17852/D-GO' RNP='1008914959'", desc:"Define coordenadas georreferenciadas (SIRGAS 2000), pavimentos IfcBuildingStorey, unidades SI, Carimbo 180mm UEG/GEINFRA e 12 ARTs/RRTs + CERCON." },
+  { id:"g1",   shape:"diamond", x:445, y:580, w:220, h:125, txt:"GATE 1:\nGaps de Setup BIM /\nCarimbo / RT / ART = 0?", ai:"Antigravity Gate 1", sw:"fluxo_validacao_iso_lo.py", norm:"ISO 7200 / CREA-GO", gate:"0 Gaps Legais / Setup", cmd:"[PASS] GATE 1 — Carimbo UEG + RT CREA-GO 17852/D-GO + EdiLabs OK-02", desc:"Valida que 100% dos dados institucionais, registro CREA-GO/RNP, ARTs/RRTs e origem BIM estão travados antes da modelagem." },
+  { id:"f2",   shape:"rect",    x:780, y:460, w:760, h:58,  txt:"FASE 2: Modelagem & Triagem Integral das 16 Disciplinas BIM (CDE: WIP → SHARED | LOD 300–400)", ai:"Gemini CLI + AGY", sw:"FreeCAD BIM / Blender+Bonsai", norm:"ISO 19650 / ISO 16739", gate:"16/16 Disciplinas modeladas", cmd:"gdrive readonly ls 1jQ0cOSdWh4utowQNrAv9N3LoKXRYZi-k", desc:"Execução paralela e triagem completa das 6 frentes disciplinares (16 disciplinas SLMB) em ambiente CDE com LOD 300–400." },
+  { id:"d_all",shape:"group6",  x:740, y:550, w:840, h:92,  txt:"6 Frentes Disciplinares (16 Disciplinas SLMB)", ai:"Multidisciplinar BIM", sw:"FreeCAD + Bonsai + EdiLabs", norm:"LOD 300–400 / NBRs", gate:"16/16 Disciplinas com IFC + ART/RRT", cmd:"# 6 Frentes:\n1.TOPO+SOND | 2.ARQ+IMPL+PAV | 3.EST+FUN+MURO (EdiLabs OK)\n4.HID+DRE+GAS | 5.ELE+ILU(45)+SPDA+CAB | 6.PPCI(CERCON)+HVAC", desc:"1) TOPO+SOND (IfcSite/SPT); 2) ARQ+IMPL+PAV (26 pranchas/NBR 9050); 3) EST+FUN+MURO (EdiLabs OK-02/NBR 6118); 4) HID+DRE+GAS (NBR 10844); 5) ELE+ILU(45 LED)+SPDA+CAB; 6) PPCI(CERCON)+HVAC." },
+  { id:"g2",   shape:"diamond", x:1025,y:695, w:260, h:135, txt:"GATE 2:\nGaps de Completude e LOD em\nTODAS as 16 Disciplinas = 0?", ai:"Antigravity Gate 2", sw:"fluxo_validacao_iso_lo.py", norm:"ISO 19650-2", gate:"0 Disciplinas Ausentes", cmd:"[PASS] GATE 2 — Completude Multidisciplinar (16/16 Disciplinas)", desc:"Verifica completude, LOD mínimo e vínculo de ART/RRT em todas as 16 disciplinas. Qualquer disciplina com gap retorna à Fase 2." },
+  { id:"f3",   shape:"rect",    x:890, y:885, w:530, h:56,  txt:"FASE 3: Extração 2D, Pranchas e Padronização CAD/Plotagem ISO/ABNT", ai:"Codex CLI + LISP", sw:"QCAD / LibreCAD / AutoCAD", norm:"ISO 5457 / ISO 3098", gate:"Pranchas A0–A4 100% ISO", cmd:"; AutoCAD / QCAD\n(load \"02-automacao-cad/UEG_PageSetup_ISO_PorAba.lsp\")\nUEG_ISO_LO", desc:"Extração de plantas/cortes/detalhes e aplicação automatizada de Page Setup 1:1 aba por aba, penas CTB ISO 128-2, alturas ISO 3098 e carimbo LO." },
+  { id:"c_all",shape:"group3c", x:775, y:975, w:760, h:88,  txt:"3 Blocos CAD/ISO (5457 + 3098 + 7200)", ai:"Codex CLI + AGY", sw:"AutoLISP + dwg_dxf_converter.py", norm:"NBR 16752/16861/6492", gate:"0 Textos fora ISO + 0 Tarjas NAO LO", cmd:"python3 02-automacao-cad/dwg_dxf_converter.py --lo-banner \"LO - LIBERADO PARA OBRA\"", desc:"Bloco 1: Folhas A0-A4 (20/10mm) + Page Setup/Aba 1:1 + CTB; Bloco 2: Alturas 1,8–20mm + EXTMIN/EXTMAX; Bloco 3: Carimbo 180mm + PLANTA_LOC + Tarja LO." },
+  { id:"g3",   shape:"diamond", x:1030,y:1115,w:250, h:130, txt:"GATE 3:\nGaps de Layout / Notas /\nPage Setup / Carimbo = 0?", ai:"Antigravity Gate 3", sw:"fluxo_validacao_iso_lo.py", norm:"NBR 16752 / 16861", gate:"0 Gaps Gráficos CAD", cmd:"[PASS] GATE 3 — DXFs LO, ISO 3098, EXTMIN/EXTMAX, AutoLISP & CTB", desc:"Auditoria automática de todos os DXFs/PDFs LO, conferindo alturas ISO 3098, limites geométricos, Page Setup/aba e ausência de tarja NAO LIBERADO." },
+  { id:"f4",   shape:"rect",    x:885, y:1300,w:540, h:56,  txt:"FASE 4: Federação 3D BIM (RF.14), Famílias IFC e Clash Detection 3D", ai:"Antigravity + Python", sw:"FreeCAD / Bonsai / Python", norm:"ISO 16739-1 / NBR 6118", gate:"Modelo Federado Clash-Free", cmd:"python3 03-scripts-bim-clash/corrigir_hid_clashes_ifc.py --in-ifc RF.13.ifc --out-ifc RF.14.ifc", desc:"Consolida o modelo federado RF.14 com 11 Famílias Ifc*Type, 16 Sistemas IFCSYSTEM, 7 cores, 58 aberturas/luvas NBR e executa Clash Detection 3D SI (metros)." },
+  { id:"b_all",shape:"group3b", x:775, y:1390,w:760, h:88,  txt:"3 Blocos BIM 3D (Famílias + Clash + 3DViewer)", ai:"Antigravity + Python", sw:"3dviewer.net + Viewer 3D Local", norm:"ISO 16739 / NBR 10844", gate:"0 Clashes Críticos | 58 Luvas OK", cmd:"python3 03-scripts-bim-clash/clash_detection_3d.py --ifc RF.14.ifc --tolerance 0.02", desc:"Bloco 1: 11 Famílias + 16 IFCSYSTEM + Pset RT/LO; Bloco 2: Clash Detection 3D v2.0 (22->0 críticos) + 58 IFCOPENINGELEMENT; Bloco 3: 3dviewer.net + Viewer Local + SINAPI." },
+  { id:"g4",   shape:"diamond", x:1025,y:1530,w:260, h:135, txt:"GATE 4:\nGaps de Famílias / Disciplinas /\nClash Detection 3D = 0?", ai:"Antigravity Gate 4", sw:"clash_detection_3d.py v2.0", norm:"Stage-Gate BIM 3D", gate:"0 Clashes Críticos & Altos", cmd:"[PASS] GATE 4 — RF.14 (11 Famílias, 16 Sistemas, 58 Luvas NBR, 0 Clashes)", desc:"Bloqueia a emissão LO caso exista qualquer clash crítico/alto ou elemento sem família/disciplina no IFC federado." },
+  { id:"f5",   shape:"rect",    x:880, y:1720,w:550, h:56,  txt:"FASE 5: Governança ISO 19650 (CDE: PUBLISHED → LO) e Publicação", ai:"Meta Muse + AGY", sw:"GitHub + Drive + OneDrive", norm:"ISO 19650 CDE", gate:"6/6 Gates Aprovados -> LO", cmd:"bash install_all_ais.sh && git push origin main\n# EMISSÃO LO: 01 - LIBERADO PARA OBRA", desc:"Gera MANIFESTO_ATUAL.json (SHA-256 RF.00->RF.14), instala skills em todas as IAs, publica no GitHub Pages, Drive (Atual/Backup) e libera pasta 01 - LIBERADO PARA OBRA." }
+];
+
+const EDGES = [
+  { from:"top",   to:"qmem",  d:"M 285 84 L 285 120" },
+  { from:"qmem",  to:"g0",    d:"M 285 235 L 320 275", lbl:"Sim" },
+  { from:"g0",    to:"f1",    d:"M 425 340 L 555 340 L 555 460", lbl:"Sim (Aprovado)" },
+  { from:"f1",    to:"g1",    d:"M 555 536 L 555 580" },
+  { from:"g1",    to:"f2",    d:"M 665 642 L 710 642 L 710 489 L 780 489", lbl:"Sim (Aprovado)" },
+  { from:"f2",    to:"d_all", d:"M 1160 518 L 1160 550" },
+  { from:"d_all", to:"g2",    d:"M 1155 642 L 1155 695" },
+  { from:"g2",    to:"f3",    d:"M 1155 830 L 1155 885", lbl:"Sim (16/16 OK)" },
+  { from:"f3",    to:"c_all", d:"M 1155 941 L 1155 975" },
+  { from:"c_all", to:"g3",    d:"M 1155 1063 L 1155 1115" },
+  { from:"g3",    to:"f4",    d:"M 1155 1245 L 1155 1300", lbl:"Sim (Aprovado)" },
+  { from:"f4",    to:"b_all", d:"M 1155 1356 L 1155 1390" },
+  { from:"b_all", to:"g4",    d:"M 1155 1478 L 1155 1530" },
+  { from:"g4",    to:"f5",    d:"M 1155 1665 L 1155 1720", lbl:"Sim (0 Clashes)" }
+];
+
+// Loop-back edges (acendem em VERMELHO quando há interrupção no Gate!)
+const LOOPS = [
+  { gate:"g0", d:"M 215 340 L 110 340 L 110 290 L 185 180", lbl:"Não (Formulário ISO)" },
+  { gate:"g1", d:"M 445 642 L 350 642 L 350 498 L 385 498", lbl:"Não (Corrigir Setup)" },
+  { gate:"g2", d:"M 1285 762 L 1595 762 L 1595 489 L 1540 489", lbl:"Não (Retornar Disciplina)" },
+  { gate:"g3", d:"M 1280 1180 L 1565 1180 L 1565 913 L 1420 913", lbl:"Não (Auto-Corrigir DXF)" },
+  { gate:"g4", d:"M 1285 1597 L 1565 1597 L 1565 1328 L 1425 1328", lbl:"Não (Corrigir Modelo 3D)" }
+];
+
+const st = {}; NODES.forEach(n => st[n.id] = "pending");
+let idx = -1, timer = null;
+let scale = 0.56, tx = 40, ty = 15;
+const vp = document.getElementById("vp");
+function applyT() { vp.setAttribute("transform", `translate(${tx},${ty}) scale(${scale})`); }
+function zoom(f) { scale = Math.max(0.32, Math.min(2.0, scale * f)); applyT(); }
+function fitView() { scale = 0.44; tx = 140; ty = 15; applyT(); }
+function focus(n) {
+  const cx = n.x + n.w/2, cy = n.y + n.h/2;
+  scale = 1.05;
+  const c = document.getElementById("canvas");
+  tx = c.clientWidth/2 - cx * scale;
+  ty = c.clientHeight/2 - cy * scale;
+  applyT();
+}
+
+function draw() {
+  const el = document.getElementById("elayer"), nl = document.getElementById("nlayer");
+  el.innerHTML = ""; nl.innerHTML = "";
+
+  EDGES.forEach(e => {
+    const ts = st[e.to], fs = st[e.from];
+    let cls = "e-pending";
+    if (ts === "error" || fs === "error") cls = "e-error";
+    else if (ts === "running") cls = "e-running";
+    else if (ts === "done") cls = "e-done";
+    const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    p.setAttribute("d", e.d); p.setAttribute("class", `e-path ${cls}`);
+    el.appendChild(p);
+  });
+
+  LOOPS.forEach(lp => {
+    const isErr = st[lp.gate] === "error";
+    const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    p.setAttribute("d", lp.d);
+    p.setAttribute("class", `e-path ${isErr ? "e-error" : "e-pending"}`);
+    if (!isErr) p.setAttribute("stroke-dasharray", "5 4");
+    el.appendChild(p);
+  });
+
+  NODES.forEach((n, i) => {
+    const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    g.setAttribute("class", `st-${st[n.id]}`);
+    g.style.cursor = "pointer";
+    g.onclick = () => showDetail(i, true);
+
+    if (n.shape === "diamond") {
+      const cx = n.x+n.w/2, cy = n.y+n.h/2;
+      const poly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+      poly.setAttribute("points", `${cx},${n.y} ${n.x+n.w},${cy} ${cx},${n.y+n.h} ${n.x},${cy}`);
+      poly.setAttribute("class", "n-shape");
+      g.appendChild(poly);
+    } else if (n.shape === "group6") {
+      const labels = ["1. TOPO + SOND\nSIRGAS + SPT", "2. ARQ + IMPL\n26 Pranchas + PAV", "3. EST + FUN\nEdiLabs OK + Muro", "4. HID + DRE\nPredial + GAS", "5. ELE + ILU\n45 LED + SPDA", "6. PPCI + HVAC\nCERCON + AC"];
+      labels.forEach((lb, k) => {
+        const bx = n.x + k * 141;
+        const r = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        r.setAttribute("x", bx); r.setAttribute("y", n.y); r.setAttribute("width", 132); r.setAttribute("height", n.h); r.setAttribute("rx", 7); r.setAttribute("class", "n-shape");
+        g.appendChild(r);
+        lb.split("\n").forEach((l, li) => {
+          const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          t.setAttribute("x", bx + 66); t.setAttribute("y", n.y + 38 + li * 18); t.setAttribute("text-anchor", "middle"); t.setAttribute("font-size", "11"); t.setAttribute("class", "n-txt"); t.textContent = l;
+          g.appendChild(t);
+        });
+      });
+      nl.appendChild(g);
+      return;
+    } else if (n.shape === "group3c" || n.shape === "group3b") {
+      const labels = n.shape === "group3c"
+        ? ["ISO 5457 / NBR 16752\nAutoLISP Page Setup/Aba 1:1 + CTB", "ISO 3098 / NBR 16861\nAlturas 1,8–20mm + EXTMIN/EXTMAX", "ISO 7200 / NBR 6492\nCarimbo 180mm + PLANTA_LOC + LO"]
+        : ["Semântica ISO 16739\n11 Famílias + 16 Sistemas + Pset", "Clash Detection 3D v2.0 (SI: m)\n0 Clashes + 58 Luvas NBR", "Auditoria 3D & Quantitativos\n3dviewer.net + Viewer Local WebGL"];
+      labels.forEach((lb, k) => {
+        const bx = n.x + k * 258;
+        const r = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        r.setAttribute("x", bx); r.setAttribute("y", n.y); r.setAttribute("width", 244); r.setAttribute("height", n.h); r.setAttribute("rx", 8); r.setAttribute("class", "n-shape");
+        g.appendChild(r);
+        lb.split("\n").forEach((l, li) => {
+          const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          t.setAttribute("x", bx + 122); t.setAttribute("y", n.y + 36 + li * 19); t.setAttribute("text-anchor", "middle"); t.setAttribute("font-size", "11.5"); t.setAttribute("class", "n-txt"); t.textContent = l;
+          g.appendChild(t);
+        });
+      });
+      nl.appendChild(g);
+      return;
+    } else {
+      const r = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      r.setAttribute("x", n.x); r.setAttribute("y", n.y); r.setAttribute("width", n.w); r.setAttribute("height", n.h);
+      r.setAttribute("rx", n.shape === "pill" ? 27 : 9); r.setAttribute("class", "n-shape");
+      g.appendChild(r);
+    }
+
+    const lines = n.txt.split("\n");
+    const cx = n.x + n.w/2, by = n.y + n.h/2 - (lines.length-1)*8 + 4;
+    lines.forEach((l, li) => {
+      const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      t.setAttribute("x", cx); t.setAttribute("y", by + li * 16);
+      t.setAttribute("text-anchor", "middle"); t.setAttribute("font-size", "12"); t.setAttribute("class", "n-txt");
+      t.textContent = l;
+      g.appendChild(t);
+    });
+    nl.appendChild(g);
+  });
+
+  // Final 3 publication pills under Fase 5
+  const pubs = ["Pasta Atual (RF.00→RF.14)\nMANIFESTO_ATUAL.json", "GitHub MaestrIA + Todas IAs\nPages + AutoLISP + Python", "EMISSÃO LO: 01 - LIBERADO OBRA\n6/6 Gates OK | 0 Clashes"];
+  const f5st = st["f5"];
+  pubs.forEach((lb, k) => {
+    const bx = 775 + k * 258, by = 1825;
+    const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    p.setAttribute("d", `M 1155 1776 L ${bx+122} 1825`);
+    p.setAttribute("class", `e-path ${f5st === "done" ? "e-done" : (f5st === "running" ? "e-running" : "e-pending")}`);
+    el.appendChild(p);
+    const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    g.setAttribute("class", `st-${f5st}`);
+    const r = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    r.setAttribute("x", bx); r.setAttribute("y", by); r.setAttribute("width", 244); r.setAttribute("height", 66); r.setAttribute("rx", k===2?33:8); r.setAttribute("class", "n-shape");
+    g.appendChild(r);
+    lb.split("\n").forEach((l, li) => {
+      const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      t.setAttribute("x", bx+122); t.setAttribute("y", by+28+li*18); t.setAttribute("text-anchor", "middle"); t.setAttribute("font-size", "11.5"); t.setAttribute("class", "n-txt"); t.textContent = l;
+      g.appendChild(t);
+    });
+    nl.appendChild(g);
+  });
+
+  document.getElementById("slist").innerHTML = NODES.map((n, i) => `
+    <div class="srow ${st[n.id]}" onclick="showDetail(${i}, true)">
+      <span><span class="dot ${st[n.id]}"></span>${i+1}. ${n.txt.split('\n')[0].slice(0,34)}</span>
+      <span style="font-size:10px; color:#94a3b8;">${st[n.id].toUpperCase()}</span>
+    </div>
+  `).join("");
+}
+
+function showDetail(i, doZoom = false) {
+  const n = NODES[i];
+  document.getElementById("d-ai").textContent = `IA: ${n.ai}`;
+  document.getElementById("d-sw").textContent = `Ferramenta: ${n.sw}`;
+  document.getElementById("d-title").textContent = `${i+1}. ${n.txt.split('\n')[0]}`;
+  document.getElementById("d-desc").textContent = n.desc;
+  document.getElementById("d-norm").textContent = n.norm;
+  document.getElementById("d-gate").textContent = n.gate;
+  document.getElementById("d-cmd").textContent = n.cmd;
+  if (doZoom) focus(n);
+}
+
+function stepNext() {
+  if (idx >= 0 && st[NODES[idx].id] === "error") {
+    alert("Gate bloqueado em VERMELHO! Clique em '🔧 Corrigir Gap & Avançar' para resolver e retomar.");
+    return;
+  }
+  if (idx >= 0 && st[NODES[idx].id] === "running") st[NODES[idx].id] = "done";
+  if (idx + 1 < NODES.length) {
+    idx++;
+    st[NODES[idx].id] = "running";
+    showDetail(idx, true);
+    draw();
+  } else {
+    draw(); fitView();
+  }
+}
+
+function playAll() {
+  resetAll();
+  function tick() {
+    if (idx >= 0 && st[NODES[idx].id] === "error") return;
+    if (idx + 1 < NODES.length) { stepNext(); timer = setTimeout(tick, 850); }
+    else { if (idx >= 0) st[NODES[idx].id] = "done"; draw(); fitView(); }
+  }
+  tick();
+}
+
+function triggerGap() {
+  if (timer) clearTimeout(timer);
+  if (idx < 0) { idx = 13; for (let k=0;k<13;k++) st[NODES[k].id] = "done"; }
+  st[NODES[idx].id] = "error";
+  showDetail(idx, true);
+  document.getElementById("d-desc").textContent = "⛔ GAP / CLASH BLOQUEANTE (VERMELHO): O Stage-Gate interrompeu o fluxo e ativou a seta de retorno vermelha. Clique em 'Corrigir Gap & Avançar' para rodar a correção normativa.";
+  draw();
+}
+
+function fixGap() {
+  if (idx < 0 || st[NODES[idx].id] !== "error") return;
+  st[NODES[idx].id] = "running"; draw();
+  setTimeout(() => { st[NODES[idx].id] = "done"; draw(); }, 500);
+}
+
+function resetAll() {
+  if (timer) clearTimeout(timer);
+  idx = -1;
+  NODES.forEach(n => st[n.id] = "pending");
+  fitView(); draw(); showDetail(0, false);
+}
+
+const c = document.getElementById("canvas");
+let pan = false, sx = 0, sy = 0;
+c.addEventListener("mousedown", e => { pan = true; sx = e.clientX; sy = e.clientY; });
+window.addEventListener("mouseup", () => pan = false);
+window.addEventListener("mousemove", e => { if (!pan) return; tx += e.clientX - sx; ty += e.clientY - sy; sx = e.clientX; sy = e.clientY; applyT(); });
+c.addEventListener("wheel", e => { e.preventDefault(); zoom(e.deltaY > 0 ? 0.92 : 1.09); }, { passive: false });
+
+resetAll();
+</script>
+</body>
+</html>

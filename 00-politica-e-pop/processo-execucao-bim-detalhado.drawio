@@ -1,0 +1,182 @@
+<mxfile host="app.diagrams.net" modified="2026-12-15T02:50:00.000Z" agent="MaestrIA BIM Execution Process v2.2" version="24.7.17">
+  <diagram id="bim-execution-vertical" name="Processo Detalhado de Execução BIM (Stage-Gate)">
+    <mxGraphModel dx="1850" dy="1400" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="2339" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- CABEÇALHO -->
+        <mxCell id="hdr" value="MaestrIA — PROCESSO DETALHADO DE EXECUÇÃO BIM (STAGE-GATE ISO/ABNT)&#xa;Projeto: Hospital Escola Veterinário SLMB (UEG/GEINFRA) | RT: JOSEJANE BUENO FAGUNDES (CREA-GO 17852/D-GO) | Versão: RF.14 LO&#xa;Legenda: [Tracejado Laranja] Em Execução | [Contínuo Azul] Aprovado/LO | [Vermelho] Gap/Interrupção (Retorno) | [Cinza] Não Executado" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=16;fillColor=#0f172a;fontColor=#f8fafc;strokeColor=#2563eb;strokeWidth=2;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="20" width="1520" height="76" as="geometry" />
+        </mxCell>
+
+        <!-- TOPO -->
+        <mxCell id="top" value="TOPO: NOME DO PROJETO + MEMORIAL DESCRITIVO (ISO)&#xa;BEP / PEB + EIR/AIR + Termo de Abertura (ISO 21502 / ISO 19650)" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;strokeWidth=2.5;fontSize=12;fontStyle=1;fontColor=#1e3a8a;" vertex="1" parent="1">
+          <mxGeometry x="120" y="125" width="420" height="58" as="geometry" />
+        </mxCell>
+
+        <!-- PERGUNTA MEMORIAL -->
+        <mxCell id="qmem" value="Existe Memorial Descritivo&#xa;aprovado para o projeto?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fef9c3;strokeColor=#ca8a04;strokeWidth=2;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="225" y="215" width="210" height="105" as="geometry" />
+        </mxCell>
+
+        <!-- GATE 0 -->
+        <mxCell id="g0" value="GATE 0:&#xa;Gaps de Iniciação /&#xa;Memorial / BEP = 0?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;strokeWidth=2.5;fontSize=11;fontStyle=1;fontColor=#1e3a8a;" vertex="1" parent="1">
+          <mxGeometry x="255" y="365" width="220" height="125" as="geometry" />
+        </mxCell>
+
+        <!-- FORMULÁRIO ISO 21502 -->
+        <mxCell id="f0" value="Abrir Formulário Normativo ISO 21502 / PMBOK&#xa;TAP + Escopo/EAP (16 Disciplinas) + Normas +&#xa;RT/CREA + Matriz LOD/LOI + Riscos + Critérios LO&#xa;[IA: Claude / ChatGPT | LibreOffice / HTML]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff7ed;strokeColor=#f97316;strokeWidth=2;dashed=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="70" y="545" width="290" height="90" as="geometry" />
+        </mxCell>
+
+        <!-- FASE 1 -->
+        <mxCell id="f1" value="FASE 1: Setup BIM, Carimbo Institucional e Dados Legais&#xa;Origem SIRGAS 2000 + IfcBuildingStorey + Carimbo 180mm&#xa;UEG/GEINFRA | JOSEJANE BUENO FAGUNDES | CREA-GO 17852/D-GO&#xa;12 ARTs/RRTs + CERCON + EdiLabs OK-02 [IA: Antigravity]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;strokeWidth=2;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="410" y="545" width="360" height="90" as="geometry" />
+        </mxCell>
+
+        <!-- GATE 1 -->
+        <mxCell id="g1" value="GATE 1:&#xa;Gaps de Setup BIM /&#xa;Carimbo / RT / ART = 0?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;strokeWidth=2.5;fontSize=11;fontStyle=1;fontColor=#1e3a8a;" vertex="1" parent="1">
+          <mxGeometry x="480" y="685" width="220" height="120" as="geometry" />
+        </mxCell>
+
+        <!-- FASE 2 -->
+        <mxCell id="f2" value="FASE 2: Modelagem &amp; Triagem Integral das 16 Disciplinas BIM (CDE: WIP → SHARED | LOD 300–400)&#xa;Revit / FreeCAD BIM / Blender+Bonsai | [IA: Gemini CLI + Antigravity]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;strokeWidth=2.5;fontSize=12;fontStyle=1;fontColor=#1e3a8a;" vertex="1" parent="1">
+          <mxGeometry x="830" y="545" width="750" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- 6 BLOCOS DISCIPLINARES PARALELOS -->
+        <mxCell id="d1" value="1. TOPO + SOND&#xa;Planialtimétrico + SPT&#xa;IfcSite (SIRGAS) + ARTs&#xa;LOD 300" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#2563eb;strokeWidth=1.8;fontSize=10.5;" vertex="1" parent="1">
+          <mxGeometry x="735" y="640" width="130" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="d2" value="2. ARQ + IMPL + PAV&#xa;Pranchas 01–26 + RRT&#xa;IfcWall/Slab/Door&#xa;NBR 9050 | LOD 350" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#2563eb;strokeWidth=1.8;fontSize=10.5;" vertex="1" parent="1">
+          <mxGeometry x="875" y="640" width="138" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="d3" value="3. EST + FUN + MURO&#xa;Concreto + Metálica&#xa;EdiLabs OK-02 + ARTs&#xa;IfcBeam/Col/Pile | 400" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#2563eb;strokeWidth=1.8;fontSize=10.5;" vertex="1" parent="1">
+          <mxGeometry x="1023" y="640" width="142" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="d4" value="4. HID + DRE + GAS&#xa;Predial + Drenagem&#xa;IfcFlowSegment + ARTs&#xa;NBR 10844 | LOD 350" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#2563eb;strokeWidth=1.8;fontSize=10.5;" vertex="1" parent="1">
+          <mxGeometry x="1175" y="640" width="135" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="d5" value="5. ELE + ILU + SPDA&#xa;45 Postes LED + CAB&#xa;Unifilares + ARTs&#xa;DISC_ILU | LOD 350" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#2563eb;strokeWidth=1.8;fontSize=10.5;" vertex="1" parent="1">
+          <mxGeometry x="1320" y="640" width="130" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="d6" value="6. PPCI + HVAC&#xa;CERCON CBMGO&#xa;Climatização + ARTs&#xa;LOD 350" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#2563eb;strokeWidth=1.8;fontSize=10.5;" vertex="1" parent="1">
+          <mxGeometry x="1460" y="640" width="120" height="82" as="geometry" />
+        </mxCell>
+
+        <!-- GATE 2 -->
+        <mxCell id="g2" value="GATE 2:&#xa;Gaps de Completude e LOD em&#xa;TODAS as 16 Disciplinas = 0?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;strokeWidth=2.5;fontSize=11;fontStyle=1;fontColor=#1e3a8a;" vertex="1" parent="1">
+          <mxGeometry x="1025" y="775" width="260" height="135" as="geometry" />
+        </mxCell>
+
+        <!-- FASE 3 -->
+        <mxCell id="f3" value="FASE 3: Extração 2D, Pranchas e Padronização CAD/Plotagem ISO/ABNT&#xa;AutoCAD / QCAD / LibreCAD | [IA: Codex CLI + Antigravity]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;strokeWidth=2.5;fontSize=12;fontStyle=1;fontColor=#1e3a8a;" vertex="1" parent="1">
+          <mxGeometry x="880" y="960" width="550" height="58" as="geometry" />
+        </mxCell>
+
+        <!-- 3 BLOCOS CAD/ISO -->
+        <mxCell id="c1" value="ISO 5457 / NBR 16752:2020&#xa;Folhas A0–A4 (20/10 mm)&#xa;AutoLISP Page Setup/Aba 1:1&#xa;+ UEG_ISO128.ctb" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#2563eb;strokeWidth=1.8;fontSize=10.5;" vertex="1" parent="1">
+          <mxGeometry x="780" y="1050" width="235" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="c2" value="ISO 3098 / NBR 16861:2020&#xa;Alturas 1,8–20 mm + Penas 0,13–1,00&#xa;Layers ISO 128-2&#xa;+ Saneamento EXTMIN/EXTMAX" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#2563eb;strokeWidth=1.8;fontSize=10.5;" vertex="1" parent="1">
+          <mxGeometry x="1035" y="1050" width="240" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" value="ISO 7200 / NBR 6492:2021&#xa;Carimbo 180 mm + Quadros Técnicos&#xa;PLANTA_LOC (Anti-Ambiguidade)&#xa;+ Remover Tarja NAO LIBERADO" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#2563eb;strokeWidth=1.8;fontSize=10.5;" vertex="1" parent="1">
+          <mxGeometry x="1295" y="1050" width="240" height="82" as="geometry" />
+        </mxCell>
+
+        <!-- GATE 3 -->
+        <mxCell id="g3" value="GATE 3:&#xa;Gaps de Layout / Notas /&#xa;Page Setup / Carimbo = 0?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;strokeWidth=2.5;fontSize=11;fontStyle=1;fontColor=#1e3a8a;" vertex="1" parent="1">
+          <mxGeometry x="1030" y="1180" width="250" height="130" as="geometry" />
+        </mxCell>
+
+        <!-- FASE 4 -->
+        <mxCell id="f4" value="FASE 4: Federação 3D BIM (RF.14), Famílias IFC e Clash Detection 3D&#xa;FreeCAD / Blender+Bonsai / Python clash_detection_3d.py | [IA: Antigravity]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;strokeWidth=2.5;fontSize=12;fontStyle=1;fontColor=#1e3a8a;" vertex="1" parent="1">
+          <mxGeometry x="870" y="1360" width="570" height="58" as="geometry" />
+        </mxCell>
+
+        <!-- 3 BLOCOS BIM/CLASH -->
+        <mxCell id="b1" value="Semântica ISO 16739 (RF.14)&#xa;11 Famílias Ifc*Type +&#xa;16 Sistemas IFCSYSTEM +&#xa;Pset_UEG_LO_Governanca + 7 Cores" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#2563eb;strokeWidth=1.8;fontSize=10.5;" vertex="1" parent="1">
+          <mxGeometry x="780" y="1450" width="235" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="b2" value="Clash Detection 3D v2.0 (SI: m)&#xa;EST/FUN/ILU/ARQ × HID (20 mm)&#xa;6 Canaletas + 2 Postes +&#xa;58 Aberturas/Luvas IFCOPENINGELEMENT" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#2563eb;strokeWidth=1.8;fontSize=10.5;" vertex="1" parent="1">
+          <mxGeometry x="1035" y="1450" width="245" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="b3" value="Auditoria Visual 3D &amp; Orçamento&#xa;3dviewer.net + Viewer 3D Local&#xa;Mapa Anotado + Quantitativos&#xa;SINAPI / GOINFRA" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#2563eb;strokeWidth=1.8;fontSize=10.5;" vertex="1" parent="1">
+          <mxGeometry x="1300" y="1450" width="235" height="84" as="geometry" />
+        </mxCell>
+
+        <!-- GATE 4 -->
+        <mxCell id="g4" value="GATE 4:&#xa;Gaps de Famílias / Disciplinas /&#xa;Clash Detection 3D = 0?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;strokeWidth=2.5;fontSize=11;fontStyle=1;fontColor=#1e3a8a;" vertex="1" parent="1">
+          <mxGeometry x="1025" y="1585" width="260" height="135" as="geometry" />
+        </mxCell>
+
+        <!-- FASE 5 -->
+        <mxCell id="f5" value="FASE 5: Governança ISO 19650 (CDE: PUBLISHED → LO) e Publicação Multi-Nuvem&#xa;[IA: Meta Muse + Antigravity]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;strokeWidth=2.5;fontSize=12;fontStyle=1;fontColor=#1e3a8a;" vertex="1" parent="1">
+          <mxGeometry x="880" y="1775" width="550" height="56" as="geometry" />
+        </mxCell>
+
+        <!-- 3 BLOCOS PUBLICAÇÃO -->
+        <mxCell id="p1" value="Pasta Atual (Drive / OneDrive)&#xa;Sequência RF.00 → RF.14 +&#xa;MANIFESTO_ATUAL.json (SHA-256)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;strokeWidth=2;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="780" y="1870" width="240" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="p2" value="GitHub MaestrIA + Todas as IAs&#xa;Skill v2.2 + AutoLISP + Python +&#xa;HTML Interativo + Pages + E-mail" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;strokeWidth=2;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="1870" width="240" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="p3" value="EMISSÃO LO: 01 - LIBERADO PARA OBRA&#xa;6/6 Gates Aprovados | 0 Clashes Críticos&#xa;RT CREA-GO 17852/D-GO" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;strokeWidth=3;fontSize=11;fontStyle=1;fontColor=#14532d;" vertex="1" parent="1">
+          <mxGeometry x="1300" y="1870" width="250" height="72" as="geometry" />
+        </mxCell>
+
+        <!-- ARESTAS PRINCIPAIS + LOOPS DE RETORNO DE GAPS (VERMELHO) -->
+        <mxCell id="e_top" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2563eb;strokeWidth=2;endArrow=classic;" edge="1" parent="1" source="top" target="qmem"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_q_sim" value="Sim" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2563eb;strokeWidth=2;endArrow=classic;" edge="1" parent="1" source="qmem" target="g0"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_q_nao" value="Não" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#f97316;strokeWidth=2;dashed=1;endArrow=classic;" edge="1" parent="1" source="qmem" target="f0"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_f0_g0" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2563eb;strokeWidth=2;endArrow=classic;" edge="1" parent="1" source="f0" target="g0"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_g0_nao" value="Não (Bloquear)" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#dc2626;strokeWidth=2;endArrow=classic;" edge="1" parent="1" source="g0" target="f0"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_g0_sim" value="Sim (Aprovado)" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2563eb;strokeWidth=2;endArrow=classic;" edge="1" parent="1" source="g0" target="f1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_f1_g1" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2563eb;strokeWidth=2;endArrow=classic;" edge="1" parent="1" source="f1" target="g1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_g1_nao" value="Não (Corrigir)" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#dc2626;strokeWidth=2;endArrow=classic;" edge="1" parent="1" source="g1" target="f1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_g1_sim" value="Sim (Aprovado)" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2563eb;strokeWidth=2;endArrow=classic;" edge="1" parent="1" source="g1" target="f2"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="e_f2_d1" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2563eb;strokeWidth=1.8;endArrow=classic;" edge="1" parent="1" source="f2" target="d1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_f2_d2" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2563eb;strokeWidth=1.8;endArrow=classic;" edge="1" parent="1" source="f2" target="d2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_f2_d3" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2563eb;strokeWidth=1.8;endArrow=classic;" edge="1" parent="1" source="f2" target="d3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_f2_d4" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2563eb;strokeWidth=1.8;endArrow=classic;" edge="1" parent="1" source="f2" target="d4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_f2_d5" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2563eb;strokeWidth=1.8;endArrow=classic;" edge="1" parent="1" source="f2" target="d5"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_f2_d6" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2563eb;strokeWidth=1.8;endArrow=classic;" edge="1" parent="1" source="f2" target="d6"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="e_d1_g2" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2563eb;strokeWidth=1.6;endArrow=classic;" edge="1" parent="1" source="d1" target="g2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_d2_g2" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2563eb;strokeWidth=1.6;endArrow=classic;" edge="1" parent="1" source="d2" target="g2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_d3_g2" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2563eb;strokeWidth=1.6;endArrow=classic;" edge="1" parent="1" source="d3" target="g2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_d4_g2" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2563eb;strokeWidth=1.6;endArrow=classic;" edge="1" parent="1" source="d4" target="g2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_d5_g2" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2563eb;strokeWidth=1.6;endArrow=classic;" edge="1" parent="1" source="d5" target="g2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_d6_g2" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2563eb;strokeWidth=1.6;endArrow=classic;" edge="1" parent="1" source="d6" target="g2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_g2_nao" value="Não (Retornar Disciplina)" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#dc2626;strokeWidth=2;endArrow=classic;" edge="1" parent="1" source="g2" target="f2"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1605" y="842"/><mxPoint x="1605" y="575"/></Array></mxGeometry></mxCell>
+        <mxCell id="e_g2_sim" value="Sim (Todas Validadas)" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2563eb;strokeWidth=2;endArrow=classic;" edge="1" parent="1" source="g2" target="f3"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="e_f3_c1" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2563eb;strokeWidth=1.8;endArrow=classic;" edge="1" parent="1" source="f3" target="c1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_f3_c2" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2563eb;strokeWidth=1.8;endArrow=classic;" edge="1" parent="1" source="f3" target="c2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_f3_c3" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2563eb;strokeWidth=1.8;endArrow=classic;" edge="1" parent="1" source="f3" target="c3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_c1_g3" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2563eb;strokeWidth=1.8;endArrow=classic;" edge="1" parent="1" source="c1" target="g3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_c2_g3" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2563eb;strokeWidth=1.8;endArrow=classic;" edge="1" parent="1" source="c2" target="g3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_c3_g3" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2563eb;strokeWidth=1.8;endArrow=classic;" edge="1" parent="1" source="c3" target="g3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_g3_nao" value="Não (Auto-Corrigir DXF/LISP)" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#dc2626;strokeWidth=2;endArrow=classic;" edge="1" parent="1" source="g3" target="f3"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1570" y="1245"/><mxPoint x="1570" y="989"/></Array></mxGeometry></mxCell>
+        <mxCell id="e_g3_sim" value="Sim (Aprovado)" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2563eb;strokeWidth=2;endArrow=classic;" edge="1" parent="1" source="g3" target="f4"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="e_f4_b1" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2563eb;strokeWidth=1.8;endArrow=classic;" edge="1" parent="1" source="f4" target="b1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_f4_b2" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2563eb;strokeWidth=1.8;endArrow=classic;" edge="1" parent="1" source="f4" target="b2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_f4_b3" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2563eb;strokeWidth=1.8;endArrow=classic;" edge="1" parent="1" source="f4" target="b3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_b1_g4" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2563eb;strokeWidth=1.8;endArrow=classic;" edge="1" parent="1" source="b1" target="g4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_b2_g4" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2563eb;strokeWidth=1.8;endArrow=classic;" edge="1" parent="1" source="b2" target="g4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_b3_g4" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2563eb;strokeWidth=1.8;endArrow=classic;" edge="1" parent="1" source="b3" target="g4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_g4_nao" value="Não (Corrigir Modelo 3D)" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#dc2626;strokeWidth=2;endArrow=classic;" edge="1" parent="1" source="g4" target="f4"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1570" y="1652"/><mxPoint x="1570" y="1389"/></Array></mxGeometry></mxCell>
+        <mxCell id="e_g4_sim" value="Sim (0 Clashes)" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2563eb;strokeWidth=2;endArrow=classic;" edge="1" parent="1" source="g4" target="f5"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="e_f5_p1" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2563eb;strokeWidth=2;endArrow=classic;" edge="1" parent="1" source="f5" target="p1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_f5_p2" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2563eb;strokeWidth=2;endArrow=classic;" edge="1" parent="1" source="f5" target="p2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_f5_p3" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#16a34a;strokeWidth=2.5;endArrow=classic;" edge="1" parent="1" source="f5" target="p3"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

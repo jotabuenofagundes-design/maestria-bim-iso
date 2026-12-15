@@ -3,56 +3,435 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>MaestrIA — Portal Interativo BIM & ISO/ABNT (LO)</title>
+<title>MaestrIA Studio — Portal BIM, ISO 5807 / BPMN 2.0.2 &amp; Instalador de IAs</title>
 <style>
-  body { background:#0b1120; color:#f8fafc; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; margin:0; padding:32px; }
-  .wrap { max-width:960px; margin:0 auto; }
-  h1 { color:#38bdf8; margin-bottom:6px; }
-  p { color:#94a3b8; margin-bottom:24px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
-  a.card { display:block; background:#111a2e; border:1px solid #253559; border-radius:12px; padding:18px; text-decoration:none; color:#f8fafc; transition:0.2s; }
-  a.card:hover { border-color:#38bdf8; transform:translateY(-2px); }
-  .card h2 { font-size:16px; color:#7dd3fc; margin:0 0 8px 0; }
-  .card span { font-size:13px; color:#cbd5e1; }
-  .tag { display:inline-block; margin-top:10px; font-size:11px; font-weight:700; padding:3px 8px; border-radius:99px; background:rgba(34,197,94,0.2); color:#4ade80; }
+  :root {
+    --bg: #070d1a;
+    --bar: #020617;
+    --panel: #0f172a;
+    --card: #131e36;
+    --border: #233457;
+    --accent: #38bdf8;
+    --blue: #2563eb;
+    --orange: #f97316;
+    --green: #16a34a;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+  .topbar {
+    background: var(--bar);
+    border-bottom: 2px solid var(--blue);
+    padding: 10px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand h1 { font-size: 16px; font-weight: 800; color: #fff; }
+  .brand .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .nav {
+    background: #0b1325;
+    border-bottom: 1px solid #1e293b;
+    padding: 7px 14px;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    flex-shrink: 0;
+  }
+  .tab {
+    background: #131e36;
+    color: #cbd5e1;
+    border: 1px solid #253559;
+    border-radius: 8px;
+    padding: 7px 13px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: 0.16s;
+  }
+  .tab:hover { border-color: var(--accent); color: #fff; }
+  .tab.active { background: var(--blue); border-color: #60a5fa; color: #fff; box-shadow: 0 0 10px rgba(37,99,235,0.45); }
+  .tab.star { border-color: #f97316; }
+  .tab.star.active { background: linear-gradient(135deg, #2563eb, #0284c7); border-color: #7dd3fc; }
+
+  .main { flex: 1; position: relative; overflow: hidden; display: flex; flex-direction: column; }
+  .pane { display: none; flex: 1; height: 100%; overflow-y: auto; }
+  .pane.active { display: flex; flex-direction: column; }
+  .pane.iframe-pane { overflow: hidden; }
+  .frame-bar {
+    background: #0d1629;
+    border-bottom: 1px solid #1e293b;
+    padding: 6px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .frame-bar a { color: var(--accent); text-decoration: none; font-weight: 700; }
+  .frame-bar a:hover { text-decoration: underline; }
+  iframe { width: 100%; flex: 1; border: none; background: #0b1120; }
+
+  .wrap { max-width: 1240px; width: 100%; margin: 0 auto; padding: 22px 20px 44px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+  .kpi .v { font-size: 20px; font-weight: 800; color: #7dd3fc; }
+  .kpi .l { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: 0.18s;
+  }
+  .card:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .card h2 { font-size: 15px; color: #7dd3fc; }
+  .card p { font-size: 12.5px; color: #cbd5e1; line-height: 1.5; }
+  .tag { display: inline-block; align-self: flex-start; font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 99px; background: rgba(22,163,74,0.2); color: #86efac; }
+  .tag.iso { background: rgba(249,115,22,0.22); color: #fdba74; }
+  .tag.blue { background: rgba(37,99,235,0.24); color: #93c5fd; }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: auto; padding-top: 6px; }
+  .btn {
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 7px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn:hover { filter: brightness(1.12); }
+  .btn.sec { background: #1e293b; border: 1px solid #334155; color: #e2e8f0; }
+  .btn.ok  { background: var(--green); }
+  .btn.run { background: var(--orange); }
+
+  .codebox {
+    background: #020617;
+    border: 1px solid #253559;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-size: 11.5px;
+    color: #7dd3fc;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .sec-title { font-size: 13.5px; font-weight: 800; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.6px; margin: 22px 0 10px; }
+  .toast {
+    position: fixed; bottom: 18px; right: 18px;
+    background: #16a34a; color: #fff; font-weight: 800; font-size: 12.5px;
+    padding: 10px 16px; border-radius: 9px; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    display: none; z-index: 999;
+  }
 </style>
 </head>
 <body>
-  <div class="wrap">
-    <h1>MaestrIA — Portal Interativo BIM &amp; ISO/ABNT (SLMB / UEG)</h1>
-    <p>Responsável Técnico: JOSEJANE BUENO FAGUNDES — Engenheiro Civil — CREA-GO 17852/D-GO | RF.14 (0 Clashes Críticos | 6/6 Gates LO)</p>
-    <div class="grid">
-      <a class="card" href="00-politica-e-pop/guia-iso-fluxogramas-e-fluxo-bim.html">
-        <h2>★ Guia Normas ISO 5807 + BPMN 2.0.2 (Catálogo SVG + Fluxo BIM)</h2>
-        <span>Últimas versões ISO oficiais (ISO 5807:1985 &amp; ISO/IEC 19510:2013 / OMG BPMN 2.0.2), 35 símbolos/balões/tarefas em SVG e aplicação ao vivo no fluxo BIM.</span>
-        <div class="tag">ISO 5807 + ISO/IEC 19510</div>
-      </a>
-      <a class="card" href="00-politica-e-pop/processo-execucao-bim-detalhado.html">
-        <h2>0. Processo Detalhado de Execução BIM (ISO 5807 / BPMN 2.0.2)</h2>
-        <span>Fluxo vertical Stage-Gate 100% conformado (Start/End, Gateways XOR ✕ &amp; Paralelos +, Entrada Manual, Preparação, Timer, Erro ⚡ e Data Store CDE).</span>
-        <div class="tag">EXECUÇÃO BIM • ISO APPLIED</div>
-      </a>
-      <a class="card" href="00-politica-e-pop/fluxo-bpmn-walkthrough-maestria.html">
-        <h2>1. BPMN Walkthrough &amp; Mapa Mental</h2>
-        <span>Fluxo interativo estilo Imagem 2 (Tracejado Laranja, Contínuo Azul, Vermelho Interrupção, Cinza Pendente) + Escolha de IAs MaestrIA.</span>
-        <div class="tag">INTERATIVO • WALKTHROUGH</div>
-      </a>
-      <a class="card" href="04-projetos/SLMB-UEG/fluxo-interativo-validacao-iso-lo.html">
-        <h2>2. Motor Stage-Gate ISO/ABNT (6/6)</h2>
-        <span>Validação passo a passo Gates 0–5, Matriz 16 Disciplinas, Comparativo RF.13→RF.14 e Formulário Memorial ISO.</span>
-        <div class="tag">6/6 GATES APROVADOS</div>
-      </a>
-      <a class="card" href="04-projetos/SLMB-UEG/visualizador_3d_auditoria_slmb.html">
-        <h2>3. Visualizador 3D Local (RF.14)</h2>
-        <span>Inspeção 3D WebGL dos 1.000 elementos por disciplina, 58 luvas NBR e 0 clashes críticos.</span>
-        <div class="tag">3D WEBGL • 0 CLASHES</div>
-      </a>
-      <a class="card" href="https://github.com/jotabuenofagundes-design/maestria-bim-iso">
-        <h2>4. Repositório GitHub MaestrIA</h2>
-        <span>Política MaestrIA, POP BIM (com prints), Skills v2.2, AutoLISP, Clash 3D, Render Workflows e arquivo .drawio.</span>
-        <div class="tag">GITHUB • OPEN SOURCE</div>
-      </a>
+
+  <div class="topbar">
+    <div class="brand">
+      <h1>MaestrIA Studio — Engenharia BIM, Normas ISO &amp; Orquestração Multi-IA</h1>
+      <div class="sub">RT: JOSEJANE BUENO FAGUNDES — Engenheiro Civil — CREA-GO 17852/D-GO | RNP 1008914959 • Projeto SLMB/UEG • RF.14 LO (0 Clashes Críticos)</div>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <a class="btn sec" href="https://github.com/jotabuenofagundes-design/maestria-bim-iso" target="_blank">GitHub MaestrIA ↗</a>
+      <a class="btn sec" href="https://drive.google.com/drive/folders/1EaQwF3lrETIpNE_2EWlWYEcWWFA_uAyn" target="_blank">Drive Atual ↗</a>
     </div>
   </div>
+
+  <div class="nav" role="tablist">
+    <button class="tab active" data-tab="painel" onclick="switchTab('painel', this)">🏠 Painel MaestrIA</button>
+    <button class="tab star" data-tab="iso-fluxogramas" onclick="switchTab('iso-fluxogramas', this)">★ Normas ISO Fluxogramas (5807 + BPMN 2.0.2)</button>
+    <button class="tab" data-tab="fluxo-bim" onclick="switchTab('fluxo-bim', this)">📐 Fluxo Execução BIM (ISO)</button>
+    <button class="tab" data-tab="bpmn-ias" onclick="switchTab('bpmn-ias', this)">🧭 BPMN Walkthrough &amp; IAs</button>
+    <button class="tab" data-tab="stage-gate" onclick="switchTab('stage-gate', this)">✅ Motor Stage-Gate LO (6/6)</button>
+    <button class="tab" data-tab="viewer-3d" onclick="switchTab('viewer-3d', this)">🧊 Viewer 3D Local (RF.14)</button>
+    <button class="tab star" data-tab="instalar-ias" onclick="switchTab('instalar-ias', this)">⚡ Instalar Skills (IAs Web + Mac + Antigravity IDE)</button>
+  </div>
+
+  <div class="main">
+    <!-- ABA 1: PAINEL -->
+    <div id="pane-painel" class="pane active">
+      <div class="wrap">
+        <div class="kpis">
+          <div class="kpi"><div class="v">RF.14 LO</div><div class="l">Modelo Federado Clash-Free</div></div>
+          <div class="kpi"><div class="v">0 Críticos</div><div class="l">22 Clashes HID×EST Resolvidos</div></div>
+          <div class="kpi"><div class="v">58 Luvas</div><div class="l">IFCOPENINGELEMENT NBR Validados</div></div>
+          <div class="kpi"><div class="v">6 / 6 Gates</div><div class="l">Motor ISO/ABNT Aprovado</div></div>
+          <div class="kpi"><div class="v">35 Símbolos</div><div class="l">ISO 5807:1985 + BPMN 2.0.2</div></div>
+          <div class="kpi"><div class="v">v2.3</div><div class="l">Skills Web + Mac + Antigravity IDE</div></div>
+        </div>
+
+        <div class="grid">
+          <div class="card">
+            <span class="tag iso">NOVA FUNÇÃO / ABA NATIVA</span>
+            <h2>★ Normas ISO de Fluxogramas (ISO 5807 + BPMN 2.0.2)</h2>
+            <p>Últimas versões oficiais vigentes (ISO 5807:1985 conf. 2019 e ISO/IEC 19510:2013 / OMG BPMN 2.0.2 conf. 2022), catálogo SVG de 35 balões/tarefas/gateways e aplicação ao vivo no fluxo BIM.</p>
+            <div class="actions">
+              <button class="btn run" onclick="goTab('iso-fluxogramas')">Abrir Função na Aba</button>
+              <a class="btn sec" href="00-politica-e-pop/guia-iso-fluxogramas-e-fluxo-bim.html" target="_blank">Tela Cheia ↗</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="tag blue">INSTALAÇÃO MULTI-IA &amp; IDE</span>
+            <h2>⚡ Instalar em IAs Web, Mac Nativo &amp; Antigravity IDE</h2>
+            <p>Pacotes prontos para ChatGPT, Claude Web (`.zip`), Gemini Gems, Perplexity, Copilot/DeepSeek/Grok + 1 comando para Mac nativo + abertura direta da conversa no Antigravity IDE.</p>
+            <div class="actions">
+              <button class="btn ok" onclick="goTab('instalar-ias')">Abrir Instalador</button>
+              <a class="btn sec" href="01-skills-e-prompts/web-ias/claude-web-skills-maestria-iso.zip" download>Baixar Skills .ZIP</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="tag">EXECUÇÃO BIM • STAGE-GATE</span>
+            <h2>📐 Processo Detalhado de Execução BIM (ISO)</h2>
+            <p>Árvore vertical Stage-Gate completa conformada com Start/End, Gateways XOR (✕) e Paralelos (+), Entrada Manual, Preparação, Timer, Evento de Erro (⚡) e Data Store CDE.</p>
+            <div class="actions">
+              <button class="btn" onclick="goTab('fluxo-bim')">Abrir na Aba</button>
+              <a class="btn sec" href="00-politica-e-pop/processo-execucao-bim-detalhado.drawio" download>Baixar .drawio</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="tag">WALKTHROUGH • MAPA MENTAL</span>
+            <h2>🧭 BPMN Walkthrough &amp; Escolha de IAs MaestrIA</h2>
+            <p>Fluxo interativo com cores operacionais ao vivo (tracejado laranja, azul contínuo, vermelho interrupção, cinza pendente) e roteamento das IAs do ecossistema MaestrIA.</p>
+            <div class="actions">
+              <button class="btn" onclick="goTab('bpmn-ias')">Abrir na Aba</button>
+              <a class="btn sec" href="00-politica-e-pop/fluxo-execucao-maestria-bim.drawio" download>Baixar .drawio</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="tag">6/6 GATES APROVADOS</span>
+            <h2>✅ Motor Stage-Gate ISO/ABNT &amp; Memorial ISO</h2>
+            <p>Validação interativa Gates 0–5, Matriz das 16 Disciplinas SLMB, Comparativo RF.13→RF.14 e Formulário Normativo ISO 21502 para projetos sem Memorial.</p>
+            <div class="actions">
+              <button class="btn" onclick="goTab('stage-gate')">Abrir na Aba</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="tag">3D WEBGL • 0 CLASHES</span>
+            <h2>🧊 Visualizador 3D Local (RF.14)</h2>
+            <p>Inspeção 3D WebGL dos 1.000 elementos IFC por disciplina, 58 luvas NBR destacadas e zero clashes críticos.</p>
+            <div class="actions">
+              <button class="btn" onclick="goTab('viewer-3d')">Abrir na Aba</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABAS IFRAME NATIVAS -->
+    <div id="pane-iso-fluxogramas" class="pane iframe-pane">
+      <div class="frame-bar">
+        <span><b>Função Ativa:</b> Normas ISO 5807:1985 + ISO/IEC 19510:2013 (BPMN 2.0.2) — Catálogo SVG (35 Símbolos) + Fluxograma BIM Aplicado</span>
+        <a href="00-politica-e-pop/guia-iso-fluxogramas-e-fluxo-bim.html" target="_blank">Abrir em Tela Cheia ↗</a>
+      </div>
+      <iframe data-src="00-politica-e-pop/guia-iso-fluxogramas-e-fluxo-bim.html"></iframe>
+    </div>
+
+    <div id="pane-fluxo-bim" class="pane iframe-pane">
+      <div class="frame-bar">
+        <span><b>Função Ativa:</b> Processo Detalhado de Execução BIM (100% Conformado a ISO 5807 + BPMN 2.0.2)</span>
+        <a href="00-politica-e-pop/processo-execucao-bim-detalhado.html" target="_blank">Abrir em Tela Cheia ↗</a>
+      </div>
+      <iframe data-src="00-politica-e-pop/processo-execucao-bim-detalhado.html"></iframe>
+    </div>
+
+    <div id="pane-bpmn-ias" class="pane iframe-pane">
+      <div class="frame-bar">
+        <span><b>Função Ativa:</b> BPMN Walkthrough &amp; Mapa Mental — Escolha de IAs MaestrIA</span>
+        <a href="00-politica-e-pop/fluxo-bpmn-walkthrough-maestria.html" target="_blank">Abrir em Tela Cheia ↗</a>
+      </div>
+      <iframe data-src="00-politica-e-pop/fluxo-bpmn-walkthrough-maestria.html"></iframe>
+    </div>
+
+    <div id="pane-stage-gate" class="pane iframe-pane">
+      <div class="frame-bar">
+        <span><b>Função Ativa:</b> Motor Stage-Gate ISO/ABNT (6/6 Gates PASS) &amp; Formulário Memorial ISO</span>
+        <a href="04-projetos/SLMB-UEG/fluxo-interativo-validacao-iso-lo.html" target="_blank">Abrir em Tela Cheia ↗</a>
+      </div>
+      <iframe data-src="04-projetos/SLMB-UEG/fluxo-interativo-validacao-iso-lo.html"></iframe>
+    </div>
+
+    <div id="pane-viewer-3d" class="pane iframe-pane">
+      <div class="frame-bar">
+        <span><b>Função Ativa:</b> Visualizador 3D WebGL Local — Modelo Federado RF.14 (0 Clashes Críticos | 58 Luvas NBR)</span>
+        <a href="04-projetos/SLMB-UEG/visualizador_3d_auditoria_slmb.html" target="_blank">Abrir em Tela Cheia ↗</a>
+      </div>
+      <iframe data-src="04-projetos/SLMB-UEG/visualizador_3d_auditoria_slmb.html"></iframe>
+    </div>
+
+    <!-- ABA 7: INSTALADOR IAs WEB + MAC NATIVO + ANTIGRAVITY IDE -->
+    <div id="pane-instalar-ias" class="pane">
+      <div class="wrap">
+        <div class="sec-title" style="margin-top:0;">1. Abrir Esta Conversa + Tudo em Desenvolvimento no Antigravity IDE (Mac Nativo)</div>
+        <div class="card" style="margin-bottom:16px; border-color:#38bdf8;">
+          <span class="tag blue">ANTIGRAVITY IDE • 1 COMANDO NO MAC</span>
+          <h2>Sincronizar Repositórios, Instalar Todas as Skills e Abrir Workspace + Conversa no Antigravity IDE</h2>
+          <p>Este comando clona/atualiza <code>maestria-bim-iso</code> + <code>site-josejane-fagundes</code> em <code>~/MaestrIA</code>, instala as 3 skills v2.3 em todas as IAs nativas do Mac, copia o prompt de retomada da conversa para o clipboard (<code>Cmd+V</code>) e abre o workspace no <b>Antigravity IDE</b>:</p>
+          <div class="codebox" id="cmd-ide">curl -fsSL https://raw.githubusercontent.com/jotabuenofagundes-design/maestria-bim-iso/main/07-antigravity-ide-handoff/abrir_antigravity_ide.sh | bash</div>
+          <div class="actions">
+            <button class="btn run" onclick="copyTextById('cmd-ide', 'Comando Antigravity IDE copiado!')">📋 Copiar Comando Mac → Antigravity IDE</button>
+            <button class="btn ok" onclick="copyRemote('07-antigravity-ide-handoff/PROMPT_CONTINUAR_NO_ANTIGRAVITY_IDE.md', 'Prompt de retomada Antigravity IDE copiado!')">📋 Copiar Prompt de Retomada</button>
+            <a class="btn sec" href="07-antigravity-ide-handoff/CONVERSA_COMPLETA_E_ESTADO_ATUAL.md" target="_blank">📄 Ver Handoff Completo</a>
+            <a class="btn sec" href="07-antigravity-ide-handoff/Abrir_no_Antigravity_IDE_Mac.command" download>⬇ Baixar .command (Duplo Clique Mac)</a>
+          </div>
+        </div>
+
+        <div class="sec-title">2. Instalar Skills &amp; Prompt v2.3 no Mac Nativo (Todas as IAs Locais)</div>
+        <div class="card" style="margin-bottom:16px;">
+          <span class="tag">macOS NATIVO • 8 IAs INSTALADAS DE UMA VEZ</span>
+          <h2>Antigravity IDE, Meta Muse, Claude Code, Claude Desktop, Codex CLI, Cursor, Windsurf, VS Code Copilot &amp; Ollama</h2>
+          <div class="codebox" id="cmd-mac">curl -fsSL https://raw.githubusercontent.com/jotabuenofagundes-design/maestria-bim-iso/main/install_mac_nativo.sh | bash</div>
+          <div class="actions">
+            <button class="btn" onclick="copyTextById('cmd-mac', 'Comando Mac Nativo copiado!')">📋 Copiar Comando Terminal Mac</button>
+            <a class="btn sec" href="Instalar_MaestrIA_Mac.command" download>⬇ Baixar Instalar_MaestrIA_Mac.command</a>
+            <a class="btn sec" href="01-skills-e-prompts/Modelfile.maestria-iso-bim" download>⬇ Modelfile Ollama (Mac Local)</a>
+          </div>
+        </div>
+
+        <div class="sec-title">3. Instalar Prompt &amp; Skill em Todas as IAs Web (1 Clique para Copiar / Baixar)</div>
+        <div class="grid">
+          <div class="card">
+            <span class="tag blue">OPENAI • CHATGPT WEB</span>
+            <h2>ChatGPT (Custom GPT / Projetos)</h2>
+            <p>Instruções completas MaestrIA BIM/ISO + Fluxogramas ISO 5807/BPMN 2.0.2 + URL do conector MCP Render.</p>
+            <div class="actions">
+              <button class="btn" onclick="copyRemote('01-skills-e-prompts/web-ias/chatgpt-custom-gpt-maestria-iso.md', 'Prompt ChatGPT copiado!')">📋 Copiar Instruções</button>
+              <a class="btn sec" href="01-skills-e-prompts/web-ias/chatgpt-custom-gpt-maestria-iso.md" download>⬇ .md</a>
+              <a class="btn sec" href="https://chatgpt.com/gpts/editor" target="_blank">Abrir ChatGPT ↗</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="tag iso">ANTHROPIC • CLAUDE.AI WEB</span>
+            <h2>Claude.ai (Projects &amp; Skills .ZIP)</h2>
+            <p>Pacote <code>.zip</code> oficial com <code>SKILL.md</code> + <code>skill.yaml</code> pronto para upload em <b>Settings → Capabilities → Skills</b>, além de instruções para Projects.</p>
+            <div class="actions">
+              <button class="btn" onclick="copyRemote('01-skills-e-prompts/web-ias/claude-project-instructions.md', 'Prompt Claude Web copiado!')">📋 Copiar Project Prompt</button>
+              <a class="btn ok" href="01-skills-e-prompts/web-ias/claude-web-skills-maestria-iso.zip" download>⬇ Baixar Skills .ZIP</a>
+              <a class="btn sec" href="https://claude.ai/projects" target="_blank">Abrir Claude ↗</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="tag blue">GOOGLE • GEMINI WEB</span>
+            <h2>Google Gemini (Gems)</h2>
+            <p>Instruções otimizadas para criar o Gem <b>MaestrIA BIM &amp; Fluxogramas ISO</b> no Gemini Web.</p>
+            <div class="actions">
+              <button class="btn" onclick="copyRemote('01-skills-e-prompts/web-ias/gemini-gem-maestria-iso.md', 'Prompt Gemini Gem copiado!')">📋 Copiar Gem</button>
+              <a class="btn sec" href="01-skills-e-prompts/web-ias/gemini-gem-maestria-iso.md" download>⬇ .md</a>
+              <a class="btn sec" href="https://gemini.google.com/gems/create" target="_blank">Criar Gem ↗</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="tag">PERPLEXITY • SPACES</span>
+            <h2>Perplexity Web (Spaces)</h2>
+            <p>System prompt normativo com pesquisa atualizada em ISO 5807, ISO/IEC 19510, ISO 19650 e NBRs.</p>
+            <div class="actions">
+              <button class="btn" onclick="copyRemote('01-skills-e-prompts/web-ias/perplexity-space-maestria-iso.md', 'Prompt Perplexity copiado!')">📋 Copiar Space</button>
+              <a class="btn sec" href="https://www.perplexity.ai/spaces" target="_blank">Abrir Spaces ↗</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="tag">UNIVERSAL • TODAS AS IAs WEB</span>
+            <h2>Copilot, DeepSeek, Grok, NotebookLM &amp; Meta AI</h2>
+            <p>Prompt completo unificado (Master Prompt v2.3 + Skill Fluxogramas ISO/BPMN) para colar em qualquer IA Web.</p>
+            <div class="actions">
+              <button class="btn run" onclick="copyRemote('01-skills-e-prompts/web-ias/prompt-universal-todas-ias-web.md', 'Prompt Universal copiado!')">📋 Copiar Prompt Universal</button>
+              <a class="btn sec" href="01-skills-e-prompts/web-ias/prompt-universal-todas-ias-web.md" download>⬇ .md</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="tag iso">CONECTOR MCP WEB (RENDER)</span>
+            <h2>Conector MCP — ChatGPT &amp; Claude Web</h2>
+            <p>URL do servidor MCP MaestrIA no Render (<code>antigravity-muse-bridge</code>). Cadastre em Connectors com seu <code>ANTIGRAVITY_MCP_TOKEN</code>:</p>
+            <div class="codebox" id="cmd-mcp">https://antigravity-meta-muse-mcp.onrender.com/mcp</div>
+            <div class="actions">
+              <button class="btn sec" onclick="copyTextById('cmd-mcp', 'URL MCP Render copiada!')">📋 Copiar URL MCP</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Copiado!</div>
+
+<script>
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => { t.style.display = 'none'; }, 2400);
+}
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  const pane = document.getElementById('pane-' + id);
+  if (!pane) return;
+  pane.classList.add('active');
+  if (btn) btn.classList.add('active');
+  else {
+    const b = document.querySelector(`.tab[data-tab="${id}"]`);
+    if (b) b.classList.add('active');
+  }
+  const iframe = pane.querySelector('iframe[data-src]');
+  if (iframe && !iframe.getAttribute('src')) {
+    iframe.setAttribute('src', iframe.getAttribute('data-src'));
+  }
+  if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
+}
+
+function goTab(id) { switchTab(id); }
+
+async function copyTextById(elId, msg) {
+  const txt = document.getElementById(elId).textContent.trim();
+  await navigator.clipboard.writeText(txt);
+  showToast(msg);
+}
+
+async function copyRemote(url, msg) {
+  try {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const txt = await r.text();
+    await navigator.clipboard.writeText(txt);
+    showToast(msg);
+  } catch (e) {
+    window.open(url, '_blank');
+    showToast('Arquivo aberto em nova aba para copiar.');
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const h = (location.hash || '').replace('#', '');
+  if (h && document.getElementById('pane-' + h)) switchTab(h);
+});
+</script>
 </body>
 </html>

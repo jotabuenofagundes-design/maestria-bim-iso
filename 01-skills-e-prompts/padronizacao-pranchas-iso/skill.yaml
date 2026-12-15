@@ -1,0 +1,15 @@
+name: padronizacao-pranchas-iso
+version: "2.3.0"
+author: "JOSEJANE BUENO FAGUNDES (CREA-GO 17852/D-GO) — MaestrIA"
+description: "Padronização de pranchas CAD/BIM ISO/ABNT (ISO 5457, 7200, 3098, 128-2, 19650, 16739, 21502, 5807, 19510), Page Setup 1:1 por aba, Clash Detection 3D SI e auditoria LO."
+entry: SKILL.md
+tags:
+  - iso-5457
+  - iso-7200
+  - iso-3098
+  - iso-19650
+  - iso-5807
+  - bpmn
+  - bim
+  - cad
+  - maestria

@@ -1,0 +1,17 @@
+{
+  "folders": [
+    {
+      "name": "MaestrIA BIM ISO (Principal)",
+      "path": ".."
+    },
+    {
+      "name": "Site Josejane Fagundes (Espelho)",
+      "path": "../../site-josejane-fagundes"
+    }
+  ],
+  "settings": {
+    "files.autoSave": "afterDelay",
+    "markdown.preview.breaks": true,
+    "editor.wordWrap": "on"
+  }
+}

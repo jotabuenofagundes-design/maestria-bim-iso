@@ -1,0 +1,13 @@
+name: fluxogramas-iso-bpmn
+version: "2.3.0"
+author: "JOSEJANE BUENO FAGUNDES (CREA-GO 17852/D-GO) — MaestrIA"
+description: "Criação, auditoria e geração interativa HTML + draw.io de fluxogramas conforme ISO 5807:1985 e ISO/IEC 19510:2013 (OMG BPMN 2.0.2)."
+entry: SKILL.md
+tags:
+  - iso-5807
+  - iso-19510
+  - bpmn-2.0.2
+  - fluxograma
+  - bim
+  - maestria
+  - drawio

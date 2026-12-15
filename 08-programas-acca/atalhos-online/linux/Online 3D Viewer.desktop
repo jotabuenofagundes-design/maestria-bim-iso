@@ -1,0 +1,7 @@
+[Desktop Entry]
+Version=1.0
+Type=Link
+Name=Online 3D Viewer
+Comment=Visualização rápida de IFC, OBJ, STL, glTF e outros no navegador (código aberto, não é da ACCA)
+URL=https://3dviewer.net/
+Icon=text-html

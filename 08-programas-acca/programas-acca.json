@@ -43,9 +43,11 @@
     }
   ],
   "servicos_nuvem": [
-    {"id": "usbim", "nome": "usBIM", "endereco": "https://cloud.usbim.com", "funcao": "Ambiente comum de dados (ISO 19650) para modelos e documentos", "gates": [5]},
-    {"id": "usbim-resolver", "nome": "usBIM.resolver", "endereco": "https://resolver.usbim.com", "funcao": "Gestão de pendências por tópicos BCF", "gates": [4, 5]},
-    {"id": "usbim-codesign", "nome": "usBIM.codesign", "endereco": "https://codesign.usbim.com", "funcao": "Estudo preliminar arquitetônico gerado por IA (exige revisão do RT)", "gates": [0]},
-    {"id": "my-acca", "nome": "My ACCA", "endereco": "https://my.accasoftware.com/ptb/", "funcao": "Área do cliente: licenças, downloads e suporte", "gates": []}
+    {"id": "usbim", "nome": "usBIM", "endereco": "https://cloud.usbim.com/", "funcao": "Ambiente comum de dados (ISO 19650) para modelos e documentos", "gates": [5]},
+    {"id": "usbim-resolver", "nome": "usBIM.resolver", "endereco": "https://resolver.usbim.com/", "funcao": "Gestão de pendências por tópicos BCF", "gates": [4, 5]},
+    {"id": "usbim-codesign", "nome": "usBIM.codesign", "endereco": "https://codesign.usbim.com/", "funcao": "Estudo preliminar arquitetônico gerado por IA (exige revisão do RT)", "gates": [0]},
+    {"id": "my-acca", "nome": "My ACCA", "endereco": "https://my.accasoftware.com/ptb/", "funcao": "Área do cliente: licenças, downloads e suporte", "gates": []},
+    {"id": "acca-software", "nome": "ACCA Software", "endereco": "https://www.accasoftware.com/ptb/", "funcao": "Site oficial: produtos, manuais e atualizações", "gates": []},
+    {"id": "3d-viewer", "nome": "Online 3D Viewer", "endereco": "https://3dviewer.net/", "funcao": "Visualização rápida de IFC, OBJ, STL, glTF e outros no navegador (código aberto, não é da ACCA)", "gates": [4]}
   ]
 }

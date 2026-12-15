@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 .DS_Store
 .venv/
+# Árvore gerada do espaço usBIM (versionados só o .zip e o mapa)
+08-programas-acca/espaco-usbim/saida/*/

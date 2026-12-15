@@ -1,0 +1,36 @@
+{
+  "norma": "ABNT NBR ISO 19650-1:2022 e 19650-2:2022 (ambiente comum de dados)",
+  "espaco": "SLMB-UEG_HOSPITAL-VETERINARIO",
+  "titulo": "Hospital Escola Veterinário — UEG Câmpus São Luís de Montes Belos (SLMB)",
+  "instituicao": "Universidade Estadual de Goiás — UEG / GEINFRA",
+  "padrao_nome_arquivo": "<PROJETO>_<DISCIPLINA>_<TIPO>_<NUMERO>_<REVISAO>.<ext>  (ex.: SLMB_ARQ_MOD_001_R03.ifc)",
+  "disciplinas": [
+    {"codigo": "TOP", "nome": "Levantamento planialtimétrico"},
+    {"codigo": "GEO", "nome": "Sondagem e geotecnia"},
+    {"codigo": "ARQ", "nome": "Arquitetura e implantação"},
+    {"codigo": "EST", "nome": "Estrutura de concreto e fundações"},
+    {"codigo": "MET", "nome": "Estrutura metálica"},
+    {"codigo": "HID", "nome": "Hidrossanitário"},
+    {"codigo": "PCI", "nome": "Prevenção e combate a incêndio"},
+    {"codigo": "CLI", "nome": "Climatização (ar condicionado)"},
+    {"codigo": "ELE", "nome": "Elétrico"},
+    {"codigo": "ILE", "nome": "Iluminação externa"},
+    {"codigo": "TEL", "nome": "Cabeamento estruturado"},
+    {"codigo": "GAS", "nome": "Gases"},
+    {"codigo": "SPDA", "nome": "Proteção contra descargas atmosféricas"},
+    {"codigo": "PAV", "nome": "Pavimentação e calçadas"}
+  ],
+  "zonas": [
+    {"pasta": "00_GESTAO", "descricao": "Plano de execução BIM (PEB/BEP), matriz de responsabilidades, cronograma, atas e lista de entregáveis.", "por_disciplina": false,
+     "subpastas": ["PLANO_EXECUCAO_BIM", "ATAS", "MATRIZ_RESPONSABILIDADES"]},
+    {"pasta": "01_EM_ELABORACAO", "descricao": "Trabalho em andamento (WIP) de cada equipe. Visível só para a própria equipe; nada daqui vai para obra.", "por_disciplina": true},
+    {"pasta": "02_COMPARTILHADO", "descricao": "Arquivos verificados pela equipe e liberados para coordenação entre disciplinas (IFC aprovado em verificar_ifc_acca.py).", "por_disciplina": true},
+    {"pasta": "03_PUBLICADO", "descricao": "Arquivos aprovados pelo Responsável Técnico e autorizados para uso (licitação, obra, LO). Somente leitura.", "por_disciplina": true},
+    {"pasta": "04_ARQUIVADO", "descricao": "Histórico de revisões superadas. Nunca apagar: é a trilha de auditoria ISO 19650.", "por_disciplina": false,
+     "subpastas": ["REVISOES_SUPERADAS"]},
+    {"pasta": "05_COORDENACAO", "descricao": "Modelo federado, relatórios de clash e pendências BCF trocadas com o usBIM.resolver.", "por_disciplina": false,
+     "subpastas": ["MODELO_FEDERADO", "RELATORIOS_CLASH", "BCF"]},
+    {"pasta": "06_DOCUMENTOS_LEGAIS", "descricao": "ARTs, RRTs, CERCON, processos SEI e documentos assinados.", "por_disciplina": false,
+     "subpastas": ["ART_RRT", "CERCON", "PROCESSOS_SEI", "PROJETOS_ASSINADOS"]}
+  ]
+}

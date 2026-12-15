@@ -31,6 +31,26 @@ Serviços em nuvem da ACCA citados no projeto:
 
 O catálogo legível por máquina está em [`programas-acca.json`](programas-acca.json).
 
+### Atalhos Online
+
+Atalhos prontos para os serviços em nuvem (usBIM, usBIM.resolver, usBIM.codesign, My ACCA, site da ACCA e Online 3D Viewer), gerados a partir do catálogo:
+
+| Sistema | Pacote | Formato |
+|---|---|---|
+| Windows | [`atalhos-online-windows.zip`](atalhos-online/atalhos-online-windows.zip) | `.url` (abre no navegador padrão) |
+| macOS | [`atalhos-online-mac.zip`](atalhos-online/atalhos-online-mac.zip) | `.webloc` |
+| Linux | [`atalhos-online-linux.zip`](atalhos-online/atalhos-online-linux.zip) | `.desktop` |
+
+Extraia o pacote na Área de Trabalho ou numa pasta de favoritos. Para atualizar depois de editar o catálogo:
+
+```bash
+python3 08-programas-acca/gerar_atalhos_online.py
+```
+
+### Espaço usBIM
+
+Estrutura de pastas ISO 19650 pronta para o espaço do projeto SLMB/UEG: veja [`espaco-usbim/`](espaco-usbim/README.md).
+
 ---
 
 ## 2. Onde Cada Programa Entra no Stage-Gate

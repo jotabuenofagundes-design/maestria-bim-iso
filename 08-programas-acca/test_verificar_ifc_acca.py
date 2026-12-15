@@ -29,7 +29,8 @@ DATA;
 CORPO_VALIDO = """#1=IFCORGANIZATION($,'ACCA software',$,$,$);
 #2=IFCAPPLICATION(#1,'9.0','Edificius','Edificius');
 #10=IFCSIUNIT(*,.LENGTHUNIT.,{prefixo},.METRE.);
-#20=IFCPROJECT('0YvctVUKr0kugbFTf53O9L',$,'SLMB',$,$,$,$,$,$);
+#11=IFCUNITASSIGNMENT((#10));
+#20=IFCPROJECT('0YvctVUKr0kugbFTf53O9L',$,'SLMB',$,$,$,$,$,#11);
 #30=IFCSITE('1YvctVUKr0kugbFTf53O9L',$,'Terreno',$,$,$,$,$,.ELEMENT.,$,$,$,$,$);
 #40=IFCBUILDING('2YvctVUKr0kugbFTf53O9L',$,'Bloco',$,$,$,$,$,.ELEMENT.,$,$,$);
 #50=IFCBUILDINGSTOREY('3YvctVUKr0kugbFTf53O9L',$,'Terreo',$,$,$,$,$,.ELEMENT.,0.);
@@ -64,13 +65,13 @@ class TestVerificador(unittest.TestCase):
         self.assertEqual(rel["situacao"], "APROVADO", rel["bloqueantes"])
         self.assertEqual(rel["esquema"], "IFC4")
         self.assertTrue(rel["origem_acca"])
-        self.assertEqual(rel["unidade_comprimento"], {"prefixo": "MILLI", "nome": "METRE"})
+        self.assertEqual(rel["unidade_comprimento"], {"tipo": "IFCSIUNIT", "prefixo": "MILLI", "nome": "METRE"})
         self.assertEqual(rel["classes_construtivas"]["IFCOPENINGELEMENT"], 1)
         self.assertEqual(len(rel["sha256"]), 64)
 
     def test_metro_sem_prefixo_sem_alerta_de_unidade(self):
         rel = vif.avaliar(self._arquivo(montar(prefixo="$")))
-        self.assertEqual(rel["unidade_comprimento"], {"prefixo": "", "nome": "METRE"})
+        self.assertEqual(rel["unidade_comprimento"], {"tipo": "IFCSIUNIT", "prefixo": "", "nome": "METRE"})
         self.assertFalse(any("Unidade" in a for a in rel["alertas"]))
 
     def test_esquema_desconhecido_reprova(self):
@@ -81,12 +82,12 @@ class TestVerificador(unittest.TestCase):
     def test_sem_unidade_reprova(self):
         corpo = "\n".join(l for l in CORPO_VALIDO.splitlines() if "IFCSIUNIT" not in l) + "\n"
         rel = vif.avaliar(self._arquivo(montar(corpo=corpo)))
-        self.assertTrue(any("Unidade de comprimento" in b for b in rel["bloqueantes"]))
+        self.assertTrue(any("unidade de comprimento" in b.lower() for b in rel["bloqueantes"]))
 
     def test_unidade_em_pes_reprova(self):
         corpo = CORPO_VALIDO.replace(".METRE.", ".FOOT.")
         rel = vif.avaliar(self._arquivo(montar(corpo=corpo)))
-        self.assertTrue(any("inesperada" in b for b in rel["bloqueantes"]))
+        self.assertTrue(any("não suportada" in b for b in rel["bloqueantes"]))
 
     def test_sem_pavimentos_reprova(self):
         corpo = "\n".join(l for l in CORPO_VALIDO.splitlines() if "BUILDINGSTOREY" not in l) + "\n"
@@ -94,7 +95,7 @@ class TestVerificador(unittest.TestCase):
         self.assertTrue(any("IfcBuildingStorey" in b for b in rel["bloqueantes"]))
 
     def test_dois_projetos_reprova(self):
-        corpo = CORPO_VALIDO + "#21=IFCPROJECT('7YvctVUKr0kugbFTf53O9L',$,'X',$,$,$,$,$,$);\n"
+        corpo = CORPO_VALIDO + "#21=IFCPROJECT('7YvctVUKr0kugbFTf53O9L',$,'X',$,$,$,$,$,#11);\n"
         rel = vif.avaliar(self._arquivo(montar(corpo=corpo)))
         self.assertTrue(any("IfcProject" in b for b in rel["bloqueantes"]))
 
@@ -128,6 +129,82 @@ class TestVerificador(unittest.TestCase):
         self.assertEqual(json.loads(saida.read_text(encoding="utf-8"))["situacao_geral"], "APROVADO")
         self.assertEqual(vif.main([str(ok), str(ruim)]), 1)
         self.assertEqual(vif.main([str(self.dir / "inexistente.ifc")]), 2)
+
+    # --- Casos levantados na revisão do pull request ---------------------------------
+    def test_entidade_com_tipo_em_outra_linha(self):
+        corpo = CORPO_VALIDO.replace("#20=IFCPROJECT(", "#20=\nIFCPROJECT(").replace(
+            "#10=IFCSIUNIT(*,.LENGTHUNIT.,", "#10=IFCSIUNIT(*,\n.LENGTHUNIT.,\n")
+        rel = vif.avaliar(self._arquivo(montar(corpo=corpo)))
+        self.assertEqual(rel["situacao"], "APROVADO", rel["bloqueantes"])
+        self.assertEqual(rel["estrutura_espacial"]["IFCPROJECT"], 1)
+        self.assertEqual(rel["unidade_comprimento"]["nome"], "METRE")
+
+    def test_unidade_em_pes_com_base_si_metro_reprova(self):
+        # A IfcSIUnit em metro aparece antes, mas é só a base de conversão do pé.
+        corpo = CORPO_VALIDO.replace("#11=IFCUNITASSIGNMENT((#10));", (
+            "#12=IFCDIMENSIONALEXPONENTS(1,0,0,0,0,0,0);\n"
+            "#13=IFCMEASUREWITHUNIT(IFCLENGTHMEASURE(0.3048),#10);\n"
+            "#14=IFCCONVERSIONBASEDUNIT(#12,.LENGTHUNIT.,'FOOT',#13);\n"
+            "#11=IFCUNITASSIGNMENT((#14));"))
+        rel = vif.avaliar(self._arquivo(montar(prefixo="$", corpo=corpo)))
+        self.assertEqual(rel["situacao"], "REPROVADO")
+        self.assertEqual(rel["unidade_comprimento"]["nome"], "FOOT")
+
+    def test_unidade_de_propriedade_nao_e_a_do_projeto(self):
+        # Uma IfcSIUnit de comprimento solta (de propriedade) vem antes da unidade do projeto.
+        corpo = CORPO_VALIDO.replace("#10=IFCSIUNIT(*,.LENGTHUNIT.,{prefixo},.METRE.);", (
+            "#9=IFCSIUNIT(*,.LENGTHUNIT.,.KILO.,.METRE.);\n"
+            "#10=IFCSIUNIT(*,.LENGTHUNIT.,{prefixo},.METRE.);"))
+        rel = vif.avaliar(self._arquivo(montar(corpo=corpo)))
+        self.assertEqual(rel["unidade_comprimento"]["prefixo"], "MILLI")
+        self.assertEqual(rel["situacao"], "APROVADO", rel["bloqueantes"])
+
+    def test_projeto_sem_units_in_context_reprova(self):
+        corpo = CORPO_VALIDO.replace("$,$,$,#11);", "$,$,$,$);", 1)
+        rel = vif.avaliar(self._arquivo(montar(corpo=corpo)))
+        self.assertTrue(any("UnitsInContext" in b for b in rel["bloqueantes"]))
+
+    def test_file_name_com_varios_autores(self):
+        texto = montar().replace("('RT'),('UEG')", "('Autor A','Autor B','Autor C'),('UEG','GEINFRA')")
+        rel = vif.avaliar(self._arquivo(texto))
+        self.assertEqual(rel["sistema_origem"], "Edificius")
+
+    def test_ponto_e_virgula_em_texto_e_comentario(self):
+        corpo = ("/* comentário; com ponto e vírgula; e 'aspas' */\n"
+                 + CORPO_VALIDO.replace("'Parede'", "'Parede; tipo A'"))
+        rel = vif.avaliar(self._arquivo(montar(corpo=corpo)))
+        self.assertEqual(rel["situacao"], "APROVADO", rel["bloqueantes"])
+        self.assertEqual(rel["classes_construtivas"]["IFCWALL"], 1)
+
+    def test_registros_atravessando_blocos_de_leitura(self):
+        original = vif.TAMANHO_BLOCO
+        try:
+            vif.TAMANHO_BLOCO = 7  # força fronteiras em todo lugar, inclusive em '/*' e "''"
+            corpo = "/* x; y */\n" + CORPO_VALIDO.replace("'Parede'", "'Parede d''agua; A'")
+            rel = vif.avaliar(self._arquivo(montar(corpo=corpo)))
+        finally:
+            vif.TAMANHO_BLOCO = original
+        self.assertEqual(rel["situacao"], "APROVADO", rel["bloqueantes"])
+        self.assertEqual(rel["sha256"], vif.avaliar(self._arquivo(montar(corpo=corpo), "b.ifc"))["sha256"])
+
+    def test_json_nao_sobrescreve_entrada(self):
+        ifc = self._arquivo(montar(), "ok.ifc")
+        antes = ifc.read_bytes()
+        self.assertEqual(vif.main([str(ifc), "--json", str(ifc)]), 2)
+        link = self.dir / "atalho.json"
+        link.symlink_to(ifc)
+        self.assertEqual(vif.main([str(ifc), "--json", str(link)]), 2)
+        self.assertEqual(ifc.read_bytes(), antes)
+
+    def test_falha_ao_gravar_json_retorna_2(self):
+        ifc = self._arquivo(montar(), "ok.ifc")
+        self.assertEqual(vif.main([str(ifc), "--json", str(self.dir / "nao" / "existe" / "r.json")]), 2)
+
+    def test_analisar_parametros(self):
+        self.assertEqual(
+            vif.analisar_parametros("'a''b',#12,.T.,$,*,(1.5,'x'),IFCLABEL('y')"),
+            ["a'b", "#12", ".T.", None, "*", [1.5, "x"], ("IFCLABEL", ["y"])],
+        )
 
 
 if __name__ == "__main__":

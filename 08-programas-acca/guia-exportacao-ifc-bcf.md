@@ -45,7 +45,20 @@ Código de saída `0` = aprovado; `1` = há reprovações bloqueantes (o arquivo
 
 ## 4. Detecção de Conflitos
 
-Com os IFCs aprovados, rodar o motor de clash do repositório (`03-scripts-bim-clash/clash_detection_3d.py`) e, ao final, o validador de gates (`03-scripts-bim-clash/fluxo_validacao_iso_lo.py`).
+O motor de clash do repositório (`03-scripts-bim-clash/clash_detection_3d.py`) recebe **um único IFC** (`--ifc`) e só compara elementos que estão no mesmo arquivo. Rodá-lo em cada disciplina separadamente **não** detecta conflitos entre arquitetura, estrutura e instalações.
+
+1. **Federar** os IFCs aprovados num só arquivo, por exemplo `SLMB_FED_R03.ifc`:
+   - com a receita `MergeProjects` do `ifcpatch` (IfcOpenShell), também disponível no Blender + Bonsai; ou
+   - pelo programa de coordenação que exporte o modelo federado em IFC.
+   Antes, confira que todas as disciplinas usam o **mesmo esquema IFC**, a **mesma unidade** e o **mesmo ponto de origem** (itens 1 e 2 da seção 1).
+2. **Pré-verificar o federado** com `verificar_ifc_acca.py`: ele precisa ter exatamente um `IfcProject`.
+3. **Rodar o clash** no arquivo federado:
+   ```bash
+   python3 03-scripts-bim-clash/clash_detection_3d.py --ifc SLMB_FED_R03.ifc --out-json clash_fed_r03.json
+   ```
+4. Ao final, rodar o validador de gates (`03-scripts-bim-clash/fluxo_validacao_iso_lo.py`).
+
+> Relatórios de clash de disciplinas isoladas servem só para conferência interna de cada equipe. Eles **não substituem** a coordenação multidisciplinar, que exige o modelo federado.
 
 ## 5. Publicação no usBIM e Pendências no usBIM.resolver
 

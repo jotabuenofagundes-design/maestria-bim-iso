@@ -60,7 +60,7 @@ Estrutura de pastas ISO 19650 pronta para o espaço do projeto SLMB/UEG: veja [`
 | 0 | Nome, memorial, gestão | usBIM.codesign (estudo preliminar, opcional) | Revisão humana obrigatória do resultado gerado por IA |
 | 2 | Completude das disciplinas | Edificius (ARQ), EdiLus-BRASIL (EST/FUND) | `MANIFESTO_ATUAL.json` |
 | 3 | Pranchas DXF LO | Edificius-CAD | `02-automacao-cad/` (AutoLISP, CTB ISO 128) |
-| 4 | Modelo IFC e 0 clashes críticos | Edificius + EdiLus-BRASIL (IFC) | [`verificar_ifc_acca.py`](verificar_ifc_acca.py) → `03-scripts-bim-clash/clash_detection_3d.py` |
+| 4 | Modelo IFC e 0 clashes críticos | Edificius + EdiLus-BRASIL (IFC) | [`verificar_ifc_acca.py`](verificar_ifc_acca.py) → federação dos IFCs → `03-scripts-bim-clash/clash_detection_3d.py` |
 | 5 | Manifesto e coordenação | usBIM + usBIM.resolver (BCF) | Manifesto SHA-256 + tópicos BCF |
 
 ---
@@ -73,7 +73,7 @@ Estrutura de pastas ISO 19650 pronta para o espaço do projeto SLMB/UEG: veja [`
    ```bash
    python3 08-programas-acca/verificar_ifc_acca.py ARQ_SLMB.ifc EST_SLMB.ifc --json relatorio_pre_ifc.json
    ```
-4. **Detectar conflitos** com o motor do repositório (`03-scripts-bim-clash/`).
+4. **Federar** os IFCs das disciplinas num único arquivo e **detectar conflitos** nele com o motor do repositório (`03-scripts-bim-clash/clash_detection_3d.py`, que recebe um só IFC). Clash por disciplina isolada não substitui a coordenação; veja a seção 4 do guia.
 5. **Publicar** no usBIM e **registrar pendências** no usBIM.resolver (BCF).
 6. **Validar** o pacote com `03-scripts-bim-clash/fluxo_validacao_iso_lo.py` (Gates 0 a 5).
 

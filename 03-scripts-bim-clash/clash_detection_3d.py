@@ -9,6 +9,8 @@ Melhorias v2.0:
   - Separação entre Clashes Rígidos (EST/FUN/ILU/ARQ × HID) e Contatos de Apoio/Assentamento
     (PAV × EST/FUN/CER) para eliminar falsos positivos.
 """
+from __future__ import annotations
+
 import argparse
 import json
 import re

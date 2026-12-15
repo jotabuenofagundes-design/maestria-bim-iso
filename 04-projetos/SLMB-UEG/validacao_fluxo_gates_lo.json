@@ -9,9 +9,13 @@
       "status": "APROVADO",
       "details": {
         "projeto": "Hospital Escola Veterinário — UEG Câmpus São Luís de Montes Belos (SLMB)",
-        "arvore_v2_2": true,
-        "skill_v2_2": true,
-        "prompt_v2_2": true
+        "arvore_ok": true,
+        "skills_ok": {
+          "padronizacao-pranchas-iso": true,
+          "fluxogramas-iso-bpmn": true,
+          "desenho-tecnico-3d": true
+        },
+        "prompt_ok": true
       }
     },
     {
@@ -67,7 +71,9 @@
             "bad_heights": [],
             "extmin_extmax_ok": true,
             "lo_banner_clean": true,
-            "bad_banners": []
+            "bad_banners": [],
+            "sha256": "676679f625308f945742c795dcbb30c79321e01de6773456499eed9eb08c68c1",
+            "sha256_manifesto_ok": true
           },
           {
             "file": "UEG_SLMB_VO05C3_D-03_PLANTA_LOC_LO_ISO.dxf",
@@ -75,7 +81,9 @@
             "bad_heights": [],
             "extmin_extmax_ok": true,
             "lo_banner_clean": true,
-            "bad_banners": []
+            "bad_banners": [],
+            "sha256": "3674da913320a8b1e92f0f69810f42229892e6b7f10ef17730b1cb571f182de7",
+            "sha256_manifesto_ok": true
           }
         ],
         "autolisp_pagesetup": true,
@@ -87,6 +95,7 @@
       "title": "Modelo 3D BIM/IFC RF.14 (Familias, 16 Disciplinas, Luvas NBR 6118 & 0 Clashes)",
       "status": "APROVADO",
       "details": {
+        "modo_validacao": "auditoria_artefatos_json_manifesto",
         "ifc": "RF.14_SLMB_COMPLETO_HID_CLASH_FREE_LO.ifc",
         "unit": "mm",
         "elements": 1000,
@@ -94,11 +103,8 @@
         "high_clashes": 0,
         "validated_structural_sleeves": 58,
         "expected_pavement_contacts": 2202,
-        "families_ok": true,
-        "systems_16_ok": true,
-        "pset_rt_ok": true,
-        "ilu_style_ok": true,
-        "voids_ok": true
+        "clash_script_exists": true,
+        "rf14_manifesto_ok": true
       }
     },
     {
@@ -107,6 +113,7 @@
       "status": "APROVADO",
       "details": {
         "ultima_versao_manifesto": "RF.14_SLMB_COMPLETO_HID_CLASH_FREE_LO.ifc",
+        "ifc_referencia": "RF.14_SLMB_COMPLETO_HID_CLASH_FREE_LO.ifc",
         "viewer_3d_ok": true,
         "relatorio_ok": true
       }

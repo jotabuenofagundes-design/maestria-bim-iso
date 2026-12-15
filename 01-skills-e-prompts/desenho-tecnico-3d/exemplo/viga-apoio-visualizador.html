@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Visualizador 3D — viga-apoio.stl</title>
+<style>
+  body { margin:0; font-family:sans-serif; background:#F2F2F2; }
+  header { background:#0F4C8C; color:white; padding:10px 16px; font-size:16px; }
+  #viewer { width:100%; height:calc(100vh - 46px); display:flex; align-items:center; justify-content:center; }
+  .aviso-offline { max-width:560px; padding:20px; background:white; border-left:4px solid #C62828; box-shadow:0 2px 8px rgba(0,0,0,0.08); color:#222; line-height:1.5; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/online-3d-viewer@0.18.0/build/engine/o3dv.min.js"></script>
+</head>
+<body>
+<header>Modelo: viga-apoio.stl — arraste para girar, role para aproximar (Online 3D Viewer)</header>
+<div id="viewer"></div>
+<script>
+  const container = document.getElementById("viewer");
+  if (typeof OV === "undefined") {
+    container.innerHTML = '<div class="aviso-offline"><strong>Biblioteca Online 3D Viewer indisponível.</strong><br>Conecte-se à internet para carregar <code>online-3d-viewer@0.18.0</code> via jsDelivr ou abra o arquivo em <a href="https://3dviewer.net/" target="_blank" rel="noopener">3dviewer.net</a>.</div>';
+  } else {
+    const b64 = "VmlnYSAzLjAweDAuMjB4MC40MG0gc29icmUgYXBvaW8gMC42MHgwLjIweDAuNTBtIChtKQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUAAAAAAAAAAAAgL8AAAAAAAAAAAAAAAAAAAAAmpkZPwAAAAAAAAAAmpkZPwAAAAAAAAA/AAAAAAAAAACAvwAAAAAAAAAAAAAAAAAAAACamRk/AAAAAAAAAD8AAAAAAAAAAGZmZj8AAAAAAAAAAIC/AAAAAJqZGT8AAAAAAAAAPwAAQEAAAAAAAAAAPwAAQEAAAAAAZmZmPwAAAAAAAAAAgL8AAAAAmpkZPwAAAAAAAAA/AABAQAAAAABmZmY/AAAAAAAAAABmZmY/AAAAAAAAAACAPwAAAAAAAAAAzcxMPgAAAACamRk/zcxMPgAAAD+amRk/zcxMPgAAAAAAAAAAAAAAAIA/AAAAAAAAAADNzEw+AAAAAAAAAADNzEw+ZmZmP5qZGT/NzEw+AAAAPwAAAAAAAAAAgD8AAAAAmpkZP83MTD4AAAA/AABAQM3MTD5mZmY/AABAQM3MTD4AAAA/AAAAAAAAAACAPwAAAICamRk/zcxMPgAAAD8AAAAAzcxMPmZmZj8AAEBAzcxMPmZmZj8AAAAAAAAAAAAAAACAv5qZGT8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADNzEw+AAAAAAAAAAAAAAAAAAAAAIC/mpkZPwAAAAAAAAAAAAAAAM3MTD4AAAAAmpkZP83MTD4AAAAAAAAAAIA/AAAAAAAAAACamRk/AAAAAAAAAD+amRk/AAAAAAAAAACamRk/zcxMPgAAAAAAAAAAgD8AAACAAAAAAJqZGT8AAAAAAAAAP5qZGT/NzEw+AAAAAJqZGT/NzEw+AAAAPwAAAAAAAAAAAAAAAIC/AABAQAAAAAAAAAA/mpkZPwAAAAAAAAA/mpkZP83MTD4AAAA/AAAAAAAAAAAAAAAAgL8AAEBAAAAAAAAAAD+amRk/zcxMPgAAAD8AAEBAzcxMPgAAAD8AAAAAgD8AAAAAAAAAAAAAQEAAAAAAZmZmPwAAQEAAAAAAAAAAPwAAQEDNzEw+AAAAPwAAAACAPwAAAIAAAAAAAABAQAAAAABmZmY/AABAQM3MTD4AAAA/AABAQM3MTD5mZmY/AAAAAAAAAAAAAAAAgD8AAAAAAAAAAGZmZj8AAEBAAAAAAGZmZj8AAEBAzcxMPmZmZj8AAAAAAAAAAAAAAACAPwAAAAAAAAAAZmZmPwAAQEDNzEw+ZmZmPwAAAADNzEw+ZmZmPwAAAACAvwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmZmY/AAAAAM3MTD5mZmY/AAAAAIC/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzcxMPmZmZj8AAAAAzcxMPgAAAAAAAA==";
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const arquivo = new File([bytes], "viga-apoio.stl");
+    const viewer = new OV.EmbeddedViewer(container, {
+      backgroundColor: new OV.RGBAColor(242, 242, 242, 255),
+      defaultColor: new OV.RGBColor(15, 76, 140),
+      edgeSettings: new OV.EdgeSettings(true, new OV.RGBColor(40, 40, 40), 30)
+    });
+    viewer.LoadModelFromFileList([arquivo]);
+  }
+</script>
+</body>
+</html>

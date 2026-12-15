@@ -1,51 +1,51 @@
-# Pacote para o Antigravity — desenho técnico 3D e 123RF
+# Habilidade `desenho-tecnico-3d` (MaestrIA v2.3)
 
-Gerado em 14/12/2026 a pedido de Josejane Bueno Fagundes. Este pacote **não** foi
-enviado ao Antigravity; o link foi entregue apenas na conversa, para ele decidir
-quando e como repassar.
+Habilidade local para inspeção dimensional, verificação de integridade topológica de malhas 3D, geração de vistas ortográficas vetoriais (SVG) com cotas e criação de página HTML autônoma com o *Online 3D Viewer* (`online-3d-viewer@0.18.0`, sem chave de acesso nem conta externa).
 
-## 1. Desenho técnico 3D (pasta `desenho-tecnico-3d/`)
+## Estrutura da Pasta
 
-Plugin local baseado no Online 3D Viewer (https://3dviewer.net/), biblioteca
-aberta `online-3d-viewer` 0.18.0 via CDN jsDelivr. Sem chave de API e sem conta.
+```text
+desenho-tecnico-3d/
+├── SKILL.md                  # Instruções principais e cabeçalho YAML de descoberta
+├── skill.yaml                # Metadados da habilidade no padrão MaestrIA
+├── LEIA-ME.md                # Este guia rápido de uso e manutenção
+├── bin/
+│   └── modelo3d.py           # Motor local em Python 3.9+ (apenas biblioteca padrão)
+├── exemplo/
+│   ├── viga-apoio.stl                  # Viga 3,00×0,20×0,40 m + apoio 0,60×0,20×0,50 m
+│   ├── viga-apoio-info.json            # Saída verificada de inspeção (0,30 m³)
+│   ├── viga-apoio-vista-frontal.svg    # Projeção ortográfica frontal (X × Z)
+│   ├── viga-apoio-vista-superior.svg   # Projeção ortográfica superior (X × Y)
+│   ├── viga-apoio-vista-lateral.svg    # Projeção ortográfica lateral (Y × Z)
+│   └── viga-apoio-visualizador.html    # Visualizador HTML autônomo do exemplo
+└── tests/
+    └── test_modelo3d.py      # Suíte automatizada de testes unitários
+```
 
-- `SKILL.md` — habilidade estruturada (quando usar, comandos e regras).
-- `bin/modelo3d.py` — ferramenta em Python, três comandos:
-  - `info <modelo>`: dimensões, caixa envolvente, volume, área de superfície,
-    diagonal e nº de triângulos (JSON). Lê STL (binário/ASCII), OBJ e PLY ASCII.
-  - `vistas <modelo> --saida <pasta>`: vistas ortográficas frontal, superior e
-    lateral em SVG, com cotas gerais.
-  - `visualizador <modelo> --saida <arquivo.html>`: página HTML autônoma com o
-    Online 3D Viewer e o modelo embutido; aceita IFC, STEP, glTF/GLB, 3MF, FBX,
-    DAE, 3DS, 3DM, OFF, WRL, IGES, BREP, FCStd, AMF, BIM, STL, OBJ, PLY.
-- `exemplo/` — viga de exemplo testada (3,00 × 0,20 × 0,40 m com bloco de apoio;
-  volume 0,30 m³ conferido), com STL, três vistas SVG e visualizador HTML.
+## Uso Rápido
 
-Regras que acompanham a habilidade: declarar a unidade presumida (STL/OBJ/PLY não
-declaram unidade); vistas são projeção da malha para conferência, não prancha
-executiva; nunca declarar "liberado para execução" sem responsável técnico,
-revisão independente e ART/RRT.
+```bash
+# 1. Validar formato e integridade do modelo
+python3 ./bin/modelo3d.py verificar ./exemplo/viga-apoio.stl --unidade m
 
-## 2. 123RF — servidor MCP oficial (dados de conexão, sem segredos)
+# 2. Extrair dimensões, volume, área de superfície e alertas em JSON
+python3 ./bin/modelo3d.py info ./exemplo/viga-apoio.stl --unidade m
 
-O usuário confirmou conta na 123RF com plano ativo em 14/12/2026. Dados públicos
-verificados na página oficial https://www.123rf.com/mcp/ e nos metadados OAuth:
+# 3. Gerar vistas ortográficas frontal, superior e lateral em SVG
+python3 ./bin/modelo3d.py vistas ./exemplo/viga-apoio.stl --saida ./exemplo --unidade m
 
-- Servidor MCP: `https://agent.123rf.com/mcp` (streamable HTTP)
-- Recurso (resource): `https://agent.123rf.com/mcp`
-- Emissor OAuth: `https://www.123rf.com/apicore-index`
-- Autorização: `https://www.123rf.com/apicore-index/oauth/authorize`
-- Token: `https://www.123rf.com/apicore-index/oauth/token`
-- Registro dinâmico de cliente (RFC 7591):
-  `https://www.123rf.com/apicore-index/oauth/register`
-- Escopo: `mcp`; PKCE S256; método de autenticação no token: `none`
-- Metadados: `https://agent.123rf.com/.well-known/oauth-protected-resource/mcp` e
-  `https://www.123rf.com/.well-known/oauth-authorization-server/apicore-index`
+# 4. Gerar visualizador 3D HTML autônomo (aceita IFC, STEP, GLB, STL, OBJ, PLY etc.)
+python3 ./bin/modelo3d.py visualizador ./exemplo/viga-apoio.stl --saida ./exemplo/viga-apoio-visualizador.html
+```
 
-Estado em 14/12/2026: conector `custom.123rf` preparado na Muse aguardando a
-autorização OAuth do usuário pelo fluxo seguro; login de confirmação da conta
-pendente no navegador. Nenhuma credencial, token ou senha consta deste pacote —
-credenciais ficam somente no cofre seguro.
+## Execução dos Testes Automatizados
 
-Uso pretendido: buscar e licenciar imagens para posts, com downloads saindo da
-cota do plano e curadoria prévia de publicação (SEO, hashtags, legenda, horário).
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s ./tests -v
+```
+
+## Diretrizes de Segurança e Normas
+
+- Base normativa: ISO 128-3:2022 (ABNT NBR 17006:2021), ISO 129-1:2018 (ABNT NBR 17068:2022), ISO 16739-1:2024 (IFC 4.3) e ISO 19650-1/2:2018.
+- Arquivos `.dwg` não são compatíveis diretamente; devem ser exportados previamente para `.ifc`, `.obj`, `.glb` ou `.stl` (3D), ou `.dxf` (2D).
+- Os resultados destinam-se à conferência técnica e não substituem prancha executiva, memorial de cálculo nem emissão formal sob responsabilidade de profissional habilitado com ART ou RRT.

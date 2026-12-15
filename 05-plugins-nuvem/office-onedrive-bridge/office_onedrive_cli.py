@@ -11,6 +11,7 @@ Autenticação segura:
 import argparse
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.parse
@@ -56,6 +57,9 @@ def _graph_request(endpoint: str, binary: bool = False):
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode("utf-8", errors="replace")
         print(f"ERRO HTTP {exc.code} ao acessar Microsoft Graph: {detail}", file=sys.stderr)
+        sys.exit(1)
+    except urllib.error.URLError as exc:
+        print(f"ERRO de conexão ao acessar Microsoft Graph: {exc.reason}", file=sys.stderr)
         sys.exit(1)
 
 
@@ -113,11 +117,17 @@ def _read_docx(path: Path) -> str:
     return "\n".join(lines)
 
 
+def _ordem_numerica(nome: str):
+    m = re.search(r"(\d+)\.xml$", nome)
+    return (0, int(m.group(1)), nome) if m else (1, 0, nome)
+
+
 def _read_pptx(path: Path) -> str:
     slides_out = []
     with zipfile.ZipFile(path) as zf:
         slide_names = sorted(
-            n for n in zf.namelist() if n.startswith("ppt/slides/slide") and n.endswith(".xml")
+            (n for n in zf.namelist() if n.startswith("ppt/slides/slide") and n.endswith(".xml")),
+            key=_ordem_numerica,
         )
         ns = {"a": "http://schemas.openxmlformats.org/drawingml/2006/main"}
         for idx, name in enumerate(slide_names, start=1):
@@ -137,7 +147,8 @@ def _read_xlsx(path: Path) -> str:
                 shared_strings.append("".join(t.text or "" for t in si.findall(".//m:t", ns_ss)))
 
         sheets = sorted(
-            n for n in zf.namelist() if n.startswith("xl/worksheets/sheet") and n.endswith(".xml")
+            (n for n in zf.namelist() if n.startswith("xl/worksheets/sheet") and n.endswith(".xml")),
+            key=_ordem_numerica,
         )
         ns = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
         out = []
@@ -148,11 +159,20 @@ def _read_xlsx(path: Path) -> str:
                 vals = []
                 for c in row.findall("m:c", ns):
                     t_attr = c.attrib.get("t")
+                    if t_attr == "inlineStr":
+                        is_el = c.find("m:is", ns)
+                        txt_inline = "".join(t.text or "" for t in is_el.findall(".//m:t", ns)) if is_el is not None else ""
+                        vals.append(txt_inline)
+                        continue
                     v = c.find("m:v", ns)
                     if v is None or v.text is None:
                         vals.append("")
                     elif t_attr == "s":
-                        vals.append(shared_strings[int(v.text)])
+                        try:
+                            s_idx = int(v.text)
+                            vals.append(shared_strings[s_idx] if 0 <= s_idx < len(shared_strings) else "")
+                        except ValueError:
+                            vals.append("")
                     else:
                         vals.append(v.text)
                 if any(vals):

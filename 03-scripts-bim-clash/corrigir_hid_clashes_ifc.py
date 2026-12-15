@@ -11,6 +11,8 @@ Aplica correções geométricas e semânticas sobre RF.13 para gerar RF.14 (0 Cl
   5. Modela abertura/luva estrutural normativa (IFCOPENINGELEMENT + IFCRELVOIDSELEMENT — NBR 6118) nos Baldrames t35
      (#1262 e #1294) para a Passagem de Água t35 (#160707 — Luva PVC/Aço DN200 com reforço estrutural).
 """
+from __future__ import annotations
+
 import argparse
 import json
 import re
@@ -146,6 +148,8 @@ def fix_ifc(ifc_in: Path, ifc_out: Path, log_out: Path):
     for cid, (dx, dy, trim_x, desc) in CANALETA_FIXES.items():
         pids = eid_to_pts.get(cid, set())
         xs = [pt_coords[p][0] for p in pids if p in pt_coords]
+        if not xs:
+            continue
         minx, maxx = min(xs), max(xs)
         midx = (minx + maxx) / 2.0
         for p in pids:
@@ -287,6 +291,7 @@ def fix_ifc(ifc_in: Path, ifc_out: Path, log_out: Path):
 
     ifc_out.parent.mkdir(parents=True, exist_ok=True)
     ifc_out.write_text("\n".join(new_lines) + "\n", encoding="utf-8")
+    log_out.parent.mkdir(parents=True, exist_ok=True)
     log_out.write_text(json.dumps(applied_log, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"RF.14 gerado com sucesso: {ifc_out.name} ({ifc_out.stat().st_size/1e6:.2f} MB) | {len(dynamic_sleeves)} aberturas/luvas NBR + {len(CANALETA_FIXES)} canaletas + {len(POLE_Z_FIXES)} postes corrigidos.")
 

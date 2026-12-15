@@ -1,0 +1,16 @@
+name: desenho-tecnico-3d
+version: "2.3.0"
+author: "JOSEJANE BUENO FAGUNDES (CREA-GO 17852/D-GO) — MaestrIA"
+description: "Inspeção geométrica 3D, auditoria de integridade de malha, vistas ortográficas SVG com cotas (ISO 128-3 / ISO 129-1) e visualizador HTML autônomo (Online 3D Viewer)."
+entry: SKILL.md
+tags:
+  - desenho-tecnico-3d
+  - iso-128-3
+  - iso-129-1
+  - iso-16739
+  - stl
+  - obj
+  - ply
+  - ifc
+  - 3dviewer
+  - maestria

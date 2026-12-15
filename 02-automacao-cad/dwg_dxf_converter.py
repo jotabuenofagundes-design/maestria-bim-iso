@@ -4,6 +4,8 @@ Conversor e Auditor CAD (DWG <-> DXF) conforme ISO 3098-1:2015 / NBR 16861:2020 
 Integra automaticamente ODA File Converter ou LibreDWG (dwg2dxf) quando disponíveis no host
 e aplica normalização ISO 3098 + correção EXTMIN/EXTMAX + substituição de tarja para LO.
 """
+from __future__ import annotations
+
 import argparse
 import shutil
 import subprocess
@@ -126,6 +128,9 @@ def main():
 
     inp = Path(args.input)
     out = Path(args.output)
+    if not inp.is_file():
+        print(f"ERRO: Arquivo de entrada não encontrado: {inp}", file=sys.stderr)
+        sys.exit(1)
     if inp.suffix.lower() == ".dwg":
         inp = convert_dwg_to_dxf(inp, out.parent)
     stats = normalize_dxf_iso(inp, out, args.lo_banner or None)

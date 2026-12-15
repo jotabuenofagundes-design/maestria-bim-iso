@@ -1,0 +1,36 @@
+{
+  "arquivo": "viga-apoio.stl",
+  "triangulos": 20,
+  "unidade": "m",
+  "unidade_declarada": true,
+  "caixa_envolvente": {
+    "min": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "max": [
+      3.0,
+      0.20000000298023224,
+      0.8999999761581421
+    ]
+  },
+  "dimensoes_xyz": [
+    3.0,
+    0.20000000298023224,
+    0.8999999761581421
+  ],
+  "volume": 0.2999999925494192,
+  "area_superficie": 4.559999894499779,
+  "diagonal": 3.1384709586479764,
+  "integridade": {
+    "triangulos_validos": 20,
+    "triangulos_degenerados": 0,
+    "arestas_abertas": 0,
+    "arestas_nao_variedade": 0,
+    "malha_fechada": true,
+    "orientacao_consistente": true,
+    "volume_confiavel": true
+  },
+  "alertas": []
+}

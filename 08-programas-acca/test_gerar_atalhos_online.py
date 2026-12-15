@@ -74,7 +74,8 @@ class TestGerador(unittest.TestCase):
         self.assertEqual(sorted(p.name for p in (saida / "windows").iterdir()), ["Novo.url"])
 
     def test_rejeita_http_e_quebra_de_linha(self):
-        for url in ("http://inseguro.com/", "https://a.com/\r\nURL=https://mal.com", "javascript:alert(1)", "https:///semhost"):
+        for url in ("http://inseguro.com/", "https://a.com/\r\nURL=https://mal.com", "javascript:alert(1)", "https:///semhost",
+                    "https://:443", "https://usuario@", "https://usuario@:8443/caminho"):
             with self.subTest(url=url):
                 with self.assertRaises(ValueError):
                     gao.gerar(self._cat([{"nome": "X", "endereco": url}]), self.dir / "out")

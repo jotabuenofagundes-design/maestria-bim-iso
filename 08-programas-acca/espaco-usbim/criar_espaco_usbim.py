@@ -85,7 +85,9 @@ def criar(definicao: Path, saida: Path) -> Dict[str, object]:
     for caminho, texto in itens:
         pasta = saida / caminho
         pasta.mkdir(parents=True, exist_ok=True)
-        (pasta / "LEIA-ME.txt").write_text(texto, encoding="utf-8", newline="\r\n")
+        # Path.write_text só aceita newline a partir do Python 3.10; open() funciona no 3.9.
+        with (pasta / "LEIA-ME.txt").open("w", encoding="utf-8", newline="\r\n") as fh:
+            fh.write(texto)
 
     caminho_zip = saida / f"{espaco}.zip"
     with zipfile.ZipFile(caminho_zip, "w", zipfile.ZIP_DEFLATED) as zf:

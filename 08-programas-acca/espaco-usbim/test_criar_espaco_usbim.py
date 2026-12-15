@@ -56,6 +56,12 @@ class TestEspacoUsbim(unittest.TestCase):
             self.assertIn("TESTE/05_COORD/BCF/LEIA-ME.txt", zf.namelist())
         self.assertIn("| `ARQ` | Arquitetura |", (self.dir / "out/TESTE_MAPA.md").read_text(encoding="utf-8"))
 
+    def test_leia_me_com_quebra_de_linha_windows(self):
+        ceu.criar(self._def(BASE), self.dir / "out")
+        dados = (self.dir / "out/TESTE/01_WIP/LEIA-ME.txt").read_bytes()
+        self.assertTrue(dados.endswith(b"\r\n"))
+        self.assertNotIn(b"\r\r", dados)
+
     def test_regeracao_identica_e_limpa(self):
         out = self.dir / "out"
         ceu.criar(self._def(BASE), out)

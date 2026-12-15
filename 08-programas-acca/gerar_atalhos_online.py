@@ -45,7 +45,7 @@ def validar_endereco(url: str) -> str:
     if any(c in url for c in "\r\n\t"):
         raise ValueError(f"Endereço com caractere de controle: {url!r}")
     partes = urlsplit(url)
-    if partes.scheme != "https" or not partes.netloc:
+    if partes.scheme != "https" or not partes.hostname:
         raise ValueError(f"Endereço deve ser https com host: {url!r}")
     return url
 

@@ -157,7 +157,7 @@ def montar_topico(c: dict, guids: Dict[int, str], projeto: Optional[str], opcoes
         _sub(top, "Labels", rotulo)
     _sub(top, "CreationDate", opcoes["data"])
     _sub(top, "CreationAuthor", opcoes["autor"])
-    _sub(top, "Description", (
+    _sub(top, "Description", c.get("descricao") or (
         f"Interferência detectada pelo motor de clash do repositório (clash_detection_3d.py), par {c['pair']}.\n"
         f"Elemento A: {na} ({a['discipline']}, {a['class']}, GlobalId {ga}).\n"
         f"Elemento B: {nb} ({b['discipline']}, {b['class']}, GlobalId {gb}).\n"

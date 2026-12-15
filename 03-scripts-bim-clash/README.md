@@ -4,6 +4,8 @@
 |---|---|
 | `clash_detection_3d.py` | Motor de clash por caixa envolvente (metros), com pares de disciplinas e luvas (`IfcOpeningElement`). |
 | `converter_ifc_motor_clash.py` | Converte e federa IFCs para o formato que o motor lê. |
+| `auditoria_ifcclash_bonsai.py` | Auditoria no estilo do Bonsai: validação, verificação de dados e interferências **pela geometria exata** (IfcClash/IfcOpenShell). |
+| `exportar_glb_disciplinas.py` | Exporta o IFC para `.glb` colorido por disciplina, para o 3dviewer.net e outros visualizadores. |
 | `gerar_bcf_clash.py` | Transforma conflitos do motor em tópicos BCF 2.1 (`.bcfzip`) para o usBIM.resolver e outros programas com BCF. |
 | `corrigir_hid_clashes_ifc.py` | Correção dos conflitos hidráulicos `RF.13 → RF.14`. |
 | `fluxo_validacao_iso_lo.py` | Validação das etapas (Gates 0 a 5). |
@@ -55,6 +57,40 @@ O verificador precisa indicar `"compativel_motor_clash": true`. No relatório da
 - `duplicatas_removidas`;
 - `sem_geometria`;
 - `descartados`.
+
+## Auditoria no estilo do Bonsai (geometria exata)
+
+O `clash_detection_3d.py` compara **caixas envolventes alinhadas aos eixos**, o que é rápido mas gera conflitos falsos em peças inclinadas. O `auditoria_ifcclash_bonsai.py` faz a conferência final com o **mesmo motor do IfcClash do Bonsai** (`ifcopenshell.geom.tree`, backend `opencascade.trianglebvh`, modo `intersection`): a interferência é medida na **geometria exata**, e o resultado traz a penetração em metros e o ponto do contato.
+
+Ele segue a referência de coordenação da skill [`01-skills-e-prompts/bonsai-bim`](../01-skills-e-prompts/bonsai-bim/referencias/coordenacao.md) e entrega, num só relatório:
+
+1. **validação do esquema** com `ifcopenshell.validate`;
+2. **verificação de dados**: IfcProject, estrutura espacial, unidade, GlobalIds ausentes ou repetidos, elementos sem pavimento, sem geometria, sem material e sem propriedades, aberturas, tipos e georreferenciamento;
+3. **interferências** pela geometria exata, nos pares do motor (`HID` contra `ARQ`, `EST`, `FUN`, `ILU` e `CER`);
+4. **pendências BCF 2.1**, com `--bcf`.
+
+```bash
+pip install ifcopenshell ifcclash
+```
+
+```bash
+python3 03-scripts-bim-clash/auditoria_ifcclash_bonsai.py MODELO.ifc --saida auditoria.json --regras 03-scripts-bim-clash/regras_disciplina_slmb.json --disciplina-pavimento Drenagem=HID --bcf pendencias.bcfzip
+```
+
+- `--tolerancia`: penetração mínima, em metros (padrão 2 mm). Abaixo disso, o contato é ignorado.
+- `--disciplina-pavimento`: usa o pavimento de origem como disciplina, quando o nome e o ObjectType não bastam.
+- `--par` e `--so-pares-informados`: muda os pares comparados.
+- `--nome-regex` e `--excluir-regex`: escolhem o que vai para o BCF.
+
+Esta auditoria **não precisa do conversor**: ela lê o IFC original, com qualquer geometria.
+
+## Visualização 3D sem programa BIM
+
+```bash
+python3 03-scripts-bim-clash/exportar_glb_disciplinas.py MODELO.ifc --saida MODELO.glb --regras 03-scripts-bim-clash/regras_disciplina_slmb.json
+```
+
+Gera um `.glb` (glTF 2.0) com **um nó e uma cor por disciplina**, que abre no 3dviewer.net, no Blender, no visualizador 3D do Windows e no Preview do Mac. Como cada disciplina é um nó, dá para ligar e desligar camadas no visualizador. Use `--somente HID --somente EST` para exportar só o que interessa.
 
 ## Pendências BCF para o usBIM.resolver
 

@@ -11,6 +11,8 @@ Repositório organizado contendo a **Política de Projetos MaestrIA**, o **POP d
 - **`04-projetos/SLMB-UEG/`** — Memorial Descritivo ISO atualizado, Relatório Consolidado, **HTML Interativo de Validação (`fluxo-interativo-validacao-iso-lo.html`)**, **Visualizador 3D Local (`visualizador_3d_auditoria_slmb.html`)**, `MANIFESTO_ATUAL.json`, `relatorio_clash_3d_rf14.json`, `validacao_fluxo_gates_lo.json` e DXFs `LO`.
 - **`05-plugins-nuvem/`** — Plugins `google-drive-bridge` e `office-onedrive-bridge` (incluindo `sync_atual_onedrive.py` via `$MS_GRAPH_TOKEN`).
 
+- **`08-programas-acca/`** — Integração dos programas **ACCA Software** (Edificius, Edificius-CAD, EdiLus-BRASIL, ACCAProxy, usBIM, usBIM.resolver e usBIM.codesign) ao fluxo Stage-Gate: catálogo `programas-acca.json`, guia de exportação IFC e coordenação BCF e o verificador `verificar_ifc_acca.py` (pré-verificação de IFC antes do clash e do usBIM).
+
 ## Responsável Técnico (RT)
 **JOSEJANE BUENO FAGUNDES** — Engenheiro Civil — **CREA-GO 17852/D-GO** (`RNP 1008914959`)
 **Resultado da Validação Automatizada (`RF.14`):** `APROVADO_LO_0_GAPS_BLOQUEANTES (6/6 Gates | 0 Clashes Críticos | 58 Aberturas/Luvas NBR)`

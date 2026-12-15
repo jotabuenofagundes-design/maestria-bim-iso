@@ -162,6 +162,7 @@
     <button class="tab" data-tab="bpmn-ias" onclick="switchTab('bpmn-ias', this)">🧭 BPMN Walkthrough &amp; IAs</button>
     <button class="tab" data-tab="stage-gate" onclick="switchTab('stage-gate', this)">✅ Motor Stage-Gate LO (6/6)</button>
     <button class="tab" data-tab="viewer-3d" onclick="switchTab('viewer-3d', this)">🧊 Viewer 3D Local (RF.14)</button>
+    <button class="tab" data-tab="programas-acca" onclick="switchTab('programas-acca', this)">🏗️ Programas ACCA</button>
     <button class="tab star" data-tab="instalar-ias" onclick="switchTab('instalar-ias', this)">⚡ Instalar Skills (IAs Web + Mac + Antigravity IDE)</button>
   </div>
 
@@ -301,6 +302,42 @@
         <a href="04-projetos/SLMB-UEG/visualizador_3d_auditoria_slmb.html" target="_blank" rel="noopener noreferrer">Abrir em Tela Cheia ↗</a>
       </div>
       <iframe data-src="04-projetos/SLMB-UEG/visualizador_3d_auditoria_slmb.html"></iframe>
+    </div>
+
+    <!-- ABA: PROGRAMAS ACCA SOFTWARE -->
+    <div id="pane-programas-acca" class="pane">
+      <div class="wrap">
+        <div class="sec-title" style="margin-top:0;">Programas ACCA Software no Fluxo Stage-Gate</div>
+        <div class="card" style="margin-bottom:16px;">
+          <span class="tag">WINDOWS • INSTALAÇÃO PADRÃO C:\ACCA\</span>
+          <h2>Edificius, Edificius-CAD, EdiLus-BRASIL e ACCAProxy</h2>
+          <p><b>Edificius</b> (arquitetura BIM → IFC, Gates 2 e 4) • <b>Edificius-CAD</b> (pranchas DWG/DXF, Gate 3) • <b>EdiLus-BRASIL</b> (estrutura e fundações → IFC e memorial, Gates 2 e 4) • <b>ACCAProxy</b> (conexão de licença e atualizações; não versionar).</p>
+          <div class="actions">
+            <a class="btn sec" href="08-programas-acca/README.md" target="_blank" rel="noopener noreferrer">📄 Visão Geral da Seção</a>
+            <a class="btn sec" href="08-programas-acca/guia-exportacao-ifc-bcf.md" target="_blank" rel="noopener noreferrer">📐 Guia de Exportação IFC e BCF</a>
+            <a class="btn sec" href="08-programas-acca/programas-acca.json" target="_blank" rel="noopener noreferrer">🗂 Catálogo JSON</a>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:16px;">
+          <span class="tag blue">NUVEM • usBIM</span>
+          <h2>usBIM, usBIM.resolver e usBIM.codesign</h2>
+          <p><b>usBIM</b>: ambiente comum de dados (ISO 19650) • <b>usBIM.resolver</b>: pendências em tópicos BCF • <b>usBIM.codesign</b>: estudo preliminar gerado por IA (exige revisão do RT).</p>
+          <div class="actions">
+            <a class="btn sec" href="https://www.accasoftware.com/ptb/" target="_blank" rel="noopener noreferrer">ACCA Software ↗</a>
+            <a class="btn sec" href="https://cloud.usbim.com" target="_blank" rel="noopener noreferrer">usBIM ↗</a>
+            <a class="btn sec" href="https://resolver.usbim.com" target="_blank" rel="noopener noreferrer">usBIM.resolver ↗</a>
+            <a class="btn sec" href="https://codesign.usbim.com" target="_blank" rel="noopener noreferrer">usBIM.codesign ↗</a>
+          </div>
+        </div>
+        <div class="card">
+          <span class="tag">GATE 4 • PRÉ-VERIFICAÇÃO DE IFC</span>
+          <h2>Verificar IFC exportado antes do clash e do envio ao usBIM</h2>
+          <div class="codebox" id="cmd-acca-ifc">python3 08-programas-acca/verificar_ifc_acca.py SLMB_ARQ_R03.ifc SLMB_EST_R03.ifc --json pre_ifc_r03.json</div>
+          <div class="actions">
+            <button class="btn" onclick="copyTextById('cmd-acca-ifc', 'Comando de verificação IFC copiado!')">📋 Copiar Comando</button>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- ABA 7: INSTALADOR IAs WEB + MAC NATIVO + ANTIGRAVITY IDE -->

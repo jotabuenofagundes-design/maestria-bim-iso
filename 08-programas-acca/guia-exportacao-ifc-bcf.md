@@ -1,0 +1,64 @@
+# Guia de Exportação IFC e Coordenação BCF — Programas ACCA
+
+Procedimento padronizado MaestrIA para levar os modelos do **Edificius** e do **EdiLus-BRASIL** ao repositório, ao usBIM e ao usBIM.resolver.
+
+> Os nomes exatos de menus e opções variam entre versões. Use a função de exportação IFC do programa instalado e confira as opções abaixo no manual da versão (área **My ACCA**).
+
+---
+
+## 1. Antes de Exportar (no programa de autoria)
+
+| # | Verificação | Motivo |
+|---|---|---|
+| 1 | Unidades do projeto em **metros** (ou milímetros declarados no IFC) | O motor de clash do repositório trabalha em SI (`m`). |
+| 2 | Ponto de origem e coordenadas **iguais** em todas as disciplinas | Sem isso os modelos federados ficam deslocados. |
+| 3 | Pavimentos com **mesmos nomes e cotas** em ARQ e EST | Permite o cruzamento `IfcBuildingStorey` entre disciplinas. |
+| 4 | Elementos com **classe IFC correta** (parede → `IfcWall`, pilar → `IfcColumn`, estaca/sapata → `IfcPile`/`IfcFooting`) | Classificação por família e sistema exigida no Gate 4. |
+| 5 | Aberturas e luvas de passagem modeladas como **aberturas** | Viram `IfcOpeningElement`, conferidas na validação das luvas NBR. |
+| 6 | Propriedades do projeto preenchidas (nome, endereço, RT, revisão) | Exigido nos Gates 0 e 1 (carimbo e RT). |
+
+## 2. Exportação
+
+- **Esquema:** IFC4 (preferencial) ou IFC2X3 quando o destinatário exigir.
+- **Um arquivo por disciplina**, com nome padronizado:
+  `<PROJETO>_<DISCIPLINA>_<REVISAO>.ifc` — por exemplo `SLMB_ARQ_R03.ifc`, `SLMB_EST_R03.ifc`, `SLMB_FUND_R03.ifc`.
+- Incluir **conjuntos de propriedades** (Psets) e quantidades.
+- Não exportar elementos auxiliares (eixos de desenho, cotas, anotações 2D).
+
+## 3. Pré-verificação Local (obrigatória)
+
+```bash
+python3 08-programas-acca/verificar_ifc_acca.py SLMB_ARQ_R03.ifc SLMB_EST_R03.ifc --json pre_ifc_r03.json
+```
+
+O verificador lê só o cabeçalho e as entidades do arquivo STEP (biblioteca padrão do Python, sem dependências) e confere:
+
+- extensão `.ifc` e cabeçalho `ISO-10303-21`;
+- esquema declarado (`IFC2X3`, `IFC4`, `IFC4X3`);
+- programa de origem (`FILE_NAME` e `IfcApplication`), para rastreabilidade ACCA;
+- unidade de comprimento (`IfcSIUnit` com `LENGTHUNIT` e prefixo);
+- presença de `IfcProject`, `IfcSite`, `IfcBuilding` e `IfcBuildingStorey`;
+- contagem das principais classes construtivas e de `IfcOpeningElement`;
+- hash SHA-256 para o manifesto ISO 19650.
+
+Código de saída `0` = aprovado; `1` = há reprovações bloqueantes (o arquivo não segue para o clash nem para o usBIM).
+
+## 4. Detecção de Conflitos
+
+Com os IFCs aprovados, rodar o motor de clash do repositório (`03-scripts-bim-clash/clash_detection_3d.py`) e, ao final, o validador de gates (`03-scripts-bim-clash/fluxo_validacao_iso_lo.py`).
+
+## 5. Publicação no usBIM e Pendências no usBIM.resolver
+
+1. Enviar os IFCs aprovados para a pasta do projeto no usBIM.
+2. Registrar cada pendência como **tópico BCF** no usBIM.resolver (importação de arquivo `.bcfzip` ou criação manual), com:
+   - título objetivo e código da pendência (ex.: `QA-16`);
+   - prioridade (Crítica / Alta / Média / Baixa) e situação (Aberta / Em andamento / Resolvida / Fechada);
+   - responsável e prazo;
+   - elemento do modelo vinculado pelo `GlobalId` do IFC, quando houver.
+3. Exportar o `.bcfzip` ao final de cada rodada de coordenação e guardá-lo em `04-projetos/<PROJETO>/bcf/`.
+
+## 6. Retorno ao Repositório
+
+- Atualizar `MANIFESTO_ATUAL.json` com nome, revisão e SHA-256 de cada IFC.
+- Versionar os relatórios JSON de verificação e de clash.
+- Arquivos acima de 100 MB: manter no usBIM ou no Drive e registrar só o hash.

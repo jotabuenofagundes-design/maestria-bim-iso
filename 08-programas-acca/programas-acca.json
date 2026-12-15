@@ -1,0 +1,51 @@
+{
+  "fonte": "https://www.accasoftware.com/ptb/",
+  "observacao": "Catálogo dos programas ACCA usados no fluxo MaestrIA. Caminhos são os da instalação padrão no Windows; confirme na estação de trabalho.",
+  "programas_locais": [
+    {
+      "id": "edificius",
+      "nome": "Edificius",
+      "tipo": "BIM 3D arquitetônico",
+      "executavel": "C:\\ACCA\\Edificius\\Edificius.exe",
+      "disciplinas": ["ARQ"],
+      "exporta": ["IFC", "PDF", "DWG", "DXF"],
+      "gates": [2, 4]
+    },
+    {
+      "id": "edificius-cad",
+      "nome": "Edificius-CAD",
+      "versao": "9.00b",
+      "tipo": "CAD 2D",
+      "executavel": "C:\\ACCA\\.Common\\Edificius-CAD\\Edificius-CAD.exe",
+      "disciplinas": ["ARQ"],
+      "exporta": ["DWG", "DXF", "PDF"],
+      "gates": [3]
+    },
+    {
+      "id": "edilus-brasil",
+      "nome": "EdiLus-BRASIL",
+      "tipo": "BIM 3D estrutural (cálculo e modelagem)",
+      "executavel": "C:\\ACCA\\EdiLus-BRASIL\\EdiLus-BRASIL.EXE",
+      "disciplinas": ["EST", "FUND"],
+      "exporta": ["IFC", "PDF"],
+      "gates": [2, 4]
+    },
+    {
+      "id": "accaproxy",
+      "nome": "ACCAProxy",
+      "versao": "6.00a",
+      "tipo": "Utilitário comum de conexão (licença e atualizações)",
+      "executavel": "C:\\ACCA\\.Common\\ACCAProxy\\ACCAProxy.exe",
+      "disciplinas": [],
+      "exporta": [],
+      "gates": [],
+      "versionar": false
+    }
+  ],
+  "servicos_nuvem": [
+    {"id": "usbim", "nome": "usBIM", "endereco": "https://cloud.usbim.com", "funcao": "Ambiente comum de dados (ISO 19650) para modelos e documentos", "gates": [5]},
+    {"id": "usbim-resolver", "nome": "usBIM.resolver", "endereco": "https://resolver.usbim.com", "funcao": "Gestão de pendências por tópicos BCF", "gates": [4, 5]},
+    {"id": "usbim-codesign", "nome": "usBIM.codesign", "endereco": "https://codesign.usbim.com", "funcao": "Estudo preliminar arquitetônico gerado por IA (exige revisão do RT)", "gates": [0]},
+    {"id": "my-acca", "nome": "My ACCA", "endereco": "https://my.accasoftware.com/ptb/", "funcao": "Área do cliente: licenças, downloads e suporte", "gates": []}
+  ]
+}

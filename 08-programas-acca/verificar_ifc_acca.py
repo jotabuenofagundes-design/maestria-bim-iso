@@ -46,8 +46,136 @@ GEOMETRIAS_NAO_LIDAS = (
     "IFCBOOLEANCLIPPINGRESULT", "IFCBOOLEANRESULT", "IFCADVANCEDBREP", "IFCSWEPTDISKSOLID",
     "IFCREVOLVEDAREASOLID", "IFCFACEBASEDSURFACEMODEL", "IFCSHELLBASEDSURFACEMODEL",
 )
-# Classes cujo ObjectType (5º atributo) o motor usa como disciplina.
-CLASSES_COM_DISCIPLINA = tuple(c for c in CLASSES_CONSTRUTIVAS if c not in ("IFCOPENINGELEMENT", "IFCSPACE"))
+# Classes que o motor lê (lista de ent_pat em clash_detection_3d.py; um teste confere).
+CLASSES_MOTOR_CLASH = (
+    "IFCWALL", "IFCBEAM", "IFCCOLUMN", "IFCSLAB", "IFCFOOTING", "IFCPILE", "IFCRAILING",
+    "IFCDOOR", "IFCMEMBER", "IFCFLOWSEGMENT", "IFCBUILDINGELEMENTPROXY",
+)
+# Classes construtivas com geometria que o motor descarta em silêncio (subclasses ou irmãs
+# das que ele lê). Presentes no modelo, o resultado do clash fica incompleto.
+CLASSES_FORA_DO_MOTOR = (
+    "IFCWALLSTANDARDCASE", "IFCWALLELEMENTEDCASE", "IFCSLABSTANDARDCASE", "IFCSLABELEMENTEDCASE",
+    "IFCBEAMSTANDARDCASE", "IFCCOLUMNSTANDARDCASE", "IFCMEMBERSTANDARDCASE", "IFCDOORSTANDARDCASE",
+    "IFCWINDOW", "IFCWINDOWSTANDARDCASE", "IFCSTAIR", "IFCSTAIRFLIGHT", "IFCRAMP", "IFCRAMPFLIGHT",
+    "IFCROOF", "IFCCOVERING", "IFCPLATE", "IFCCURTAINWALL", "IFCBUILTELEMENT",
+    "IFCPIPESEGMENT", "IFCPIPEFITTING", "IFCDUCTSEGMENT", "IFCDUCTFITTING", "IFCCABLESEGMENT",
+    "IFCCABLECARRIERSEGMENT", "IFCFLOWFITTING", "IFCFLOWTERMINAL", "IFCSANITARYTERMINAL",
+    "IFCVALVE", "IFCFLOWCONTROLLER", "IFCDISTRIBUTIONCHAMBERELEMENT", "IFCLIGHTFIXTURE",
+)
+ESCALA_PREFIXO = {"": 1.0, "MILLI": 0.001, "CENTI": 0.01}
+
+# Expressões do motor (clash_detection_3d.py), aplicadas registro a registro. Elas exigem a
+# sintaxe exata que o motor aceita: sem espaços, uma entidade por registro. Assim a
+# compatibilidade é decidida pelo que o motor de fato extrai, não por contagens.
+_M = {
+    "ponto": re.compile(r"#(\d+)=IFCCARTESIANPOINT\(\(([^)]+)\)\);"),
+    "laco": re.compile(r"#(\d+)=IFCPOLYLOOP\(\(([^)]+)\)\);"),
+    "limite": re.compile(r"#(\d+)=IFCFACEOUTERBOUND\(#(\d+),"),
+    "face": re.compile(r"#(\d+)=IFCFACE\(\(([^)]+)\)\);"),
+    "casca": re.compile(r"#(\d+)=IFCCLOSEDSHELL\(\(([^)]+)\)\);"),
+    "brep": re.compile(r"#(\d+)=IFCFACETEDBREP\(#(\d+)\);"),
+    "rep": re.compile(r"#(\d+)=IFCSHAPEREPRESENTATION\([^,]*,[^,]*,[^,]*,\((#\d+)\)\);"),
+    "forma": re.compile(r"#(\d+)=IFCPRODUCTDEFINITIONSHAPE\([^,]*,[^,]*,\((#\d+)\)\);"),
+    "elemento": re.compile(r"#(\d+)=(" + "|".join(CLASSES_MOTOR_CLASH) + r")\(([^;]+)\);"),
+}
+_M_MILLI = re.compile(r"IFCSIUNIT\s*\(\s*\*\s*,\s*\.LENGTHUNIT\.\s*,\s*\.MILLI\.\s*,\s*\.METRE\.\s*\)")
+_M_CENTI = re.compile(r"IFCSIUNIT\s*\(\s*\*\s*,\s*\.LENGTHUNIT\.\s*,\s*\.CENTI\.\s*,\s*\.METRE\.\s*\)")
+
+
+def _refs(texto: str) -> List[int]:
+    return [int(x.strip()[1:]) for x in texto.split(",") if x.strip().startswith("#")]
+
+
+def _argumentos_motor(args: str) -> List[str]:
+    """Divide os argumentos como o motor faz (vírgulas fora de apóstrofos)."""
+    partes, atual, aspas = [], [], False
+    for ch in args:
+        if ch == "'":
+            aspas = not aspas
+            atual.append(ch)
+        elif ch == "," and not aspas:
+            partes.append("".join(atual))
+            atual = []
+        else:
+            atual.append(ch)
+    partes.append("".join(atual))
+    return partes
+
+
+class EmuladorMotor:
+    """Reproduz a extração do motor de clash para dizer o que ele realmente lê."""
+
+    def __init__(self) -> None:
+        self.pontos: set = set()
+        self.lacos: Dict[int, List[int]] = {}
+        self.limites: Dict[int, int] = {}
+        self.faces: Dict[int, List[int]] = {}
+        self.cascas: Dict[int, List[int]] = {}
+        self.breps: Dict[int, int] = {}
+        self.reps: Dict[int, int] = {}
+        self.formas: Dict[int, int] = {}
+        self.elementos: List[Tuple[str, str, Optional[int]]] = []
+        self.milli = self.centi = False
+
+    def registro(self, reg: str) -> None:
+        txt = reg.strip() + ";"
+        if not txt.startswith("#"):
+            return
+        if not self.milli and _M_MILLI.search(txt):
+            self.milli = True
+        if not self.centi and _M_CENTI.search(txt):
+            self.centi = True
+        m = _M["ponto"].match(txt)
+        if m:
+            if len(m.group(2).split(",")) >= 3:
+                self.pontos.add(int(m.group(1)))
+            return
+        for chave, destino in (("laco", self.lacos), ("face", self.faces), ("casca", self.cascas)):
+            m = _M[chave].match(txt)
+            if m:
+                destino[int(m.group(1))] = _refs(m.group(2))
+                return
+        for chave, destino in (("limite", self.limites), ("brep", self.breps)):
+            m = _M[chave].match(txt)
+            if m:
+                destino[int(m.group(1))] = int(m.group(2))
+                return
+        for chave, destino in (("rep", self.reps), ("forma", self.formas)):
+            m = _M[chave].match(txt)
+            if m:
+                destino[int(m.group(1))] = int(m.group(2)[1:])
+                return
+        m = _M["elemento"].match(txt)
+        if m:
+            partes = _argumentos_motor(m.group(3))
+            disc = partes[4].strip("'") if len(partes) > 4 and partes[4] != "$" else "GEN"
+            forma = int(partes[6][1:]) if len(partes) > 6 and partes[6].startswith("#") else None
+            self.elementos.append((m.group(2), disc, forma))
+
+    def _tem_pontos(self, forma: Optional[int]) -> bool:
+        if not forma or forma not in self.formas:
+            return False
+        casca = self.breps.get(self.reps.get(self.formas[forma]))
+        if not casca or casca not in self.cascas:
+            return False
+        for f in self.cascas[casca]:
+            for b in self.faces.get(f, []):
+                if any(p in self.pontos for p in self.lacos.get(self.limites.get(b), [])):
+                    return True
+        return False
+
+    def resultado(self) -> Dict[str, Any]:
+        lidos: Counter = Counter()
+        nao_lidos: Counter = Counter()
+        disciplinas: Counter = Counter()
+        for classe, disc, forma in self.elementos:
+            if self._tem_pontos(forma):
+                lidos[classe] += 1
+                disciplinas[disc] += 1
+            else:
+                nao_lidos[classe] += 1
+        escala = 0.001 if self.milli else 0.01 if self.centi else 1.0
+        return {"lidos": lidos, "nao_lidos": nao_lidos, "disciplinas": disciplinas, "escala": escala}
 
 # Entidades guardadas por id para resolver a unidade de comprimento do projeto.
 ENTIDADES_UNIDADE = {"IFCUNITASSIGNMENT", "IFCSIUNIT", "IFCCONVERSIONBASEDUNIT",
@@ -220,7 +348,7 @@ def analisar_ifc(caminho: Path) -> Dict[str, Any]:
     primeiro_registro: Optional[str] = None
     ultimo_registro = ""
     secoes: List[str] = []           # sequência de HEADER/DATA/ENDSEC, para conferir a estrutura
-    object_types: Counter = Counter()
+    emulador = EmuladorMotor()
     estado: Dict[str, bool] = {}
 
     with caminho.open("rb") as fh:
@@ -232,15 +360,12 @@ def analisar_ifc(caminho: Path) -> Dict[str, Any]:
             if limpo in ("HEADER", "DATA", "ENDSEC"):
                 secoes.append(limpo)
                 continue
+            emulador.registro(reg)
             m = RE_ENTIDADE.match(reg)
             if m:
                 ident, tipo, args = "#" + m.group(1), m.group(2).upper(), m.group(3)
                 contagem[tipo] += 1
-                if tipo in CLASSES_COM_DISCIPLINA:
-                    a = analisar_parametros(args)
-                    ot = a[4] if len(a) > 4 and isinstance(a[4], str) and not a[4].startswith("#") else None
-                    object_types[ot.strip().upper() if ot else "(vazio)"] += 1
-                elif tipo == "IFCPROJECT":
+                if tipo == "IFCPROJECT":
                     projetos.append(analisar_parametros(args))
                 elif tipo == "IFCAPPLICATION":
                     aplicacoes.append(analisar_parametros(args))
@@ -275,7 +400,7 @@ def analisar_ifc(caminho: Path) -> Dict[str, Any]:
         "cabecalho_iso": primeiro_registro == "ISO-10303-21",
         "encerramento_ok": ultimo_registro == "END-ISO-10303-21" and estrutura_ok,
         "fim_incompleto": bool(estado.get("fim_incompleto")),
-        "object_types": object_types,
+        "motor": emulador.resultado(),
         "esquema": esquema,
         "sistema_origem": sistema_origem,
         # IfcApplication(ApplicationDeveloper, Version, ApplicationFullName, ApplicationIdentifier)
@@ -360,20 +485,38 @@ def avaliar(caminho: Path) -> Dict[str, Any]:
         alertas.append("Nenhum IfcOpeningElement: luvas e aberturas não serão conferidas no Gate 4.")
 
     # Compatibilidade com o motor de clash do repositório (não reprova o IFC, mas invalida o clash).
+    # Decidida pelo que o motor de fato extrai (emulação das expressões dele), não por contagens.
+    motor = fatos["motor"]
     problemas_motor: List[str] = []
-    n_brep = contagem.get(GEOMETRIA_MOTOR_CLASH, 0)
-    outras = {g: contagem[g] for g in GEOMETRIAS_NAO_LIDAS if contagem.get(g)}
-    if outras:
+    n_lidos = sum(motor["lidos"].values())
+    if n_lidos == 0:
         problemas_motor.append(
-            f"Geometrias que o motor de clash não lê (só lê IfcFacetedBrep, encontrado {n_brep}): {outras}."
+            "O motor de clash não extrai nenhum elemento deste arquivo: um resultado de 0 conflitos não teria valor."
         )
-    ots: Counter = fatos["object_types"]
-    fora = {k: v for k, v in ots.items() if k not in DISCIPLINAS_MOTOR_CLASH}
+    if motor["nao_lidos"]:
+        problemas_motor.append(
+            f"Elementos que o motor descarta por não achar geometria IfcFacetedBrep na sintaxe que ele lê "
+            f"(uma representação por forma, sem espaços): {dict(motor['nao_lidos'])}."
+        )
+    ignoradas = {c: contagem[c] for c in CLASSES_FORA_DO_MOTOR if contagem.get(c)}
+    if ignoradas:
+        problemas_motor.append(f"Classes construtivas que o motor não lê e ignora em silêncio: {ignoradas}.")
+    fora = {k: v for k, v in motor["disciplinas"].items() if k not in DISCIPLINAS_MOTOR_CLASH}
     if fora:
         problemas_motor.append(
-            f"ObjectType fora dos códigos de disciplina do motor {sorted(DISCIPLINAS_MOTOR_CLASH)}: {fora}. "
-            "Esses elementos não são comparados."
+            f"ObjectType fora dos códigos exatos do motor {sorted(DISCIPLINAS_MOTOR_CLASH)} "
+            f"(maiúsculas, sem espaços): {fora}. Esses elementos não são comparados."
         )
+    if unidade is not None and unidade.get("tipo") == "IFCSIUNIT" and unidade.get("prefixo") in ESCALA_PREFIXO:
+        escala_projeto = ESCALA_PREFIXO[unidade["prefixo"]]
+        if abs(escala_projeto - motor["escala"]) > 1e-12:
+            problemas_motor.append(
+                f"O motor aplicaria a escala {motor['escala']} (achou uma IfcSIUnit de comprimento com prefixo "
+                f"em qualquer ponto do arquivo), mas a unidade do projeto dá {escala_projeto}: as medidas sairiam erradas."
+            )
+    outras = {g: contagem[g] for g in GEOMETRIAS_NAO_LIDAS if contagem.get(g)}
+    if outras:
+        alertas.append(f"[Motor de clash] Geometrias que o motor não lê, presentes no arquivo: {outras}.")
     for prob in problemas_motor:
         alertas.append(f"[Motor de clash] {prob}")
 
@@ -404,7 +547,8 @@ def avaliar(caminho: Path) -> Dict[str, Any]:
             c: contagem.get(c, 0) for c in ("IFCPROJECT", "IFCSITE", "IFCBUILDING", "IFCBUILDINGSTOREY")
         },
         classes_construtivas={c: contagem[c] for c in CLASSES_CONSTRUTIVAS if contagem.get(c)},
-        disciplinas_object_type=dict(ots),
+        disciplinas_object_type=dict(motor["disciplinas"]),
+        elementos_lidos_motor=dict(motor["lidos"]),
         compativel_motor_clash=not problemas_motor,
         sha256=fatos["sha256"],
         bloqueantes=bloqueantes,

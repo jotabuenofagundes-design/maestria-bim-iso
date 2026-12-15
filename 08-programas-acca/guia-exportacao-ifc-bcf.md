@@ -70,9 +70,10 @@ O motor `clash_detection_3d.py` só compara o que atende a estas condições. O 
 
 | Condição | Exigência do motor | Como conferir |
 |---|---|---|
-| Geometria | Só lê `IfcFacetedBrep`. Sólidos extrudados (`IfcExtrudedAreaSolid`), malhas (`IfcTriangulatedFaceSet`), tipos mapeados (`IfcMappedItem`) e booleanos não são lidos. | Alerta `[Motor de clash] Geometrias que o motor de clash não lê` |
-| Disciplina | Usa o `ObjectType` de cada elemento como código de disciplina: `ARQ`, `EST`, `FUN`, `ILU`, `CER`, `HID` ou `PAV`. Outro valor ou vazio: o elemento não é comparado. | Alerta `[Motor de clash] ObjectType fora dos códigos` e campo `disciplinas_object_type` |
+| Geometria e sintaxe | Só lê `IfcFacetedBrep`, com uma única representação por forma e a sintaxe sem espaços (`#n=IFCX(...);`). Sólidos extrudados, malhas, tipos mapeados, booleanos e formas com Body e Axis juntos não são lidos. Subclasses como `IfcWallStandardCase` e `IfcPipeSegment` também ficam de fora. | O verificador reproduz a extração do motor: campo `elementos_lidos_motor` e alertas `[Motor de clash]` |
+| Disciplina | Usa o `ObjectType` literal de cada elemento como código de disciplina: `ARQ`, `EST`, `FUN`, `ILU`, `CER`, `HID` ou `PAV`, em maiúsculas e sem espaços (`hid` ou ` HID ` não valem). Outro valor ou vazio: o elemento não é comparado. | Campo `disciplinas_object_type` (valores exatos que o motor vê) |
 | Pares comparados | Conflitos rígidos: `EST`, `FUN`, `ILU`, `CER` e `ARQ` contra `HID`. Contatos esperados: `EST`, `FUN`, `CER` e `ILU` contra `PAV`. | Lista `HARD_CLASH_PAIRS` e `CONTACT_INTERFACE_PAIRS` no motor |
+| Unidade | Aplica 0,001 a todo o modelo se houver qualquer `IfcSIUnit` de comprimento em milímetro no arquivo, mesmo que o projeto esteja em metro. | Alerta de escala divergente |
 
 Se o verificador indicar `"compativel_motor_clash": false`, **o resultado do motor não vale como coordenação**. Nesse caso:
 - converta com o `03-scripts-bim-clash/converter_ifc_motor_clash.py`, que triangula a geometria em `IfcFacetedBrep`, preenche o `ObjectType` com o código da disciplina, junta vários IFCs num só e remove duplicatas entre eles (veja [`03-scripts-bim-clash/README.md`](../03-scripts-bim-clash/README.md)); **ou**

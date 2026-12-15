@@ -26,6 +26,11 @@ ENDSEC;
 DATA;
 """
 
+import importlib.util as _ilu
+_spec = _ilu.spec_from_file_location("clash_detection_3d", Path(__file__).resolve().parents[1] / "03-scripts-bim-clash" / "clash_detection_3d.py")
+MOTOR = _ilu.module_from_spec(_spec)
+_spec.loader.exec_module(MOTOR)
+
 CORPO_VALIDO = """#1=IFCORGANIZATION($,'ACCA software',$,$,$);
 #2=IFCAPPLICATION(#1,'9.0','Edificius','Edificius');
 #10=IFCSIUNIT(*,.LENGTHUNIT.,{prefixo},.METRE.);
@@ -229,16 +234,71 @@ class TestVerificador(unittest.TestCase):
         texto = montar().replace("ENDSEC;\nEND-ISO-10303-21;", "ENDSEC;\nDATA;\n#900=IFCWALL('9Yv',$,'P2',$,'ARQ',$,$,$);\nENDSEC;\nEND-ISO-10303-21;")
         self.assertEqual(vif.avaliar(self._arquivo(texto))["situacao"], "APROVADO")
 
+    # Geometria IfcFacetedBrep mínima (um triângulo) na sintaxe exata que o motor lê.
+    GEOM = (
+        "#70=IFCCARTESIANPOINT((0.,0.,0.));\n#71=IFCCARTESIANPOINT((1000.,0.,0.));\n"
+        "#72=IFCCARTESIANPOINT((0.,1000.,1000.));\n#73=IFCPOLYLOOP((#70,#71,#72));\n"
+        "#74=IFCFACEOUTERBOUND(#73,.T.);\n#75=IFCFACE((#74));\n#76=IFCCLOSEDSHELL((#75));\n"
+        "#77=IFCFACETEDBREP(#76);\n#78=IFCSHAPEREPRESENTATION($,'Body','Brep',(#77));\n"
+        "#79=IFCPRODUCTDEFINITIONSHAPE($,$,(#78));\n"
+    )
+
+    def _corpo_motor(self, parede="'ARQ'", pilar="'EST'"):
+        corpo = CORPO_VALIDO.replace("'Parede',$,$,$,$", f"'Parede',$,{parede},$,#79")
+        corpo = corpo.replace("'Pilar',$,$,$,$", f"'Pilar',$,{pilar},$,#79")
+        return corpo + self.GEOM
+
+    def _motor_le(self, caminho):
+        return len(MOTOR.parse_ifc_model(caminho)[0])
+
     def test_compatibilidade_motor_clash(self):
         rel = vif.avaliar(self._arquivo(montar()))
-        self.assertFalse(rel["compativel_motor_clash"])  # ObjectType vazio no fixture
-        corpo = CORPO_VALIDO.replace("'Parede',$,$", "'Parede',$,'ARQ'").replace("'Pilar',$,$", "'Pilar',$,'EST'")
-        corpo += "#80=IFCFACETEDBREP(#81);\n"
-        rel = vif.avaliar(self._arquivo(montar(corpo=corpo)))
+        self.assertFalse(rel["compativel_motor_clash"])  # sem geometria no fixture básico
+        caminho = self._arquivo(montar(corpo=self._corpo_motor()))
+        rel = vif.avaliar(caminho)
         self.assertTrue(rel["compativel_motor_clash"], rel["alertas"])
-        corpo2 = corpo + "#82=IFCEXTRUDEDAREASOLID(#1,#2,#3,1.);\n"
-        rel = vif.avaliar(self._arquivo(montar(corpo=corpo2)))
+        self.assertEqual(rel["elementos_lidos_motor"], {"IFCWALL": 1, "IFCCOLUMN": 1})
+        self.assertEqual(self._motor_le(caminho), 2)
+        # Uma extrusão solta no arquivo só gera alerta: os elementos continuam lidos.
+        rel = vif.avaliar(self._arquivo(montar(corpo=self._corpo_motor() + "#82=IFCEXTRUDEDAREASOLID(#1,#2,#3,1.);\n")))
+        self.assertTrue(rel["compativel_motor_clash"], rel["alertas"])
+
+    def test_concorda_com_o_motor_nos_casos_que_ele_descarta(self):
+        casos = {
+            "espacos na sintaxe": self._corpo_motor().replace("#77=IFCFACETEDBREP(#76);", "#77 = IFCFACETEDBREP(#76);"),
+            "Body e Axis na mesma forma": self._corpo_motor().replace(
+                "#79=IFCPRODUCTDEFINITIONSHAPE($,$,(#78));", "#79=IFCPRODUCTDEFINITIONSHAPE($,$,(#78,#78));"),
+            "IfcWallStandardCase": self._corpo_motor().replace("#60=IFCWALL(", "#60=IFCWALLSTANDARDCASE("),
+        }
+        for motivo, corpo in casos.items():
+            caminho = self._arquivo(montar(corpo=corpo), nome="caso.ifc")
+            rel = vif.avaliar(caminho)
+            self.assertFalse(rel["compativel_motor_clash"], motivo)
+            self.assertLess(self._motor_le(caminho), 2, motivo)  # o motor de fato perde elementos
+
+    def test_disciplina_literal_como_o_motor(self):
+        for valor in ("'hid'", "' HID '"):
+            caminho = self._arquivo(montar(corpo=self._corpo_motor(parede=valor)), nome="d.ifc")
+            rel = vif.avaliar(caminho)
+            self.assertFalse(rel["compativel_motor_clash"], valor)
+            disc = {e["discipline"] for e in MOTOR.parse_ifc_model(caminho)[0]}
+            self.assertEqual(set(rel["disciplinas_object_type"]), disc)
+
+    def test_escala_do_motor_diverge_da_unidade_do_projeto(self):
+        # Projeto em metro, mas uma IfcSIUnit avulsa em milímetro: o motor aplica 0,001 a tudo.
+        corpo = self._corpo_motor() + "#90=IFCSIUNIT(*,.LENGTHUNIT.,.MILLI.,.METRE.);\n"
+        rel = vif.avaliar(self._arquivo(montar(prefixo="$", corpo=corpo)))
         self.assertFalse(rel["compativel_motor_clash"])
+        self.assertTrue(any("escala" in a for a in rel["alertas"]))
+        rel = vif.avaliar(self._arquivo(montar(prefixo=".MILLI.", corpo=self._corpo_motor()), nome="mm.ifc"))
+        self.assertTrue(rel["compativel_motor_clash"], rel["alertas"])
+
+    def test_classes_iguais_as_do_motor(self):
+        texto = (Path(__file__).resolve().parents[1] / "03-scripts-bim-clash" / "clash_detection_3d.py").read_text(encoding="utf-8")
+        import re as _re
+        lista = _re.search(r"#\(\\d\+\)=\(([A-Z|]+)\)", texto).group(1).split("|")
+        self.assertEqual(tuple(lista), vif.CLASSES_MOTOR_CLASH)
+        self.assertFalse(set(vif.CLASSES_FORA_DO_MOTOR) & set(lista))
 
     def test_disciplinas_iguais_as_do_motor(self):
         motor = (Path(__file__).resolve().parents[1] / "03-scripts-bim-clash" / "clash_detection_3d.py").read_text(encoding="utf-8")

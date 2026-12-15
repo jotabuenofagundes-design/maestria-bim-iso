@@ -20,7 +20,8 @@ vazio). Este conversor:
 3. remove duplicatas entre arquivos (mesmo GlobalId, ou mesma classe e mesma
    caixa envolvente arredondada a 1 cm) — o primeiro arquivo informado vence;
 4. grava um IFC2X3 completo (projeto em metros, terreno, edificação, pavimentos,
-   relações de contenção) com a geometria em IfcFacetedBrep.
+   relações de contenção) com a geometria em IfcFacetedBrep, mantendo o GlobalId de
+   origem de cada elemento.
 
 Somente a leitura da geometria precisa do IfcOpenShell (``pip install
 ifcopenshell``); a classificação e a gravação usam só a biblioteca padrão.
@@ -101,6 +102,7 @@ ATRIBUTOS_EXTRAS = {
 
 PAVIMENTO_PADRAO = "Nivel_00"
 CARACTERES_GUID = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$"
+RE_GUID = re.compile(r"^[0-3][0-9A-Za-z_$]{21}$")
 
 
 class ErroConversao(Exception):
@@ -272,6 +274,7 @@ class EscritorIfcMotor:
         self.origem = origem
         self.pavimentos: Dict[str, int] = {}
         self.contidos: Dict[int, List[int]] = {}
+        self.guids_usados: set = set()
         self._base()
 
     def add(self, corpo: str) -> int:
@@ -349,7 +352,12 @@ class EscritorIfcMotor:
         loc = self.add(f"IFCLOCALPLACEMENT(#{loc_pav},#{self.eixos})")
         classe = e["classe_motor"]
         descricao = f"Origem: {e['classe_origem']} | {e['arquivo']}"
-        guid = e.get("guid_saida") or guid_deterministico(self.origem, e["arquivo"], e.get("guid") or e["nome"])
+        # Mantém o GlobalId de origem (rastreabilidade: tópicos BCF valem no IFC original e no
+        # convertido). Só gera outro se estiver ausente, malformado ou já usado.
+        guid = e.get("guid")
+        if not (isinstance(guid, str) and RE_GUID.match(guid)) or guid in self.guids_usados:
+            guid = guid_deterministico(self.origem, e["arquivo"], str(e.get("guid")), e["nome"])
+        self.guids_usados.add(guid)
         eid = self.add(
             f"{classe}('{guid}',#{self.historico},{texto_step(e['nome'])},{texto_step(descricao)},"
             f"'{e['disciplina']}',#{loc},#{forma},{texto_step(e.get('tag'))}{ATRIBUTOS_EXTRAS[classe]})"

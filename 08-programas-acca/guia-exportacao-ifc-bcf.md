@@ -84,7 +84,7 @@ Se o verificador indicar `"compativel_motor_clash": false`, **o resultado do mot
 ## 5. Publicação no usBIM e Pendências no usBIM.resolver
 
 1. Enviar os IFCs aprovados para a pasta do projeto no usBIM.
-2. Registrar cada pendência como **tópico BCF** no usBIM.resolver (importação de arquivo `.bcfzip` ou criação manual), com:
+2. Registrar cada pendência como **tópico BCF** no usBIM.resolver, importando um arquivo `.bcfzip` ou criando o tópico manualmente. Os conflitos do motor viram `.bcfzip` com o `03-scripts-bim-clash/gerar_bcf_clash.py`. Cada tópico deve ter:
    - título objetivo e código da pendência (ex.: `QA-16`);
    - prioridade (Crítica / Alta / Média / Baixa) e situação (Aberta / Em andamento / Resolvida / Fechada);
    - responsável e prazo;

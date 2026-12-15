@@ -4,6 +4,7 @@
 |---|---|
 | `clash_detection_3d.py` | Motor de clash por caixa envolvente (metros), com pares de disciplinas e luvas (`IfcOpeningElement`). |
 | `converter_ifc_motor_clash.py` | Converte e federa IFCs para o formato que o motor lê. |
+| `gerar_bcf_clash.py` | Transforma conflitos do motor em tópicos BCF 2.1 (`.bcfzip`) para o usBIM.resolver e outros programas com BCF. |
 | `corrigir_hid_clashes_ifc.py` | Correção dos conflitos hidráulicos `RF.13 → RF.14`. |
 | `fluxo_validacao_iso_lo.py` | Validação das etapas (Gates 0 a 5). |
 | `regras_disciplina_slmb.json` | Regras de disciplina do SLMB/UEG usadas pelo conversor. |
@@ -21,7 +22,7 @@ O `converter_ifc_motor_clash.py` faz o seguinte:
    3. a disciplina definida para o arquivo inteiro (`--disciplina-arquivo`);
    4. o padrão pela classe: estaca e bloco → `FUN`; pilar, viga e barra → `EST`; laje → `PAV`; guarda-corpo → `CER`; parede e porta → `ARQ`; tubulação → `HID`.
 3. **Remove duplicatas entre arquivos**: mesmo `GlobalId`, ou mesma classe com a mesma caixa envolvente, arredondada a 1 cm. O primeiro arquivo informado é mantido.
-4. **Grava um IFC2X3 completo**: projeto em metros, terreno, edificação, pavimentos de origem e relações de contenção. Usa as classes que o motor reconhece. A classe de origem fica registrada na `Description`.
+4. **Grava um IFC2X3 completo**: projeto em metros, terreno, edificação, pavimentos de origem e relações de contenção. Usa as classes que o motor reconhece. A classe de origem fica registrada na `Description`, e cada elemento **mantém o GlobalId de origem**.
 
 ## Uso
 
@@ -54,6 +55,29 @@ O verificador precisa indicar `"compativel_motor_clash": true`. No relatório da
 - `duplicatas_removidas`;
 - `sem_geometria`;
 - `descartados`.
+
+## Pendências BCF para o usBIM.resolver
+
+O `gerar_bcf_clash.py` transforma os conflitos escolhidos em tópicos BCF 2.1. Cada tópico traz título, descrição com as medidas da sobreposição, prioridade, situação e rótulos. Traz também um ponto de vista com a câmera voltada para a interferência e os dois elementos selecionados pelo GlobalId.
+
+Como o conversor mantém os GlobalIds, os tópicos abrem tanto no IFC convertido quanto no original:
+
+```bash
+python3 03-scripts-bim-clash/gerar_bcf_clash.py --clash clash_fed_r03.json --ifc SLMB_FED_R03.ifc --saida SLMB_R03_PENDENCIAS.bcfzip --par "FUN x HID" --par "EST x HID" --nome-regex canaleta --arquivo-modelo SLMB_ARQ_R03.ifc --rotulo R03
+```
+
+- **Filtros**:
+  - `--par`: pares de disciplinas;
+  - `--nome-regex`: mantém o conflito se algum dos elementos tiver nome que case;
+  - `--excluir-regex`: descarta o conflito se algum dos elementos tiver nome que case.
+- **Valores padrão dos tópicos**:
+  - prioridade `Crítica`;
+  - situação `Aberta`;
+  - tipo `Conflito`.
+
+  Para mudá-los, use `--prioridade`, `--situacao` e `--tipo`.
+- **GUIDs estáveis**: o GUID de cada tópico é tirado do par de elementos. Se o mesmo conflito for importado de novo, o tópico é atualizado, sem criar duplicata.
+- **Validação**: os arquivos foram conferidos contra os esquemas oficiais do BCF 2.1 da buildingSMART. Para repetir a conferência nos testes, defina `BCF_XSD_DIR` e instale o `xmlschema`.
 
 ## Limites que precisam constar na análise
 

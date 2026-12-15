@@ -245,6 +245,17 @@ class TestConversaoLidaPeloMotor(unittest.TestCase):
         self.assertEqual(rel["descartados"][0]["nome"], "Degenerado")
         self.assertEqual(len(motor.parse_ifc_model(caminho)[0]), 1)
 
+    def test_globalid_de_origem_e_mantido_e_sem_repeticao(self):
+        bom = elemento("A", "IfcWall", "IFCWALL", guid="2o7ImcaW12fO8WnxMUsOO8")
+        ruim = elemento("B", "IfcWall", "IFCWALL", guid="curto", origem=(3, 0, 0))
+        repetido = elemento("C", "IfcWall", "IFCWALL", guid="2o7ImcaW12fO8WnxMUsOO8", origem=(6, 0, 0))
+        caminho, _ = self._converter([("a.ifc", [bom, ruim, repetido])])
+        import re
+        guids = re.findall(r"=IFCWALL\('([^']+)'", caminho.read_text(encoding="ascii"))
+        self.assertEqual(guids[0], "2o7ImcaW12fO8WnxMUsOO8")
+        self.assertEqual(len(set(guids)), 3)
+        self.assertTrue(all(conv.RE_GUID.match(g) for g in guids))
+
     def test_pavimentos_sao_preservados(self):
         a = elemento("A", "IfcWall", "IFCWALL")
         b = dict(elemento("B", "IfcWall", "IFCWALL", origem=(0, 0, 3)), pavimento="Pav 1", elevacao=3.0)

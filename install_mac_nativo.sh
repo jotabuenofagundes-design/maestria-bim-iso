@@ -18,8 +18,11 @@ REPO_URL="https://github.com/jotabuenofagundes-design/maestria-bim-iso.git"
 DEFAULT_BASE="$HOME/MaestrIA"
 REPO_DIR="$DEFAULT_BASE/maestria-bim-iso"
 
-# Se executado dentro do próprio repositório clonado, usa o diretório atual
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || true)"
+# Se executado dentro do próprio repositório clonado, usa o diretório atual (compatível com Bash 3.2 do macOS + curl | bash)
+SCRIPT_DIR=""
+if [ -n "${BASH_SOURCE+x}" ] && [ -n "${BASH_SOURCE[0]:-}" ] && [ -f "${BASH_SOURCE[0]}" ]; then
+  SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd || true)"
+fi
 if [ -n "$SCRIPT_DIR" ] && [ -d "$SCRIPT_DIR/01-skills-e-prompts" ]; then
   REPO_DIR="$SCRIPT_DIR"
 else

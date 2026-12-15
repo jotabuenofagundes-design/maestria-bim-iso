@@ -156,6 +156,7 @@
 
   <div class="nav" role="tablist">
     <button class="tab active" data-tab="painel" onclick="switchTab('painel', this)">🏠 Painel MaestrIA</button>
+    <button class="tab star" data-tab="projetos" onclick="switchTab('projetos', this)">📁 Projetos</button>
     <button class="tab star" data-tab="iso-fluxogramas" onclick="switchTab('iso-fluxogramas', this)">★ Normas ISO Fluxogramas (5807 + BPMN 2.0.2)</button>
     <button class="tab" data-tab="fluxo-bim" onclick="switchTab('fluxo-bim', this)">📐 Fluxo Execução BIM (ISO)</button>
     <button class="tab" data-tab="bpmn-ias" onclick="switchTab('bpmn-ias', this)">🧭 BPMN Walkthrough &amp; IAs</button>
@@ -178,6 +179,16 @@
         </div>
 
         <div class="grid">
+          <div class="card">
+            <span class="tag iso">PROJETO ATIVO • SLMB / UEG</span>
+            <h2>📁 Projetos — Fluxograma ISO 5807 + BPMN 2.0.2</h2>
+            <p>Hospital Escola Veterinário SLMB (UEG/GEINFRA) — Responsável Técnico: Josejane Bueno Fagundes (CREA-GO 17852/D-GO). Fluxograma normativo interativo, catálogo de 35 símbolos e modelo federado RF.14 LO.</p>
+            <div class="actions">
+              <button class="btn run" onclick="goTab('projetos')">Abrir Aba Projetos</button>
+              <a class="btn sec" href="00-politica-e-pop/guia-iso-fluxogramas-e-fluxo-bim.html" target="_blank">Tela Cheia ↗</a>
+            </div>
+          </div>
+
           <div class="card">
             <span class="tag iso">NOVA FUNÇÃO / ABA NATIVA</span>
             <h2>★ Normas ISO de Fluxogramas (ISO 5807 + BPMN 2.0.2)</h2>
@@ -240,6 +251,18 @@
     </div>
 
     <!-- ABAS IFRAME NATIVAS -->
+    <div id="pane-projetos" class="pane iframe-pane">
+      <div class="frame-bar">
+        <span><b>Projeto Ativo:</b> Hospital Escola Veterinário SLMB — UEG/GEINFRA (RF.14 LO • 0 Interferências Críticas • 58 Luvas NBR • 6/6 Portões Aprovados)</span>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <a href="#stage-gate" onclick="goTab('stage-gate');return false;">Motor de Validação LO</a>
+          <a href="#viewer-3d" onclick="goTab('viewer-3d');return false;">Visualizador 3D</a>
+          <a href="00-politica-e-pop/guia-iso-fluxogramas-e-fluxo-bim.html" target="_blank">Abrir Fluxograma em Tela Cheia ↗</a>
+        </div>
+      </div>
+      <iframe data-src="00-politica-e-pop/guia-iso-fluxogramas-e-fluxo-bim.html" title="Fluxograma ISO 5807 e BPMN 2.0.2 na aba Projetos"></iframe>
+    </div>
+
     <div id="pane-iso-fluxogramas" class="pane iframe-pane">
       <div class="frame-bar">
         <span><b>Função Ativa:</b> Normas ISO 5807:1985 + ISO/IEC 19510:2013 (BPMN 2.0.2) — Catálogo SVG (35 Símbolos) + Fluxograma BIM Aplicado</span>

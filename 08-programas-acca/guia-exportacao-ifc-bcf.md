@@ -75,7 +75,7 @@ O motor `clash_detection_3d.py` só compara o que atende a estas condições. O 
 | Pares comparados | Conflitos rígidos: `EST`, `FUN`, `ILU`, `CER` e `ARQ` contra `HID`. Contatos esperados: `EST`, `FUN`, `CER` e `ILU` contra `PAV`. | Lista `HARD_CLASH_PAIRS` e `CONTACT_INTERFACE_PAIRS` no motor |
 
 Se o verificador indicar `"compativel_motor_clash": false`, **o resultado do motor não vale como coordenação**. Nesse caso:
-- converta a geometria para `IfcFacetedBrep` e preencha o `ObjectType` com o código da disciplina antes de federar; **ou**
+- converta com o `03-scripts-bim-clash/converter_ifc_motor_clash.py`, que triangula a geometria em `IfcFacetedBrep`, preenche o `ObjectType` com o código da disciplina, junta vários IFCs num só e remove duplicatas entre eles (veja [`03-scripts-bim-clash/README.md`](../03-scripts-bim-clash/README.md)); **ou**
 - use uma ferramenta de clash que leia qualquer geometria IFC, como o IfcClash do IfcOpenShell (também no Blender + Bonsai), e registre o resultado nos tópicos BCF.
 
 > Relatórios de clash de disciplinas isoladas servem só para conferência interna de cada equipe. Eles **não substituem** a coordenação multidisciplinar, que exige o modelo federado.

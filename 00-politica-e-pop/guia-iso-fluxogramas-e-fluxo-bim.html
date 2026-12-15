@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Normas ISO de Fluxogramas (ISO 5807:1985 + ISO/IEC 19510:2013 BPMN 2.0.2) Aplicadas ao Fluxo BIM — MaestrIA</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #111827;
+    --card: #151f33;
+    --border: #253559;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --run: #f97316;
+    --done: #2563eb;
+    --err: #dc2626;
+    --pnd: #64748b;
+    --ok: #16a34a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* Top Header & Tabs */
+  .header {
+    background: #020617;
+    border-bottom: 2px solid var(--done);
+    padding: 12px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .header h1 { font-size: 16px; font-weight: 800; color: #fff; letter-spacing: -0.2px; }
+  .header .sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tab-btn {
+    background: #1e293b;
+    color: #cbd5e1;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.18s;
+  }
+  .tab-btn:hover { border-color: var(--accent); color: #fff; }
+  .tab-btn.active { background: var(--done); border-color: #60a5fa; color: #fff; box-shadow: 0 0 12px rgba(37,99,235,0.45); }
+
+  .tab-pane { display: none; flex: 1; }
+  .tab-pane.active { display: flex; flex-direction: column; }
+
+  /* Shared Content Layout (Tabs 1 & 2) */
+  .container { max-width: 1320px; width: 100%; margin: 0 auto; padding: 22px 20px 44px; }
+  .hero-banner {
+    background: linear-gradient(135deg, #0f1d3a 0%, #162344 60%, #1d1433 100%);
+    border: 1px solid #2e4372;
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+  }
+  .hero-banner h2 { font-size: 19px; color: #7dd3fc; margin-bottom: 6px; }
+  .hero-banner p { font-size: 13.5px; color: #cbd5e1; line-height: 1.6; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; margin-bottom: 20px; }
+  .std-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .std-card .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+  .badge { font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 99px; letter-spacing: 0.3px; }
+  .b-iso  { background: rgba(37,99,235,0.22); color: #93c5fd; border: 1px solid #2563eb; }
+  .b-free { background: rgba(22,163,74,0.22); color: #86efac; border: 1px solid #16a34a; }
+  .b-paid { background: rgba(249,115,22,0.20); color: #fdba74; border: 1px solid #f97316; }
+  .b-ok   { background: rgba(56,189,248,0.18); color: #7dd3fc; border: 1px solid #0284c7; }
+
+  .std-card h3 { font-size: 16px; color: #fff; }
+  .std-card .en { font-size: 12px; color: #94a3b8; font-style: italic; }
+  .std-card p, .std-card li { font-size: 13px; color: #cbd5e1; line-height: 1.55; }
+  .std-card ul { padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+  .std-card a { color: #38bdf8; text-decoration: none; font-weight: 600; }
+  .std-card a:hover { text-decoration: underline; }
+
+  .section-title { font-size: 15px; font-weight: 800; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.6px; margin: 24px 0 12px; display: flex; align-items: center; gap: 8px; }
+  .rules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+  .rule-box { background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 10px; padding: 14px; }
+  .rule-box h4 { font-size: 13.5px; color: #fff; margin-bottom: 6px; }
+  .rule-box p { font-size: 12.5px; color: #cbd5e1; line-height: 1.5; }
+
+  table.cmp { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 10px; overflow: hidden; border: 1px solid var(--border); font-size: 12.5px; }
+  table.cmp th, table.cmp td { padding: 11px 13px; text-align: left; border-bottom: 1px solid #1e293b; vertical-align: top; }
+  table.cmp th { background: #0f172a; color: #7dd3fc; font-weight: 800; }
+  table.cmp td { color: #cbd5e1; line-height: 1.45; }
+
+  /* Tab 2: Symbol Catalog */
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .f-btn {
+    background: #131c31;
+    color: #cbd5e1;
+    border: 1px solid #2b3e67;
+    border-radius: 99px;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .f-btn:hover { border-color: var(--accent); color: #fff; }
+  .f-btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+
+  .sym-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+  .sym-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: 0.2s;
+  }
+  .sym-card:hover { border-color: #38bdf8; transform: translateY(-2px); }
+  .sym-head { display: flex; align-items: center; gap: 12px; }
+  .sym-svg-box {
+    width: 92px; height: 64px; flex-shrink: 0;
+    background: #0b1120;
+    border: 1px solid #1e293b;
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .sym-meta h4 { font-size: 13.5px; color: #fff; margin-bottom: 2px; }
+  .sym-meta .en-name { font-size: 11px; color: #94a3b8; }
+  .sym-meta .code { display: inline-block; margin-top: 4px; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 99px; background: #1e293b; color: #7dd3fc; }
+  .sym-desc { font-size: 12.2px; color: #cbd5e1; line-height: 1.5; }
+  .sym-bim { font-size: 11.5px; color: #93c5fd; background: rgba(37,99,235,0.12); border: 1px solid rgba(37,99,235,0.3); border-radius: 7px; padding: 7px 9px; }
+  .sym-jump {
+    margin-top: auto;
+    align-self: flex-start;
+    background: transparent;
+    border: 1px solid #38bdf8;
+    color: #38bdf8;
+    border-radius: 7px;
+    padding: 5px 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .sym-jump:hover { background: #0284c7; color: #fff; }
+
+  /* Tab 3: Applied Interactive ISO BIM Flowchart */
+  .flow-toolbar {
+    background: #0f172a;
+    border-bottom: 1px solid #1e293b;
+    padding: 8px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ctl-btn { border: none; border-radius: 7px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.15s; }
+  .ctl-btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
+  .b-play { background: var(--run); color: #fff; }
+  .b-next { background: var(--done); color: #fff; }
+  .b-err  { background: var(--err); color: #fff; }
+  .b-fix  { background: var(--ok); color: #fff; }
+  .b-rst  { background: #334155; color: #f8fafc; }
+
+  .legend {
+    background: #111827;
+    border-bottom: 1px solid #1e293b;
+    padding: 6px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    font-size: 11.5px;
+  }
+  .leg { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+  .ls { width: 24px; height: 0; display: inline-block; }
+  .ls.run { border-top: 3px dashed var(--run); }
+  .ls.ok  { border-top: 3px solid var(--done); }
+  .ls.err { border-top: 3px solid var(--err); }
+  .ls.pnd { border-top: 3px solid var(--pnd); }
+
+  .flow-wrap { flex: 1; height: calc(100vh - 156px); min-height: 620px; display: grid; grid-template-columns: 1fr 400px; overflow: hidden; }
+  @media (max-width: 1020px) { .flow-wrap { grid-template-columns: 1fr; height: auto; } .canvas { height: 640px; } }
+
+  .canvas { position: relative; background: #0d121c; overflow: hidden; cursor: grab; border-right: 1px solid #1e293b; }
+  .canvas:active { cursor: grabbing; }
+  #svg { width: 100%; height: 100%; display: block; }
+
+  /* Exact Execution State Semantics (User Specification) */
+  .n-shape { transition: all 0.25s ease; }
+  .st-pending .n-shape { fill: #171d2a; stroke: #64748b; stroke-width: 1.9; }
+  .st-pending .n-txt   { fill: #94a3b8; }
+  .st-pending .n-ico   { stroke: #94a3b8; fill: none; }
+  .st-pending .n-ico-f { fill: #94a3b8; }
+
+  .st-running .n-shape { fill: #2c190c; stroke: #f97316; stroke-width: 3.4; stroke-dasharray: 9 5; animation: march 0.72s linear infinite; filter: drop-shadow(0 0 11px rgba(249,115,22,0.6)); }
+  .st-running .n-txt   { fill: #ffedd5; font-weight: 700; }
+  .st-running .n-ico   { stroke: #fb923c; fill: none; }
+  .st-running .n-ico-f { fill: #fb923c; }
+
+  .st-done .n-shape    { fill: #0e1e3d; stroke: #2563eb; stroke-width: 2.9; stroke-dasharray: none; filter: drop-shadow(0 0 8px rgba(37,99,235,0.4)); }
+  .st-done .n-txt      { fill: #dbeafe; font-weight: 700; }
+  .st-done .n-ico      { stroke: #60a5fa; fill: none; }
+  .st-done .n-ico-f    { fill: #60a5fa; }
+
+  .st-error .n-shape   { fill: #311014; stroke: #dc2626; stroke-width: 3.5; stroke-dasharray: none; filter: drop-shadow(0 0 13px rgba(220,38,38,0.65)); }
+  .st-error .n-txt     { fill: #fee2e2; font-weight: 700; }
+  .st-error .n-ico     { stroke: #f87171; fill: none; }
+  .st-error .n-ico-f   { fill: #f87171; }
+
+  .st-highlight .n-shape { stroke: #facc15 !important; stroke-width: 4 !important; filter: drop-shadow(0 0 14px rgba(250,204,21,0.85)) !important; }
+
+  .e-path { fill: none; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.25s; }
+  .e-pending { stroke: #475569; stroke-width: 1.8; marker-end: url(#ag); }
+  .e-running { stroke: #f97316; stroke-width: 3.2; stroke-dasharray: 9 5; animation: march 0.7s linear infinite; marker-end: url(#ao); }
+  .e-done    { stroke: #2563eb; stroke-width: 2.8; marker-end: url(#ab); }
+  .e-error   { stroke: #dc2626; stroke-width: 3.2; marker-end: url(#ar); }
+  .e-assoc   { stroke: #64748b; stroke-width: 1.6; stroke-dasharray: 4 4; fill: none; }
+  @keyframes march { to { stroke-dashoffset: -28; } }
+
+  .lane-box { fill: rgba(15,23,42,0.52); stroke: #1e293b; stroke-width: 1.2; stroke-dasharray: 6 4; rx: 10; }
+  .lane-lbl { fill: #475569; font-size: 11px; font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase; }
+  .edge-lbl { font-size: 10.5px; font-weight: 700; fill: #cbd5e1; }
+
+  .zctrl { position: absolute; bottom: 14px; left: 14px; display: flex; gap: 6px; background: rgba(2,6,23,0.92); padding: 6px; border-radius: 8px; border: 1px solid #334155; }
+  .zctrl button { background: #1e293b; color: #fff; border: none; border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .zctrl button:hover { background: #334155; }
+
+  .side { background: #0b1120; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 11px; }
+  .scard { background: #131c31; border: 1px solid #253559; border-radius: 10px; padding: 12px; font-size: 12.2px; line-height: 1.5; }
+  .scard h2 { font-size: 11px; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px; }
+  .pill { display: inline-block; padding: 3px 8px; border-radius: 99px; font-size: 10.5px; font-weight: 700; background: #1d4ed8; color: #fff; margin-right: 4px; margin-bottom: 5px; }
+  .pill.free { background: #15803d; }
+  .pill.iso  { background: #7c3aed; }
+  .kv { margin: 4px 0; color: #cbd5e1; font-size: 11.8px; }
+  .kv b { color: #f8fafc; }
+  .cmd { background: #020617; border: 1px solid #253559; border-radius: 7px; padding: 8px; font-family: 'JetBrains Mono', monospace; font-size: 10.8px; color: #7dd3fc; white-space: pre-wrap; margin-top: 6px; }
+  .slist { display: flex; flex-direction: column; gap: 4px; }
+  .srow { display: flex; justify-content: space-between; align-items: center; padding: 5px 8px; border-radius: 7px; background: #0f172a; border: 1px solid #1e293b; cursor: pointer; font-size: 11.2px; gap: 6px; }
+  .srow:hover { border-color: #38bdf8; }
+  .srow.running { border-color: var(--run); background: rgba(249,115,22,0.16); }
+  .srow.done    { border-color: var(--done); background: rgba(37,99,235,0.16); }
+  .srow.error   { border-color: var(--err); background: rgba(220,38,38,0.20); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 5px; flex-shrink: 0; }
+  .dot.pending { background: var(--pnd); } .dot.running { background: var(--run); } .dot.done { background: var(--done); } .dot.error { background: var(--err); }
+  .sym-tag { font-size: 9.5px; padding: 1px 6px; border-radius: 4px; background: #1e293b; color: #93c5fd; font-weight: 700; white-space: nowrap; }
+</style>
+</head>
+<body>
+
+  <div class="header">
+    <div>
+      <h1>Normas ISO Oficiais de Fluxogramas Aplicadas ao Processo BIM — MaestrIA</h1>
+      <div class="sub">ISO 5807:1985 (Confirmada 2019) + ISO/IEC 19510:2013 (OMG BPMN 2.0.2, Confirmada 2022) • Projeto SLMB/UEG • RT: JOSEJANE BUENO FAGUNDES (CREA-GO 17852/D-GO)</div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="openTab('tab1', this)">1. Normas ISO Vigentes &amp; Regras</button>
+      <button class="tab-btn" onclick="openTab('tab2', this)">2. Catálogo de Balões &amp; Tarefas (SVG)</button>
+      <button class="tab-btn" onclick="openTab('tab3', this)">3. Fluxograma BIM Aplicado (ISO)</button>
+    </div>
+  </div>
+
+  <!-- ======================== ABA 1: NORMAS ISO ======================== -->
+  <div id="tab1" class="tab-pane active">
+    <div class="container">
+      <div class="hero-banner">
+        <h2>Quais são as últimas versões oficiais das normas ISO para criar fluxogramas?</h2>
+        <p>No sistema internacional da <b>ISO (International Organization for Standardization)</b>, existem <b>duas normas vigentes e complementares</b> que padronizam como desenhar fluxogramas, quais "balões"/formas geométricas usar para cada tarefa, decisão, dado ou evento e quais regras estruturais garantem modelos sem ambiguidade: a <b>ISO 5807:1985</b> (fluxogramas clássicos de dados, programas e sistemas) e a <b>ISO/IEC 19510:2013</b> (adoção internacional do padrão <b>OMG BPMN 2.0 / 2.0.2</b> para processos de negócio e engenharia).</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="std-card">
+          <div class="badges">
+            <span class="badge b-iso">ISO 5807:1985 (Edição 1 — Vigente)</span>
+            <span class="badge b-ok">Confirmada em 2019 (Stage 90.93)</span>
+            <span class="badge b-paid">Compra Oficial: ISO / ABNT</span>
+          </div>
+          <h3>ISO 5807:1985 — Fluxogramas Clássicos de Dados, Programas e Sistemas</h3>
+          <div class="en">Information processing — Documentation symbols and conventions for data, program and system flowcharts, program network charts and system resources charts</div>
+          <ul>
+            <li><b>Órgão responsável:</b> ISO/IEC JTC 1/SC 7 (Engenharia de Software e Sistemas).</li>
+            <li><b>Status atual:</b> Edição 1 (1985) revisada periodicamente e <b>confirmada como vigente em janeiro de 2019</b> — não foi substituída por edição mais nova.</li>
+            <li><b>Acesso:</b> Texto completo disponível por compra na <a href="https://www.iso.org/standard/11955.html" target="_blank">ISO Store (standard/11955)</a> ou via catálogo da ABNT (prévia parcial gratuita disponível no ISO Online Browsing Platform).</li>
+            <li><b>Conteúdo normatizado:</b> 5 símbolos básicos (Terminal, Processo, Decisão, Dados E/S, Linha de Fluxo) + 15+ símbolos estendidos (Documento, Múltiplos Documentos, Entrada Manual, Operação Manual, Preparação, Processo Predefinido, Banco de Dados, Espera/Atraso, Conectores intra/extrapágina, Anotação e Modo Paralelo) + convenções de traçado e direção.</li>
+          </ul>
+        </div>
+
+        <div class="std-card">
+          <div class="badges">
+            <span class="badge b-iso">ISO/IEC 19510:2013 (Edição 1 — Vigente)</span>
+            <span class="badge b-ok">Confirmada em 2022 • OMG BPMN 2.0.2</span>
+            <span class="badge b-free">Especificação Pública Gratuita (OMG)</span>
+          </div>
+          <h3>ISO/IEC 19510:2013 — BPMN 2.0 / 2.0.2 (Modelagem de Processos)</h3>
+          <div class="en">Information technology — Object Management Group Business Process Model and Notation (BPMN)</div>
+          <ul>
+            <li><b>Órgão responsável:</b> ISO/IEC JTC 1 em adoção direta da especificação da <b>OMG (Object Management Group)</b>.</li>
+            <li><b>Status atual:</b> Confirmada como vigente pela ISO em <b>2022</b> (tecnicamente idêntica à OMG BPMN 2.0.1); a OMG publicou a revisão editorial vigente <b>BPMN 2.0.2</b> (<code>formal/13-12-09</code>, jan/2014).</li>
+            <li><b>Acesso:</b> Edição ISO disponível por compra em <a href="https://www.iso.org/standard/62652.html" target="_blank">ISO Store (standard/62652)</a>; <b>especificação técnica integral gratuita para uso público</b> liberada oficialmente pela OMG em <a href="https://www.omg.org/spec/BPMN/2.0.2/" target="_blank">omg.org/spec/BPMN/2.0.2</a>.</li>
+            <li><b>Conteúdo normatizado:</b> 5 grandes categorias oficiais — <b>Objetos de Fluxo</b> (Eventos, Atividades/Tarefas com ícones de tipo e marcadores, Gateways XOR/AND/OR/Eventos), <b>Objetos de Conexão</b>, <b>Swimlanes</b> (Piscinas e Raias), <b>Dados</b> (Data Object, Data Store) e <b>Artefatos</b> (Anotação e Grupo), além de semântica formal de tokens e intercâmbio XML.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="section-title">Comparativo Técnico — Quando Aplicar Cada Norma ISO</div>
+      <table class="cmp">
+        <thead>
+          <tr>
+            <th>Critério</th>
+            <th>ISO 5807:1985 (Fluxograma Clássico)</th>
+            <th>ISO/IEC 19510:2013 / BPMN 2.0.2</th>
+            <th>Aplicação Integrada MaestrIA BIM</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>Foco Principal</b></td>
+            <td>Algoritmos, scripts, rotinas de dados, entrada manual, documentos físicos/digitais e fluxos técnicos lineares.</td>
+            <td>Processos organizacionais multidisciplinares, papéis/raias, paralelismo real, eventos de tempo/erro e automação executável.</td>
+            <td>Combina <b>BPMN 2.0.2</b> (estrutura principal, raias, ícones de tarefa, gateways <code>✕</code> e <code>+</code>, eventos) com símbolos estendidos da <b>ISO 5807</b> (Trapézio Entrada Manual, Hexágono Preparação, Documento/Múltiplos Documentos).</td>
+          </tr>
+          <tr>
+            <td><b>Início e Fim ("Balões")</b></td>
+            <td>Cápsula / Retângulo de pontas arredondadas (Terminal).</td>
+            <td>Círculo fino (Evento de Início), Círculo duplo (Intermediário: Timer/Erro) e Círculo espesso (Evento de Fim).</td>
+            <td>Eventos circulares BPMN 2.0 (Início fino → Timer <code>ctx.sleep</code> → Erro de Clash → Fim espesso LO).</td>
+          </tr>
+          <tr>
+            <td><b>Tarefas e Sub-rotinas</b></td>
+            <td>Retângulo (Processo), Retângulo com barras duplas (Sub-rotina), Trapézio (Manual), Hexágono (Preparação).</td>
+            <td>Retângulo arredondado com ícone no canto superior esquerdo: Usuário (👤), Serviço (⚙), Script (📜), Manual (✋), Regra (▦) e Subprocesso (<code>[+]</code>).</td>
+            <td>Todas as etapas BIM trazem ícone BPMN explícito indicando se executadas por Engenheiro, Agente/Script Python/AutoLISP ou Motor automático.</td>
+          </tr>
+          <tr>
+            <td><b>Decisões &amp; Paralelismo</b></td>
+            <td>Losango simples (Decisão) e barras horizontais duplas (Modo Paralelo).</td>
+            <td>Losangos tipados: Exclusivo <code>✕</code> (XOR), Paralelo <code>+</code> (AND — Fork &amp; Join obrigatórios), Inclusivo <code>○</code> (OR) e Baseado em Eventos.</td>
+            <td>Gates 0–4 modelados como <b>XOR (<code>✕</code>)</b> e blocos paralelos (16 Disciplinas, 3 Blocos CAD, 3 Blocos BIM 3D) cercados por <b>AND Fork/Join (<code>+</code>)</b> sem deadlocks.</td>
+          </tr>
+          <tr>
+            <td><b>Acesso Oficial</b></td>
+            <td>Pago na ISO / ABNT (preview parcial OBP).</td>
+            <td>Pago na ISO; <b>100% gratuito na OMG</b> (BPMN 2.0.2 PDF/XSD).</td>
+            <td>100% auditável e compatível com draw.io (diagrams.net), Camunda, Bizagi e HTML interativo.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="section-title">7 Regras Obrigatórias das Normas ISO para Construir Fluxogramas Sem Erros</div>
+      <div class="rules-grid">
+        <div class="rule-box">
+          <h4>1. Direção Única de Leitura (ISO 5807 §4.2)</h4>
+          <p>O fluxo principal deve seguir sempre de <b>cima para baixo</b> ou da <b>esquerda para a direita</b>. Setas são obrigatórias sempre que o sentido for contrário (como loops de retrabalho/correção de gaps) ou em convergências.</p>
+        </div>
+        <div class="rule-box">
+          <h4>2. Nomenclatura Verbo + Objeto (7PMG / BPMN)</h4>
+          <p>Toda tarefa deve começar com <b>verbo no infinitivo + objeto</b> (ex.: <i>"Validar Carimbo UEG"</i>, <i>"Corrigir Clashes HID"</i>). Decisões (Gateways XOR) devem ser perguntas objetivas cujas saídas sejam rotuladas (<code>Sim</code> / <code>Não</code>).</p>
+        </div>
+        <div class="rule-box">
+          <h4>3. Simetria de Gateways Paralelos (ISO/IEC 19510)</h4>
+          <p>Todo <b>Gateway Paralelo (<code>+</code>) de abertura (Fork)</b> deve possuir um <b>Gateway Paralelo (<code>+</code>) de sincronização (Join)</b> correspondente antes de avançar ao próximo Gate, evitando deadlocks ou múltiplos tokens.</p>
+        </div>
+        <div class="rule-box">
+          <h4>4. Tipagem Visual de Tarefas e Eventos</h4>
+          <p>Não usar retângulos genéricos quando a tarefa for automatizada ou humana: aplicar ícones oficiais (Usuário, Serviço, Script, Manual, Subprocesso <code>[+]</code>) e diferenciar bordas de eventos (fina = início, dupla = intermediário, espessa = fim).</p>
+        </div>
+        <div class="rule-box">
+          <h4>5. Separação entre Fluxo e Dados / Artefatos</h4>
+          <p>Objetos de Dados (folha dobrada), Bancos de Dados/CDE (cilindro) e Anotações (<code>[</code>) nunca entram na linha principal de sequência; ligam-se às atividades por <b>Associação pontilhada</b>.</p>
+        </div>
+        <div class="rule-box">
+          <h4>6. Evitar Cruzamentos &amp; Usar Conectores</h4>
+          <p>Minimizar cruzamento de setas. Em diagramas extensos ou divididos em várias pranchas, empregar <b>Conector na mesma página</b> (círculo pequeno) ou <b>Conector fora da página</b> (pentágono) com referência cruzada.</p>
+        </div>
+        <div class="rule-box">
+          <h4>7. Legenda Obrigatória &amp; Semântica de Execução</h4>
+          <p>Sempre declarar legenda normativa quando houver símbolos estendidos ou codificação por cor. No padrão <b>MaestrIA</b>: Laranja Tracejado = Executando, Azul Contínuo = Concluído, Vermelho = Gap/Interrupção, Cinza = Pendente.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== ABA 2: CATÁLOGO SVG ======================== -->
+  <div id="tab2" class="tab-pane">
+    <div class="container">
+      <div class="hero-banner">
+        <h2>Catálogo Completo de Balões, Desenhos de Tarefas, Gateways, Eventos e Conectores (ISO 5807 + ISO/IEC 19510)</h2>
+        <p>Todos os símbolos vetoriais oficiais conforme a última revisão vigente das normas ISO. Clique em <b>"Ver aplicado no Fluxo BIM →"</b> em qualquer cartão para destacar exatamente onde aquele símbolo está aplicado no fluxograma detalhado da Aba 3.</p>
+      </div>
+
+      <div class="filters">
+        <button class="f-btn active" onclick="filterSyms('all', this)">Todos (35 Símbolos)</button>
+        <button class="f-btn" onclick="filterSyms('iso5807', this)">ISO 5807:1985 — Fluxograma Clássico (14)</button>
+        <button class="f-btn" onclick="filterSyms('events', this)">BPMN 2.0 — Eventos (5)</button>
+        <button class="f-btn" onclick="filterSyms('tasks', this)">BPMN 2.0 — Tarefas &amp; Marcadores (7)</button>
+        <button class="f-btn" onclick="filterSyms('gateways', this)">BPMN 2.0 — Gateways (4)</button>
+        <button class="f-btn" onclick="filterSyms('conn', this)">Conectores, Dados &amp; Swimlanes (6)</button>
+      </div>
+
+      <div class="sym-grid" id="symGrid"></div>
+    </div>
+  </div>
+
+  <!-- ======================== ABA 3: FLUXOGRAMA BIM APLICADO ======================== -->
+  <div id="tab3" class="tab-pane">
+    <div class="flow-toolbar">
+      <div style="font-size:12.5px; color:#cbd5e1;">
+        <b style="color:#fff;">Fluxo Detalhado de Execução BIM (100% Conformado a ISO 5807 + ISO/IEC 19510)</b>
+        <span id="hlBanner" style="margin-left:10px; color:#facc15; font-weight:700;"></span>
+      </div>
+      <div class="btns">
+        <button class="ctl-btn b-play" onclick="playAll()">▶ Executar Fluxo ISO</button>
+        <button class="ctl-btn b-next" onclick="stepNext()">⏭ Próximo Passo</button>
+        <button class="ctl-btn b-err"  onclick="triggerGap()">⛔ Simular Gap (Vermelho + Loop)</button>
+        <button class="ctl-btn b-fix"  onclick="fixGap()">🔧 Corrigir Gap &amp; Retomar</button>
+        <button class="ctl-btn b-rst"  onclick="resetAll()">↺ Reiniciar</button>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span class="leg"><span class="ls run"></span><span style="color:#fb923c;">Em Execução (Tracejado Laranja)</span></span>
+      <span class="leg"><span class="ls ok"></span><span style="color:#60a5fa;">Finalizado / Validado (Contínuo Azul)</span></span>
+      <span class="leg"><span class="ls err"></span><span style="color:#f87171;">Gap / Interrupção (Vermelho + Loop)</span></span>
+      <span class="leg"><span class="ls pnd"></span><span style="color:#94a3b8;">Não Executado (Cinza)</span></span>
+      <span style="margin-left:auto; color:#94a3b8;">Símbolos: <b>○</b> Início | <b>◎</b> Timer/Erro | <b>◉</b> Fim | <b>◇✕</b> XOR | <b>◇+</b> Paralelo Fork/Join | <b>⏢</b> Entrada Manual | <b>▭</b> Tarefas (👤/⚙/📜/<code>[+]</code>) | <b>🛢</b> CDE Data Store</span>
+    </div>
+
+    <div class="flow-wrap">
+      <div class="canvas" id="canvas">
+        <svg id="svg" viewBox="0 0 1740 2420">
+          <defs>
+            <marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#475569"/></marker>
+            <marker id="ao" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#f97316"/></marker>
+            <marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#2563eb"/></marker>
+            <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#dc2626"/></marker>
+          </defs>
+          <g id="vp">
+            <g id="llayer"></g>
+            <g id="elayer"></g>
+            <g id="nlayer"></g>
+          </g>
+        </svg>
+        <div class="zctrl">
+          <button onclick="zoom(1.18)">＋</button>
+          <button onclick="zoom(0.84)">－</button>
+          <button onclick="fitView()">⊡ Visão Completa</button>
+          <button onclick="clearHighlight()">Limpar Destaque</button>
+        </div>
+      </div>
+
+      <div class="side">
+        <div class="scard">
+          <h2>Inspeção Normativa ISO da Etapa</h2>
+          <div>
+            <span class="pill iso" id="d-sym">Símbolo ISO / BPMN</span>
+            <span class="pill" id="d-ai">MaestrIA</span>
+            <span class="pill free" id="d-sw">Software Gratuito</span>
+          </div>
+          <div id="d-title" style="font-size:14.5px; font-weight:800; margin:4px 0 6px; color:#fff;">Clique em qualquer símbolo ou em ▶ Executar</div>
+          <div id="d-desc" style="color:#cbd5e1; margin-bottom:7px;">Fluxograma vertical de execução BIM modelado com rigor formal segundo ISO 5807:1985 + ISO/IEC 19510:2013 (BPMN 2.0.2), com Gateways XOR (✕), Fork/Join Paralelos (+), Entrada Manual (Trapézio), Preparação (Hexágono), Timer, Data Object e Data Store (CDE).</div>
+          <div class="kv"><b>Norma do Símbolo:</b> <span id="d-std">ISO 5807:1985 + ISO/IEC 19510:2013</span></div>
+          <div class="kv"><b>Norma BIM / Critério Gate:</b> <span id="d-gate">0 Gaps Bloqueantes</span></div>
+          <div class="cmd" id="d-cmd"># Clique em ▶ Executar Fluxo ISO para iniciar o walkthrough</div>
+        </div>
+
+        <div class="scard">
+          <h2>Sequência Executável BIM (22 Marcos ISO)</h2>
+          <div class="slist" id="slist"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+// ======================== TABS ========================
+function openTab(id, btn) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (id === 'tab3') { setTimeout(fitView, 40); }
+}
+
+// ======================== ABA 2: CATÁLOGO ISO SVG ========================
+const SYMBOLS = [
+  // ISO 5807:1985
+  { key:"terminal", cat:["iso5807"], pt:"Terminal (Início / Fim)", en:"Terminator", code:"ISO 5807 §3.3.1",
+    svg:`<rect x="10" y="18" width="72" height="28" rx="14" fill="#172554" stroke="#38bdf8" stroke-width="2"/><text x="46" y="36" text-anchor="middle" fill="#e0f2fe" font-size="10" font-weight="700">INÍCIO / FIM</text>`,
+    desc:"Indica ponto de entrada ou saída de um fluxograma clássico ou interrupção de programa.",
+    bim:"No fluxo BIM BPMN 2.0 evolui para Evento de Início (círculo fino) e Evento de Fim (círculo espesso)." },
+
+  { key:"process", cat:["iso5807"], pt:"Processo / Operação", en:"Process", code:"ISO 5807 §3.2.1",
+    svg:`<rect x="12" y="16" width="68" height="32" rx="2" fill="#172554" stroke="#38bdf8" stroke-width="2"/><text x="46" y="36" text-anchor="middle" fill="#e0f2fe" font-size="10" font-weight="700">PROCESSO</text>`,
+    desc:"Qualquer operação de processamento que executa ação ou altera valor/estado de dados.",
+    bim:"Aplicado às atividades de execução BIM, agora enriquecidas com ícones BPMN (Usuário, Serviço, Script)." },
+
+  { key:"decision", cat:["iso5807"], pt:"Decisão (Desvio)", en:"Decision", code:"ISO 5807 §3.2.6",
+    svg:`<polygon points="46,8 82,32 46,56 10,32" fill="#172554" stroke="#f97316" stroke-width="2"/><text x="46" y="35" text-anchor="middle" fill="#ffedd5" font-size="9.5" font-weight="700">SIM/NÃO?</text>`,
+    desc:"Avaliação de condição com uma entrada e duas ou mais saídas mutuamente exclusivas rotuladas.",
+    bim:"Aplicado em todos os Stage-Gates (Q-MEM, GATE 0, GATE 1, GATE 2, GATE 3 e GATE 4) com marcador XOR (✕)." },
+
+  { key:"data_io", cat:["iso5807"], pt:"Dados (Entrada / Saída)", en:"Data (I/O)", code:"ISO 5807 §3.1.1",
+    svg:`<polygon points="22,16 82,16 70,48 10,48" fill="#172554" stroke="#38bdf8" stroke-width="2"/><text x="46" y="36" text-anchor="middle" fill="#e0f2fe" font-size="10" font-weight="700">E / S DADOS</text>`,
+    desc:"Entrada ou saída de dados independentemente do meio físico ou digital.",
+    bim:"Representa ingestão de arquivos de projeto (DXF, IFC, PDF, ARTs) e saída de pacotes LO." },
+
+  { key:"predefined", cat:["iso5807"], pt:"Processo Predefinido (Sub-rotina)", en:"Predefined Process", code:"ISO 5807 §3.2.2",
+    svg:`<rect x="12" y="15" width="68" height="34" fill="#172554" stroke="#38bdf8" stroke-width="2"/><line x1="21" y1="15" x2="21" y2="49" stroke="#38bdf8" stroke-width="2"/><line x1="71" y1="15" x2="71" y2="49" stroke="#38bdf8" stroke-width="2"/><text x="46" y="35" text-anchor="middle" fill="#e0f2fe" font-size="9" font-weight="700">SUB-ROTINA</text>`,
+    desc:"Invoca módulo, rotina ou script já especificado em outro diagrama (equivalente ao Subprocesso [+] BPMN).",
+    bim:"Aplicado em UEG_PageSetup_ISO_PorAba.lsp, clash_detection_3d.py e corrigir_hid_clashes_ifc.py." },
+
+  { key:"prep", cat:["iso5807"], pt:"Preparação / Inicialização", en:"Preparation", code:"ISO 5807 §3.2.5",
+    svg:`<polygon points="22,15 70,15 84,32 70,49 22,49 8,32" fill="#172554" stroke="#a78bfa" stroke-width="2"/><text x="46" y="35" text-anchor="middle" fill="#ede9fe" font-size="9" font-weight="700">SETUP / PREP</text>`,
+    desc:"Modificação de instruções ou configuração inicial de parâmetros, ambiente e variáveis de controle.",
+    bim:"Aplicado na FASE 1 (Setup BIM SIRGAS 2000, IfcBuildingStorey, Carimbo 180mm e Dados RT/CREA-GO)." },
+
+  { key:"manual_in", cat:["iso5807"], pt:"Entrada Manual", en:"Manual Input", code:"ISO 5807 §3.1.8",
+    svg:`<polygon points="12,24 80,14 80,50 12,50" fill="#172554" stroke="#facc15" stroke-width="2"/><text x="46" y="38" text-anchor="middle" fill="#fef9c3" font-size="9" font-weight="700">FORMULÁRIO</text>`,
+    desc:"Entrada de dados digitada manualmente pelo operador durante a execução (ex.: formulário web/teclado).",
+    bim:"Aplicado no Formulário Normativo ISO 21502 quando não existe Memorial Descritivo prévio." },
+
+  { key:"manual_op", cat:["iso5807"], pt:"Operação Manual", en:"Manual Operation", code:"ISO 5807 §3.2.4",
+    svg:`<polygon points="10,16 82,16 70,48 22,48" fill="#172554" stroke="#38bdf8" stroke-width="2"/><text x="46" y="35" text-anchor="middle" fill="#e0f2fe" font-size="9" font-weight="700">MANUAL</text>`,
+    desc:"Qualquer processo executado por humano sem auxílio automatizado (assinatura física, vistoria em campo).",
+    bim:"Conferência presencial em obra das 58 luvas/passagens nas vigas baldrame e assinatura de ART/RRT." },
+
+  { key:"doc", cat:["iso5807"], pt:"Documento", en:"Document", code:"ISO 5807 §3.1.7",
+    svg:`<path d="M14,14 H78 V44 Q62,36 46,44 Q30,52 14,44 Z" fill="#172554" stroke="#38bdf8" stroke-width="2"/><text x="46" y="32" text-anchor="middle" fill="#e0f2fe" font-size="9" font-weight="700">DOC ISO</text>`,
+    desc:"Documento legível por humanos (relatório técnico, memorial descritivo, ART/RRT ou PDF).",
+    bim:"Memorial Descritivo ISO SLMB, 12 ARTs/RRTs + CERCON e Relatório de Inconsistências LO." },
+
+  { key:"multidoc", cat:["iso5807"], pt:"Múltiplos Documentos", en:"Multi-Document", code:"ISO 5807 §3.1.7 (ext.)",
+    svg:`<path d="M22,10 H80 V36 Q66,30 51,36 Q36,42 22,36 Z" fill="#0f172a" stroke="#60a5fa" stroke-width="1.5"/><path d="M18,15 H76 V41 Q62,35 47,41 Q32,47 18,41 Z" fill="#132142" stroke="#60a5fa" stroke-width="1.5"/><path d="M14,20 H72 V46 Q58,40 43,46 Q28,52 14,46 Z" fill="#172554" stroke="#38bdf8" stroke-width="2"/><text x="43" y="36" text-anchor="middle" fill="#e0f2fe" font-size="8.5" font-weight="700">PRANCHAS</text>`,
+    desc:"Conjunto de documentos emitidos em lote (múltiplas pranchas ou anexos).",
+    bim:"Pranchário completo A0–A4 LO (26+ pranchas ARQ/EST/HID/ELE/PPCI) gerado na Fase 3." },
+
+  { key:"datastore", cat:["iso5807","conn"], pt:"Armazenamento / Banco de Dados (CDE)", en:"Direct Access Storage / Data Store", code:"ISO 5807 §3.1.5 • BPMN",
+    svg:`<path d="M18,16 A28,7 0 0,1 74,16 V48 A28,7 0 0,1 18,48 Z" fill="#172554" stroke="#38bdf8" stroke-width="2"/><ellipse cx="46" cy="16" rx="28" ry="7" fill="#1e3a8a" stroke="#38bdf8" stroke-width="2"/><text x="46" y="38" text-anchor="middle" fill="#e0f2fe" font-size="9" font-weight="700">CDE / DB</text>`,
+    desc:"Repositório persistente de dados consultado ou atualizado pelo processo (presente na ISO 5807 e no BPMN 2.0).",
+    bim:"CDE MaestrIA: Google Drive (Atual RF.00–RF.14), GitHub (maestria-bim-iso), OneDrive e SEI-GO." },
+
+  { key:"delay", cat:["iso5807"], pt:"Atraso / Espera", en:"Delay", code:"ISO 5807 §3.2.8",
+    svg:`<path d="M16,16 H54 A16,16 0 0,1 54,48 H16 Z" fill="#172554" stroke="#f97316" stroke-width="2"/><text x="41" y="35" text-anchor="middle" fill="#ffedd5" font-size="9" font-weight="700">ESPERA</text>`,
+    desc:"Pausa ou atraso temporário aguardando evento externo ou janela de tempo.",
+    bim:"Representado no BPMN 2.0 pelo Evento Intermediário Temporizador (ctx.sleep / aprovação SEI)." },
+
+  { key:"connector", cat:["iso5807"], pt:"Conector na Página / Fora da Página", en:"On-Page / Off-Page Connector", code:"ISO 5807 §3.3.2",
+    svg:`<circle cx="28" cy="32" r="14" fill="#172554" stroke="#38bdf8" stroke-width="2"/><text x="28" y="36" text-anchor="middle" fill="#e0f2fe" font-size="10" font-weight="700">A</text><polygon points="54,18 78,18 78,38 66,50 54,38" fill="#172554" stroke="#a78bfa" stroke-width="2"/><text x="66" y="34" text-anchor="middle" fill="#ede9fe" font-size="10" font-weight="700">P2</text>`,
+    desc:"Círculo conecta pontos na mesma folha sem cruzar linhas; Pentágono salta para outra prancha/página.",
+    bim:"Conecta os retornos dos Stage-Gates sem poluir a árvore vertical." },
+
+  { key:"parallel_bar", cat:["iso5807"], pt:"Modo Paralelo (ISO 5807)", en:"Parallel Mode", code:"ISO 5807 §3.3.3",
+    svg:`<line x1="12" y1="26" x2="80" y2="26" stroke="#38bdf8" stroke-width="2.5"/><line x1="12" y1="38" x2="80" y2="38" stroke="#38bdf8" stroke-width="2.5"/><line x1="46" y1="10" x2="46" y2="26" stroke="#94a3b8" stroke-width="1.6"/><line x1="26" y1="38" x2="26" y2="54" stroke="#94a3b8" stroke-width="1.6"/><line x1="66" y1="38" x2="66" y2="54" stroke="#94a3b8" stroke-width="1.6"/>`,
+    desc:"Início ou término sincronizado de duas ou mais operações simultâneas na ISO 5807.",
+    bim:"Substituído no BPMN 2.0 pelo Gateway Paralelo AND (+) de abertura (Fork) e fechamento (Join)." },
+
+  // BPMN 2.0 — EVENTOS
+  { key:"ev_start", cat:["events"], pt:"Evento de Início (Start Event)", en:"Start Event (None)", code:"ISO/IEC 19510 §10.4.2",
+    svg:`<circle cx="46" cy="32" r="19" fill="#064e3b" stroke="#22c55e" stroke-width="2.2"/>`,
+    desc:"Círculo de borda simples fina. Marca o gatilho que inicia uma instância do processo.",
+    bim:"Início do Fluxo BIM: Abertura de Projeto SLMB / UEG com definição de Nome + EIR/BEP." },
+
+  { key:"ev_timer", cat:["events"], pt:"Evento Intermediário — Temporizador", en:"Intermediate Timer Event", code:"ISO/IEC 19510 §10.4.5",
+    svg:`<circle cx="46" cy="32" r="20" fill="#172554" stroke="#f97316" stroke-width="2"/><circle cx="46" cy="32" r="16" fill="none" stroke="#f97316" stroke-width="1.6"/><line x1="46" y1="32" x2="46" y2="22" stroke="#fed7aa" stroke-width="2"/><line x1="46" y1="32" x2="54" y2="35" stroke="#fed7aa" stroke-width="2"/>`,
+    desc:"Círculo de borda dupla com relógio. Pausa controlada do fluxo até um prazo, SLA ou timer de workflow.",
+    bim:"Aplicado antes da Fase 5: Pausa durável Render Workflow (ctx.sleep) e janela de revisão CDE." },
+
+  { key:"ev_error", cat:["events"], pt:"Evento de Erro / Limite (Boundary Error)", en:"Error Boundary Event", code:"ISO/IEC 19510 §10.4.5",
+    svg:`<circle cx="46" cy="32" r="20" fill="#450a0a" stroke="#ef4444" stroke-width="2"/><circle cx="46" cy="32" r="16" fill="none" stroke="#ef4444" stroke-width="1.6"/><polygon points="48,20 38,34 46,34 43,44 54,30 46,30" fill="#fca5a5"/>`,
+    desc:"Círculo duplo com raio anexado à borda de uma tarefa. Captura falha técnica/gap e desvia para correção.",
+    bim:"Anexado à Fase 4 (Clash Detection 3D): dispara automaticamente corrigir_hid_clashes_ifc.py (22 → 0 clashes)." },
+
+  { key:"ev_msg", cat:["events"], pt:"Evento de Mensagem", en:"Message Event (Catch/Throw)", code:"ISO/IEC 19510 §10.4.5",
+    svg:`<circle cx="46" cy="32" r="20" fill="#172554" stroke="#38bdf8" stroke-width="2"/><circle cx="46" cy="32" r="16" fill="none" stroke="#38bdf8" stroke-width="1.6"/><rect x="36" y="25" width="20" height="14" fill="none" stroke="#bae6fd" stroke-width="1.6"/><polyline points="36,25 46,33 56,25" fill="none" stroke="#bae6fd" stroke-width="1.6"/>`,
+    desc:"Envelope vazado (receber) ou preenchido (enviar) comunicação entre participantes ou sistemas externos.",
+    bim:"Envio automático de e-mail com links oficiais e notificação de emissão LO para equipe/UEG." },
+
+  { key:"ev_end", cat:["events"], pt:"Evento de Fim (End Event)", en:"End Event", code:"ISO/IEC 19510 §10.4.3",
+    svg:`<circle cx="46" cy="32" r="19" fill="#1e1b4b" stroke="#ef4444" stroke-width="4.5"/>`,
+    desc:"Círculo de borda simples espessa (3× mais larga que o Início). Encerra definitivamente um caminho do processo.",
+    bim:"Fim Oficial: Pacote RF.14 + Pranchas + Memorial liberados na pasta 01 - LIBERADO PARA OBRA (LO)." },
+
+  // BPMN 2.0 — TAREFAS & MARCADORES
+  { key:"task_user", cat:["tasks"], pt:"Tarefa de Usuário (User Task)", en:"User Task", code:"ISO/IEC 19510 §10.2.3",
+    svg:`<rect x="10" y="12" width="72" height="40" rx="8" fill="#172554" stroke="#38bdf8" stroke-width="2"/><circle cx="21" cy="21" r="3" fill="none" stroke="#7dd3fc" stroke-width="1.4"/><path d="M16,29 C16,25 26,25 26,29" fill="none" stroke="#7dd3fc" stroke-width="1.4"/><text x="48" y="39" text-anchor="middle" fill="#e0f2fe" font-size="9" font-weight="700">USUÁRIO</text>`,
+    desc:"Atividade executada por profissional humano com apoio de software (CAD/BIM/Formulário).",
+    bim:"Definição do Memorial/BEP, Setup BIM e validação técnica final pelo Engenheiro RT (CREA-GO)." },
+
+  { key:"task_service", cat:["tasks"], pt:"Tarefa de Serviço / Automação", en:"Service Task", code:"ISO/IEC 19510 §10.2.3",
+    svg:`<rect x="10" y="12" width="72" height="40" rx="8" fill="#172554" stroke="#38bdf8" stroke-width="2"/><circle cx="21" cy="22" r="4" fill="none" stroke="#7dd3fc" stroke-width="1.6" stroke-dasharray="2 1.5"/><circle cx="27" cy="27" r="3" fill="none" stroke="#7dd3fc" stroke-width="1.4" stroke-dasharray="1.8 1.2"/><text x="50" y="40" text-anchor="middle" fill="#e0f2fe" font-size="9" font-weight="700">SERVIÇO</text>`,
+    desc:"Ícone de engrenagens no canto superior esquerdo. Tarefa automatizada por API, IA, CLI ou serviço em nuvem.",
+    bim:"Federação 3D IFC, Clash Detection 3D, Render Workflow e publicação automática GitHub/Drive/OneDrive." },
+
+  { key:"task_script", cat:["tasks"], pt:"Tarefa de Script (Script Task)", en:"Script Task", code:"ISO/IEC 19510 §10.2.3",
+    svg:`<rect x="10" y="12" width="72" height="40" rx="8" fill="#172554" stroke="#38bdf8" stroke-width="2"/><path d="M17,18 H26 L24,29 H15 Z" fill="none" stroke="#7dd3fc" stroke-width="1.3"/><line x1="18" y1="21" x2="24" y2="21" stroke="#7dd3fc" stroke-width="1.1"/><line x1="17" y1="25" x2="23" y2="25" stroke="#7dd3fc" stroke-width="1.1"/><text x="50" y="40" text-anchor="middle" fill="#e0f2fe" font-size="9" font-weight="700">SCRIPT</text>`,
+    desc:"Ícone de pergaminho/código. Executa rotina local determinística (AutoLISP, Python, Bash).",
+    bim:"UEG_PageSetup_ISO_PorAba.lsp, dwg_dxf_converter.py e fluxo_validacao_iso_lo.py." },
+
+  { key:"task_rule", cat:["tasks"], pt:"Tarefa de Regra de Negócio", en:"Business Rule Task", code:"ISO/IEC 19510 §10.2.3",
+    svg:`<rect x="10" y="12" width="72" height="40" rx="8" fill="#172554" stroke="#38bdf8" stroke-width="2"/><rect x="16" y="17" width="12" height="10" fill="none" stroke="#7dd3fc" stroke-width="1.3"/><line x1="16" y1="21" x2="28" y2="21" stroke="#7dd3fc" stroke-width="1.2"/><line x1="21" y1="21" x2="21" y2="27" stroke="#7dd3fc" stroke-width="1.2"/><text x="50" y="40" text-anchor="middle" fill="#e0f2fe" font-size="9" font-weight="700">REGRAS</text>`,
+    desc:"Ícone de tabela de decisão. Avalia regras normativas objetivas (ISO/ABNT/NBR) sem intervenção manual.",
+    bim:"Validação de alturas ISO 3098, margens ISO 5457, penas CTB ISO 128-2 e tolerâncias NBR 6118/10844." },
+
+  { key:"task_manual", cat:["tasks"], pt:"Tarefa Manual (BPMN)", en:"Manual Task", code:"ISO/IEC 19510 §10.2.3",
+    svg:`<rect x="10" y="12" width="72" height="40" rx="8" fill="#172554" stroke="#38bdf8" stroke-width="2"/><path d="M17,26 V19 M20,26 V18 M23,26 V19 M26,26 V21 M17,26 Q21,30 26,26" fill="none" stroke="#7dd3fc" stroke-width="1.3"/><text x="50" y="40" text-anchor="middle" fill="#e0f2fe" font-size="9" font-weight="700">MANUAL</text>`,
+    desc:"Ícone de mão. Tarefa física executada fora de qualquer motor de software.",
+    bim:"Conferência física de gabarito, plotagem em papel A0/A1 ou protocolo físico quando exigido." },
+
+  { key:"subproc", cat:["tasks"], pt:"Subprocesso Colapsado [+]", en:"Collapsed Sub-Process", code:"ISO/IEC 19510 §10.2.5",
+    svg:`<rect x="10" y="12" width="72" height="40" rx="8" fill="#172554" stroke="#a78bfa" stroke-width="2"/><rect x="40" y="39" width="12" height="10" fill="#0b1120" stroke="#a78bfa" stroke-width="1.4"/><line x1="46" y1="41" x2="46" y2="47" stroke="#a78bfa" stroke-width="1.4"/><line x1="43" y1="44" x2="49" y2="44" stroke="#a78bfa" stroke-width="1.4"/><text x="46" y="31" text-anchor="middle" fill="#ede9fe" font-size="9" font-weight="700">SUBPROC</text>`,
+    desc:"Retângulo arredondado com sinal [+] na base inferior. Encapsula um subfluxo detalhado interno.",
+    bim:"Fases 2, 3 e 4 (Modelagem 16 Disciplinas, Padronização CAD ISO e Remediação/Federação 3D RF.14)." },
+
+  { key:"multi_inst", cat:["tasks"], pt:"Marcadores de Loop (↻) &amp; Multi-Instância (|||)", en:"Loop & Parallel Multi-Instance", code:"ISO/IEC 19510 §10.2.8",
+    svg:`<rect x="10" y="12" width="72" height="40" rx="8" fill="#172554" stroke="#38bdf8" stroke-width="2"/><line x1="34" y1="41" x2="34" y2="49" stroke="#7dd3fc" stroke-width="1.8"/><line x1="39" y1="41" x2="39" y2="49" stroke="#7dd3fc" stroke-width="1.8"/><line x1="44" y1="41" x2="44" y2="49" stroke="#7dd3fc" stroke-width="1.8"/><path d="M56,47 A4,4 0 1,1 60,44" fill="none" stroke="#f97316" stroke-width="1.6"/><text x="46" y="31" text-anchor="middle" fill="#e0f2fe" font-size="9" font-weight="700">PARALELO / LOOP</text>`,
+    desc:"Três barras verticais (|||) indicam execução paralela para N itens; seta circular (↻) indica repetição até condição.",
+    bim:"Aplicado nas 6 Frentes (16 Disciplinas paralelas) e no loop de correção até 0 Clashes Críticos." },
+
+  // BPMN 2.0 — GATEWAYS
+  { key:"gw_xor", cat:["gateways"], pt:"Gateway Exclusivo (XOR — ✕)", en:"Exclusive Gateway", code:"ISO/IEC 19510 §10.5.2",
+    svg:`<polygon points="46,8 74,32 46,56 18,32" fill="#172554" stroke="#f97316" stroke-width="2.2"/><line x1="39" y1="25" x2="53" y2="39" stroke="#ffedd5" stroke-width="2.6"/><line x1="53" y1="25" x2="39" y2="39" stroke="#ffedd5" stroke-width="2.6"/>`,
+    desc:"Apenas UM caminho é seguido conforme condição (divergência) ou o primeiro fluxo que chega prossegue (convergência).",
+    bim:"Todos os Stage-Gates (Q-MEM, GATE 0, GATE 1, GATE 2, GATE 3, GATE 4): aprova (Sim) ou retorna (Não)." },
+
+  { key:"gw_and", cat:["gateways"], pt:"Gateway Paralelo (AND — +)", en:"Parallel Gateway (Fork & Join)", code:"ISO/IEC 19510 §10.5.4",
+    svg:`<polygon points="46,8 74,32 46,56 18,32" fill="#172554" stroke="#22c55e" stroke-width="2.2"/><line x1="46" y1="23" x2="46" y2="41" stroke="#bbf7d0" stroke-width="2.8"/><line x1="37" y1="32" x2="55" y2="32" stroke="#bbf7d0" stroke-width="2.8"/>`,
+    desc:"Fork: dispara TODOS os caminhos simultaneamente. Join: aguarda TODOS os caminhos terminarem antes de avançar.",
+    bim:"Abre e sincroniza as 6 frentes de 16 disciplinas (Fase 2), 3 blocos CAD (Fase 3) e 3 blocos 3D (Fase 4)." },
+
+  { key:"gw_or", cat:["gateways"], pt:"Gateway Inclusivo (OR — ○)", en:"Inclusive Gateway", code:"ISO/IEC 19510 §10.5.3",
+    svg:`<polygon points="46,8 74,32 46,56 18,32" fill="#172554" stroke="#a78bfa" stroke-width="2.2"/><circle cx="46" cy="32" r="8" fill="none" stroke="#ede9fe" stroke-width="2.5"/>`,
+    desc:"Um OU MAIS caminhos podem ser ativados conforme as condições verdadeiras (ex.: disciplinas opcionais em reforma).",
+    bim:"Uso opcional quando um projeto contempla apenas subset de disciplinas complementares (ex.: sem HVAC ou Gás)." },
+
+  { key:"gw_ev", cat:["gateways"], pt:"Gateway Baseado em Eventos", en:"Event-Based Gateway", code:"ISO/IEC 19510 §10.5.5",
+    svg:`<polygon points="46,8 74,32 46,56 18,32" fill="#172554" stroke="#38bdf8" stroke-width="2.2"/><circle cx="46" cy="32" r="10" fill="none" stroke="#bae6fd" stroke-width="1.4"/><circle cx="46" cy="32" r="7.5" fill="none" stroke="#bae6fd" stroke-width="1.2"/><polygon points="46,26 51,30 49,36 43,36 41,30" fill="none" stroke="#bae6fd" stroke-width="1.3"/>`,
+    desc:"O caminho escolhido depende de qual evento externo ocorrer primeiro (ex.: Aprovação SEI vs. Estouro de SLA).",
+    bim:"Aguardar resposta de órgão público (SEI-GO / Bombeiros CERCON) ou acionar alerta automático de prazo." },
+
+  // CONECTORES, DADOS & SWIMLANES
+  { key:"seq_flow", cat:["conn"], pt:"Fluxo de Sequência &amp; Padrão", en:"Sequence & Default Flow", code:"ISO/IEC 19510 §8.3.13",
+    svg:`<line x1="10" y1="22" x2="74" y2="22" stroke="#38bdf8" stroke-width="2.2"/><polygon points="74,17 84,22 74,27" fill="#38bdf8"/><line x1="10" y1="44" x2="74" y2="44" stroke="#f97316" stroke-width="2.2"/><line x1="20" y1="50" x2="28" y2="38" stroke="#f97316" stroke-width="2"/><polygon points="74,39 84,44 74,49" fill="#f97316"/>`,
+    desc:"Linha contínua com seta preenchida indica ordem de execução. A barra inclinada (/) marca o fluxo padrão (Default).",
+    bim:"Conecta todos os passos da trilha BIM; muda dinamicamente de cor (Cinza → Laranja tracejado → Azul / Vermelho)." },
+
+  { key:"msg_flow", cat:["conn"], pt:"Fluxo de Mensagem &amp; Associação", en:"Message Flow & Association", code:"ISO/IEC 19510 §8.3.9",
+    svg:`<circle cx="14" cy="22" r="4" fill="#0b1120" stroke="#38bdf8" stroke-width="1.8"/><line x1="18" y1="22" x2="73" y2="22" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="5 3"/><polygon points="73,17 83,22 73,27" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/><line x1="12" y1="45" x2="80" y2="45" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="3 3"/>`,
+    desc:"Tracejada com círculo aberto + seta vazada = troca entre Pools distintos. Pontilhada = liga Dados/Anotações.",
+    bim:"Liga o fluxo ao Memorial Descritivo (Data Object), ao CDE (Data Store) e às notas técnicas." },
+
+  { key:"data_obj", cat:["conn"], pt:"Objeto de Dados (Input / Output)", en:"Data Object", code:"ISO/IEC 19510 §10.3.1",
+    svg:`<path d="M28,10 H56 L66,20 V54 H28 Z" fill="#172554" stroke="#38bdf8" stroke-width="2"/><polyline points="56,10 56,20 66,20" fill="none" stroke="#38bdf8" stroke-width="2"/><text x="47" y="40" text-anchor="middle" fill="#e0f2fe" font-size="8.5" font-weight="700">IFC / MD</text>`,
+    desc:"Folha com canto superior direito dobrado. Representa documento ou arquivo consumido/produzido por uma tarefa.",
+    bim:"Memorial Descritivo ISO, Modelo Federado RF.14.ifc, MANIFESTO_ATUAL.json e Relatório Clash 3D." },
+
+  { key:"annotation", cat:["conn"], pt:"Anotação de Texto (Comentário)", en:"Text Annotation", code:"ISO 5807 §3.3.4 • BPMN",
+    svg:`<line x1="10" y1="32" x2="32" y2="32" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="3 3"/><polyline points="42,14 32,14 32,50 42,50" fill="none" stroke="#38bdf8" stroke-width="2"/><text x="38" y="29" fill="#e0f2fe" font-size="8.5">Nota ISO</text><text x="38" y="42" fill="#94a3b8" font-size="8">RT / SHA</text>`,
+    desc:"Colchete aberto ligado por linha tracejada/pontilhada. Adiciona contexto normativo sem alterar o fluxo.",
+    bim:"Anexa dados do RT (CREA-GO 17852/D-GO), validações EdiLabs OK-02 e hash SHA-256." },
+
+  { key:"swimlane", cat:["conn"], pt:"Piscinas e Raias (Pool &amp; Lanes)", en:"Pool & Swimlanes", code:"ISO/IEC 19510 §11.2",
+    svg:`<rect x="8" y="10" width="76" height="44" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8"/><line x1="22" y1="10" x2="22" y2="54" stroke="#38bdf8" stroke-width="1.5"/><line x1="22" y1="32" x2="84" y2="32" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="3 2"/><text x="15" y="34" text-anchor="middle" fill="#7dd3fc" font-size="7.5" transform="rotate(-90 15 34)">POOL</text><text x="53" y="24" text-anchor="middle" fill="#cbd5e1" font-size="8">Raia 1: Eng. RT</text><text x="53" y="45" text-anchor="middle" fill="#cbd5e1" font-size="8">Raia 2: MaestrIA</text>`,
+    desc:"Pool representa organização/processo completo; Lanes dividem responsabilidades por papel, setor ou fase.",
+    bim:"Organiza as 6 faixas do Fluxo BIM: Iniciação, Setup, 16 Disciplinas, CAD ISO, 3D/Clash e CDE LO." }
+];
+
+function renderCatalog(cat = 'all') {
+  const grid = document.getElementById('symGrid');
+  grid.innerHTML = '';
+  SYMBOLS.filter(s => cat === 'all' || s.cat.includes(cat)).forEach(s => {
+    const c = document.createElement('div');
+    c.className = 'sym-card';
+    c.innerHTML = `
+      <div class="sym-head">
+        <div class="sym-svg-box"><svg viewBox="0 0 92 64" width="92" height="64">${s.svg}</svg></div>
+        <div class="sym-meta">
+          <h4>${s.pt}</h4>
+          <div class="en-name">${s.en}</div>
+          <span class="code">${s.code}</span>
+        </div>
+      </div>
+      <div class="sym-desc">${s.desc}</div>
+      <div class="sym-bim"><b>Aplicação no Fluxo BIM:</b> ${s.bim}</div>
+      <button class="sym-jump" onclick="jumpToSymbol('${s.key}', '${s.pt.replace(/'/g,"\\'")}')">Ver aplicado no Fluxo BIM →</button>
+    `;
+    grid.appendChild(c);
+  });
+}
+
+function filterSyms(cat, btn) {
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCatalog(cat);
+}
+
+// ======================== ABA 3: FLUXOGRAMA BIM 100% ISO 5807 + ISO/IEC 19510 ========================
+const LANES = [
+  { x:25, y:18,   w:1690, h:405, lbl:"FAIXA 0 — INICIAÇÃO & MEMORIAL DESCRITIVO (ISO 21502 / ISO 19650-2)" },
+  { x:25, y:438,  w:1690, h:270, lbl:"FAIXA 1 — SETUP BIM, CARIMBO UEG/GEINFRA & RESPONSABILIDADE TÉCNICA (ISO 7200 / CREA-GO)" },
+  { x:25, y:723,  w:1690, h:400, lbl:"FAIXA 2 — MODELAGEM PARALELA DAS 16 DISCIPLINAS (LOD 300–400 | GATEWAY AND FORK + JOIN)" },
+  { x:25, y:1138, w:1690, h:395, lbl:"FAIXA 3 — EXTRAÇÃO 2D, PRANCHAS A0–A4 & PLOTAGEM CAD ISO/ABNT (ISO 5457 / 3098 / 128-2)" },
+  { x:25, y:1548, w:1690, h:435, lbl:"FAIXA 4 — FEDERAÇÃO 3D (RF.14), FAMÍLIAS IFC & CLASH DETECTION 3D (ISO 16739-1 / NBR 6118)" },
+  { x:25, y:1998, w:1690, h:390, lbl:"FAIXA 5 — GOVERNANÇA CDE (PUBLISHED → LO), RENDER WORKFLOW & PUBLICAÇÃO MULTI-NUVEM" }
+];
+
+// Nodes with explicit ISO 5807 + ISO/IEC 19510 shapes
+const NODES = [
+  { id:"ev_in",   sym:["ev_start","terminal"], shape:"start", x:185, y:52, w:54, h:54,
+    txt:"INÍCIO", symLbl:"Evento de Início (BPMN 2.0)", std:"ISO/IEC 19510 §10.4.2",
+    ai:"MaestrIA Orquestrador", sw:"GitHub / Antigravity", gate:"Gatilho do Projeto SLMB",
+    cmd:"# Início Oficial do Processo BIM\nPROJETO='Hospital Escola Veterinário SLMB — UEG/GEINFRA'",
+    desc:"Círculo de borda simples fina (ISO/IEC 19510). Inicia oficialmente o fluxo de execução BIM." },
+
+  { id:"top",     sym:["task_user","process","data_obj"], shape:"task", icon:"user", x:285, y:44, w:430, h:70,
+    txt:"Definir Nome do Projeto, EIR/BEP e Memorial Descritivo\nHospital Escola Veterinário SLMB (UEG/GEINFRA)",
+    symLbl:"Tarefa de Usuário (👤)", std:"ISO/IEC 19510 §10.2.3 • ISO 21502",
+    ai:"Claude / ChatGPT", sw:"LibreOffice / Google Docs", gate:"Escopo Baseline + EIR/BEP",
+    cmd:"# Topo da Árvore BIM\ncat 04-projetos/SLMB-UEG/memorial-descritivo-iso-slmb-lo.md",
+    desc:"Tarefa de Usuário com ícone humano (👤): define escopo, EAP das 16 disciplinas, BEP/PEB e vincula o Objeto de Dados Memorial Descritivo." },
+
+  { id:"qmem",    sym:["gw_xor","decision"], shape:"xor", x:425, y:142, w:150, h:96,
+    txt:"Existe Memorial\naprovado?", symLbl:"Gateway Exclusivo XOR (✕)", std:"ISO/IEC 19510 §10.5.2 • ISO 5807",
+    ai:"Decisão Gate 0", sw:"HTML Form ISO", gate:"Sim → Gate 0 | Não → Entrada Manual",
+    cmd:"test -f 04-projetos/SLMB-UEG/memorial-descritivo-iso-slmb-lo.md",
+    desc:"Losango com marcador ✕ (XOR). Apenas um caminho segue: se não existir Memorial, exige preenchimento do Formulário ISO (Trapézio)." },
+
+  { id:"form_m",  sym:["manual_in"], shape:"manual_in", x:70, y:152, w:260, h:76,
+    txt:"Preencher Formulário ISO 21502\n(TAP + EAP + Riscos + Matriz LOD)",
+    symLbl:"Entrada Manual (Trapézio ISO 5807)", std:"ISO 5807 §3.1.8 • ISO 21502",
+    ai:"MaestrIA Form", sw:"Portal Interativo HTML", gate:"Memorial Normativo Gerado",
+    cmd:"# Gerar Memorial ISO quando inexistente\nopen 04-projetos/SLMB-UEG/fluxo-interativo-validacao-iso-lo.html",
+    desc:"Trapézio de topo inclinado (ISO 5807 §3.1.8 — Entrada Manual). Captura obrigatoriamente os dados de iniciação antes do Gate 0." },
+
+  { id:"g0",      sym:["gw_xor","decision"], shape:"xor", x:410, y:278, w:180, h:116,
+    txt:"GATE 0:\nGaps Iniciação /\nMemorial = 0?", symLbl:"Gateway Exclusivo XOR (✕)", std:"ISO/IEC 19510 §10.5.2",
+    ai:"Antigravity Gate 0", sw:"fluxo_validacao_iso_lo.py", gate:"0 Gaps de Iniciação",
+    cmd:"python3 03-scripts-bim-clash/fluxo_validacao_iso_lo.py --gate 0",
+    desc:"Barreira obrigatória Stage-Gate 0. Bloqueia qualquer avanço sem Memorial Descritivo ISO, EAP e BEP validados." },
+
+  { id:"f1",      sym:["prep","task_user","doc"], shape:"prep", x:310, y:475, w:390, h:82,
+    txt:"FASE 1: Preparar Setup BIM (SIRGAS 2000), Carimbo 180mm\n& Travar RT/CREA-GO 17852/D-GO + 12 ARTs/RRTs",
+    symLbl:"Preparação (Hexágono ISO 5807)", std:"ISO 5807 §3.2.5 • ISO 7200",
+    ai:"Antigravity", sw:"FreeCAD BIM / QCAD", gate:"Origem SIRGAS + RT/ART OK",
+    cmd:"# Setup Inicial do Ambiente BIM\nRT='JOSEJANE BUENO FAGUNDES' CREA='17852/D-GO' RNP='1008914959'",
+    desc:"Hexágono oficial ISO 5807 (Preparação/Inicialização): configura origem georreferenciada, pavimentos IfcBuildingStorey, Carimbo UEG/GEINFRA e 12 ARTs/RRTs + CERCON." },
+
+  { id:"g1",      sym:["gw_xor","decision"], shape:"xor", x:810, y:458, w:190, h:116,
+    txt:"GATE 1:\nSetup BIM / Carimbo\n/ RT / ART = 0?", symLbl:"Gateway Exclusivo XOR (✕)", std:"ISO/IEC 19510 §10.5.2",
+    ai:"Antigravity Gate 1", sw:"fluxo_validacao_iso_lo.py", gate:"0 Gaps Legais / Setup",
+    cmd:"[PASS] GATE 1 — Carimbo UEG + RT CREA-GO 17852/D-GO + EdiLabs OK-02",
+    desc:"Valida integridade do Setup BIM e responsabilidade técnica legal antes da abertura das 16 disciplinas." },
+
+  { id:"p2_fork", sym:["gw_and","parallel_bar"], shape:"and", x:870, y:742, w:70, h:70,
+    txt:"FORK\n+", symLbl:"Gateway Paralelo AND — Fork (+)", std:"ISO/IEC 19510 §10.5.4",
+    ai:"MaestrIA Paralelo", sw:"CDE WIP → SHARED", gate:"Dispara 6 Frentes Simultâneas",
+    cmd:"# Abertura Paralela ISO/IEC 19510 (+)\n# 6 frentes = 16 disciplinas BIM executadas em paralelo",
+    desc:"Losango com marcador '+' (Gateway Paralelo de Abertura). Envia tokens simultâneos para todas as 6 frentes (16 disciplinas) sem ambiguidade." },
+
+  { id:"d_all",   sym:["multi_inst","subproc","task_user"], shape:"group6", x:75, y:836, w:1590, h:104,
+    txt:"FASE 2: Modelagem & Triagem Integral das 16 Disciplinas BIM (LOD 300–400)",
+    symLbl:"Subprocessos Multi-Instância Paralelos (||| [+])", std:"ISO/IEC 19510 §10.2.8 • ISO 19650",
+    ai:"Gemini CLI + AGY", sw:"FreeCAD BIM + Blender/Bonsai + EdiLabs", gate:"16/16 Disciplinas com IFC + ART/RRT",
+    cmd:"gdrive readonly ls 1jQ0cOSdWh4utowQNrAv9N3LoKXRYZi-k\n# 1.TOPO+SOND | 2.ARQ+IMPL+PAV | 3.EST+FUN+MURO\n# 4.HID+DRE+GAS | 5.ELE+ILU(45)+SPDA+CAB | 6.PPCI(CERCON)+HVAC",
+    desc:"6 blocos paralelos (16 disciplinas SLMB) modelados com marcadores de Multi-Instância Paralela (|||) e Subprocesso ([+]), sincronizados no Join (+)." },
+
+  { id:"p2_join", sym:["gw_and","parallel_bar"], shape:"and", x:870, y:962, w:70, h:70,
+    txt:"JOIN\n+", symLbl:"Gateway Paralelo AND — Join (+)", std:"ISO/IEC 19510 §10.5.4",
+    ai:"Sincronizador BIM", sw:"ISO/IEC 19510 Token Sync", gate:"Aguarda 6/6 Frentes Concluídas",
+    cmd:"# Sincronização Obrigatória (+): elimina deadlock BPMN\n# Prossegue ao GATE 2 somente com 16/16 disciplinas entregues",
+    desc:"Gateway Paralelo de Convergência (+). Regra ISO/IEC 19510: aguarda TODOS os 6 fluxos paralelos chegarem antes de liberar o Gate 2." },
+
+  { id:"g2",      sym:["gw_xor","decision"], shape:"xor", x:1090, y:940, w:210, h:114,
+    txt:"GATE 2:\n16/16 Disciplinas\n& LOD OK = 0?", symLbl:"Gateway Exclusivo XOR (✕)", std:"ISO/IEC 19510 §10.5.2",
+    ai:"Antigravity Gate 2", sw:"fluxo_validacao_iso_lo.py", gate:"0 Disciplinas Ausentes",
+    cmd:"[PASS] GATE 2 — Completude Multidisciplinar (16/16 Disciplinas)",
+    desc:"Audita completude e LOD 300–400 em todas as 16 disciplinas. Qualquer lacuna aciona retorno em vermelho à Fase 2." },
+
+  { id:"p3_fork", sym:["gw_and","parallel_bar"], shape:"and", x:870, y:1160, w:70, h:70,
+    txt:"FORK\n+", symLbl:"Gateway Paralelo AND — Fork (+)", std:"ISO/IEC 19510 §10.5.4",
+    ai:"Codex CLI + LISP", sw:"QCAD / LibreCAD / AutoCAD", gate:"Dispara 3 Trilhas CAD ISO",
+    cmd:"; AutoCAD / QCAD\n(load \"02-automacao-cad/UEG_PageSetup_ISO_PorAba.lsp\")\nUEG_ISO_LO",
+    desc:"Abre em paralelo os 3 blocos normativos CAD/Plotagem (ISO 5457/128-2, ISO 3098/Limites e ISO 7200/Tarja LO)." },
+
+  { id:"c_all",   sym:["task_script","task_rule","predefined","multidoc"], shape:"group3c", x:165, y:1254, w:1410, h:96,
+    txt:"FASE 3: Padronização CAD/Plotagem ISO/ABNT (3 Trilhas Paralelas)",
+    symLbl:"Tarefas de Script (📜) + Regra (▦) + Múltiplos Docs", std:"ISO/IEC 19510 §10.2.3 • ISO 5457/3098/7200",
+    ai:"Codex CLI + AGY", sw:"AutoLISP + dwg_dxf_converter.py", gate:"0 Textos fora ISO + 0 Tarjas NAO LO",
+    cmd:"python3 02-automacao-cad/dwg_dxf_converter.py --lo-banner \"LO - LIBERADO PARA OBRA\"",
+    desc:"Bloco 1 (📜 Script): Page Setup/Aba 1:1 + CTB ISO 128-2; Bloco 2 (▦ Regra): Alturas ISO 3098 (1,8–20mm) + EXTMIN/EXTMAX; Bloco 3 (👤/📄): Carimbo 180mm + Tarja LO (26+ pranchas)." },
+
+  { id:"p3_join", sym:["gw_and","parallel_bar"], shape:"and", x:870, y:1374, w:70, h:70,
+    txt:"JOIN\n+", symLbl:"Gateway Paralelo AND — Join (+)", std:"ISO/IEC 19510 §10.5.4",
+    ai:"Sincronizador CAD", sw:"ISO/IEC 19510 Token Sync", gate:"3/3 Blocos CAD Sincronizados",
+    cmd:"# Sincroniza 3 trilhas CAD ISO antes do GATE 3",
+    desc:"Sincroniza os 3 blocos CAD/ISO antes da inspeção automatizada do Gate 3." },
+
+  { id:"g3",      sym:["gw_xor","decision"], shape:"xor", x:1090, y:1352, w:210, h:114,
+    txt:"GATE 3:\nGaps Layout / Notas\n/ Carimbo = 0?", symLbl:"Gateway Exclusivo XOR (✕)", std:"ISO/IEC 19510 §10.5.2",
+    ai:"Antigravity Gate 3", sw:"fluxo_validacao_iso_lo.py", gate:"0 Gaps Gráficos CAD",
+    cmd:"[PASS] GATE 3 — DXFs LO, ISO 3098, EXTMIN/EXTMAX, AutoLISP & CTB",
+    desc:"Verifica conformidade 100% ISO 5457/3098/7200 nos DXFs/PDFs LO antes de liberar a Federação 3D." },
+
+  { id:"p4_fork", sym:["gw_and","parallel_bar"], shape:"and", x:870, y:1572, w:70, h:70,
+    txt:"FORK\n+", symLbl:"Gateway Paralelo AND — Fork (+)", std:"ISO/IEC 19510 §10.5.4",
+    ai:"Antigravity + Python", sw:"IfcOpenShell / 3DViewer", gate:"Dispara 3 Trilhas BIM 3D",
+    cmd:"python3 03-scripts-bim-clash/clash_detection_3d.py --ifc RF.14.ifc --tolerance 0.02",
+    desc:"Abre em paralelo as 3 frentes de consolidação BIM 3D do modelo federado RF.14." },
+
+  { id:"b_all",   sym:["task_service","subproc","ev_error","predefined"], shape:"group3b", x:165, y:1666, w:1410, h:104,
+    txt:"FASE 4: Federação 3D (RF.14), Famílias IFC & Clash Detection 3D (c/ Evento de Erro ⚡)",
+    symLbl:"Tarefas de Serviço (⚙) + Subprocesso [+] + Boundary Error (⚡)", std:"ISO/IEC 19510 §10.2.3/10.4.5 • ISO 16739-1",
+    ai:"Antigravity + Python", sw:"FreeCAD + Bonsai + Viewer 3D Local", gate:"0 Clashes Críticos | 58 Luvas NBR",
+    cmd:"python3 03-scripts-bim-clash/corrigir_hid_clashes_ifc.py --in-ifc RF.13.ifc --out-ifc RF.14.ifc\n# Resultado: 22 Clashes Críticos -> 0 Clashes Críticos | 58 IFCOPENINGELEMENT",
+    desc:"Inclui Evento de Limite de Erro (⚡) anexado ao Clash Detection: ao detectar os 22 clashes HID×EST, aciona o subprocesso corretivo automático para emitir o RF.14 com 0 clashes." },
+
+  { id:"p4_join", sym:["gw_and","parallel_bar"], shape:"and", x:870, y:1794, w:70, h:70,
+    txt:"JOIN\n+", symLbl:"Gateway Paralelo AND — Join (+)", std:"ISO/IEC 19510 §10.5.4",
+    ai:"Sincronizador 3D", sw:"ISO/IEC 19510 Token Sync", gate:"3/3 Blocos 3D Sincronizados",
+    cmd:"# Sincroniza Famílias + Clash 3D + 3DViewer/SINAPI antes do GATE 4",
+    desc:"Converge os 3 blocos BIM 3D para auditoria do Gate 4." },
+
+  { id:"g4",      sym:["gw_xor","decision"], shape:"xor", x:1090, y:1772, w:210, h:114,
+    txt:"GATE 4:\nFamílias / Clash 3D\nCríticos = 0?", symLbl:"Gateway Exclusivo XOR (✕)", std:"ISO/IEC 19510 §10.5.2",
+    ai:"Antigravity Gate 4", sw:"clash_detection_3d.py v2.0", gate:"0 Clashes Críticos & Altos",
+    cmd:"[PASS] GATE 4 — RF.14 (11 Famílias, 16 Sistemas, 58 Luvas NBR, 0 Clashes)",
+    desc:"Último Stage-Gate técnico: só libera a publicação CDE quando Clashes Críticos = 0 e 100% das famílias/disciplinas estão classificadas." },
+
+  { id:"ev_tmr",  sym:["ev_timer","delay"], shape:"timer", x:470, y:2074, w:64, h:64,
+    txt:"TIMER\nctx.sleep", symLbl:"Evento Intermediário Temporizador (⏱)", std:"ISO/IEC 19510 §10.4.5 • ISO 5807",
+    ai:"Render Workflows", sw:"render-sdk (ctx.sleep)", gate:"Pausa Durável / SLA CDE",
+    cmd:"# Render Workflow Durável (Passo 1 validado)\nawait ctx.sleep(\"5s\")  # run trn-dcg5bn09ibfivgqrcj8g",
+    desc:"Círculo duplo com relógio (BPMN 2.0) — equivalente moderno do Atraso 'D' da ISO 5807. Executa espera durável/SLA antes da publicação oficial." },
+
+  { id:"f5",      sym:["task_service","ev_msg","datastore","annotation"], shape:"task", icon:"service", x:605, y:2064, w:490, h:84,
+    txt:"FASE 5: Publicar CDE (PUBLISHED → LO), Gerar Manifesto SHA-256\nInstalar Skills nas IAs & Enviar E-mail Oficial",
+    symLbl:"Tarefa de Serviço (⚙) + Data Store (CDE)", std:"ISO/IEC 19510 §10.2.3 • ISO 19650",
+    ai:"Meta Muse + Antigravity", sw:"GitHub Pages + Drive + OneDrive + Gmail", gate:"6/6 Gates Aprovados → LO",
+    cmd:"bash install_all_ais.sh && git push origin main\n# CDE: GitHub + Drive (Atual/Backup) + OneDrive + E-mail",
+    desc:"Publica RF.00→RF.14 no Data Store CDE (GitHub, Drive Atual/Backup, OneDrive), instala skills nas IAs e dispara e-mail com links oficiais." },
+
+  { id:"ev_end",  sym:["ev_end","terminal"], shape:"end", x:1175, y:2074, w:64, h:64,
+    txt:"FIM\nLO", symLbl:"Evento de Fim (Borda Espessa — BPMN 2.0)", std:"ISO/IEC 19510 §10.4.3",
+    ai:"Governança UEG/GEINFRA", sw:"01 - LIBERADO PARA OBRA", gate:"Projeto 100% Liberado para Obra",
+    cmd:"[APROVADO] APROVADO_LO_0_GAPS_BLOQUEANTES (6/6 Gates | 0 Clashes | 58 Luvas NBR)",
+    desc:"Círculo de borda espessa oficial (ISO/IEC 19510). Encerra o ciclo com status formal LO - LIBERADO PARA OBRA." }
+];
+
+// Decorative / Reference ISO Artifacts (Data Object, Document, Data Store, Text Annotation) linked via dotted Association
+const ARTIFACTS = [
+  { id:"art_md",  sym:["data_obj","doc"], kind:"data_obj", x:820, y:42, w:170, h:68, txt:"Objeto de Dados:\nMemorial Descritivo\nISO + BEP/EIR", link:"M 715 79 L 820 79" },
+  { id:"art_art", sym:["doc"], kind:"doc", x:60, y:478, w:180, h:74, txt:"Documento Legal:\n12 ARTs/RRTs +\nCERCON + EdiLabs", link:"M 240 515 L 310 515" },
+  { id:"art_pr",  sym:["multidoc"], kind:"multidoc", x:1410, y:1370, w:195, h:76, txt:"Múltiplos Docs:\n26+ Pranchas LO\n(A0–A4 + CTB)", link:"M 1410 1408 L 1300 1408" },
+  { id:"art_cde", sym:["datastore"], kind:"datastore", x:735, y:2218, w:230, h:82, txt:"CDE Data Store:\nDrive Atual • GitHub\nOneDrive • SEI-GO", link:"M 850 2148 L 850 2218" },
+  { id:"art_not", sym:["annotation"], kind:"annotation", x:1035, y:2222, w:340, h:76, txt:"RT: JOSEJANE BUENO FAGUNDES (CREA-GO 17852/D-GO)\nRF.14: 0 Clashes Críticos • 58 Luvas NBR • 6/6 Gates LO", link:"M 1095 2148 L 1035 2258" }
+];
+
+const EDGES = [
+  { from:"ev_in",   to:"top",     d:"M 239 79 L 285 79" },
+  { from:"top",     to:"qmem",    d:"M 500 114 L 500 142" },
+  { from:"qmem",    to:"form_m",  d:"M 425 190 L 330 190", lbl:"Não", lx:362, ly:182 },
+  { from:"form_m",  to:"g0",      d:"M 200 228 L 200 336 L 410 336", lbl:"Memorial Gerado", lx:215, ly:327 },
+  { from:"qmem",    to:"g0",      d:"M 500 238 L 500 278", lbl:"Sim", lx:510, ly:262 },
+  { from:"g0",      to:"f1",      d:"M 500 394 L 500 475", lbl:"Sim (0 Gaps)", lx:510, ly:430 },
+  { from:"f1",      to:"g1",      d:"M 700 516 L 810 516" },
+  { from:"g1",      to:"p2_fork", d:"M 905 574 L 905 742", lbl:"Sim (Setup OK)", lx:915, ly:650 },
+  { from:"p2_fork", to:"d_all",   d:"M 905 812 L 905 836" },
+  { from:"d_all",   to:"p2_join", d:"M 905 940 L 905 962" },
+  { from:"p2_join", to:"g2",      d:"M 940 997 L 1090 997", lbl:"6/6 Sinc.", lx:985, ly:988 },
+  { from:"g2",      to:"p3_fork", d:"M 1195 1054 L 1195 1106 L 905 1106 L 905 1160", lbl:"Sim (16/16 OK)", lx:1025, ly:1098 },
+  { from:"p3_fork", to:"c_all",   d:"M 905 1230 L 905 1254" },
+  { from:"c_all",   to:"p3_join", d:"M 905 1350 L 905 1374" },
+  { from:"p3_join", to:"g3",      d:"M 940 1409 L 1090 1409", lbl:"3/3 Sinc.", lx:985, ly:1400 },
+  { from:"g3",      to:"p4_fork", d:"M 1195 1466 L 1195 1518 L 905 1518 L 905 1572", lbl:"Sim (CAD ISO OK)", lx:1020, ly:1510 },
+  { from:"p4_fork", to:"b_all",   d:"M 905 1642 L 905 1666" },
+  { from:"b_all",   to:"p4_join", d:"M 905 1770 L 905 1794" },
+  { from:"p4_join", to:"g4",      d:"M 940 1829 L 1090 1829", lbl:"3/3 Sinc.", lx:985, ly:1820 },
+  { from:"g4",      to:"ev_tmr",  d:"M 1195 1886 L 1195 1968 L 502 1968 L 502 2074", lbl:"Sim (0 Clashes)", lx:780, ly:1960 },
+  { from:"ev_tmr",  to:"f5",      d:"M 534 2106 L 605 2106" },
+  { from:"f5",      to:"ev_end",  d:"M 1095 2106 L 1175 2106", lbl:"LO", lx:1126, ly:2097 }
+];
+
+// Loop-back edges (turn RED on Gap/Error)
+const LOOPS = [
+  { gate:"g0", d:"M 590 336 L 740 336 L 740 79 L 715 79", lbl:"Não (Ajustar Memorial)", lx:615, ly:326 },
+  { gate:"g1", d:"M 1000 516 L 1070 516 L 1070 638 L 505 638 L 505 557", lbl:"Não (Corrigir Setup/RT)", lx:740, ly:628 },
+  { gate:"g2", d:"M 1300 997 L 1690 997 L 1690 777 L 940 777", lbl:"Não (Retornar Disciplina)", lx:1455, ly:769 },
+  { gate:"g3", d:"M 1300 1409 L 1640 1409 L 1640 1195 L 940 1195", lbl:"Não (Auto-Corrigir DXF)", lx:1425, ly:1187 },
+  { gate:"g4", d:"M 1300 1829 L 1640 1829 L 1640 1607 L 940 1607", lbl:"Não (⚡ corrigir_hid_clashes_ifc.py)", lx:1365, ly:1598 }
+];
+
+// Walkthrough execution sequence (skips manual form branch on normal happy path, or steps through cleanly)
+const ORDER = NODES.map((_, i) => i);
+const st = {}; NODES.forEach(n => st[n.id] = "pending");
+let idx = -1, timer = null, hlKey = null;
+let scale = 0.42, tx = 80, ty = 12;
+const vp = document.getElementById("vp");
+
+function applyT() { vp.setAttribute("transform", `translate(${tx},${ty}) scale(${scale})`); }
+function zoom(f) { scale = Math.max(0.28, Math.min(2.0, scale * f)); applyT(); }
+function fitView() {
+  const c = document.getElementById("canvas");
+  if (!c.clientWidth) return;
+  const sx = (c.clientWidth - 20) / 1740;
+  const sy = (c.clientHeight - 20) / 2420;
+  scale = Math.max(0.32, Math.min(sx, sy, 0.72));
+  tx = (c.clientWidth - 1740 * scale) / 2;
+  ty = 10;
+  applyT();
+}
+function focusNode(n) {
+  const c = document.getElementById("canvas");
+  if (!c.clientWidth) return;
+  const cx = n.x + n.w/2, cy = n.y + n.h/2;
+  scale = 0.92;
+  tx = c.clientWidth/2 - cx * scale;
+  ty = c.clientHeight/2 - cy * scale;
+  applyT();
+}
+
+function svgEl(tag, attrs = {}) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  return el;
+}
+
+function drawTaskIcon(g, icon, x, y) {
+  if (icon === "user") {
+    g.appendChild(svgEl("circle", { cx:x+9, cy:y+7, r:3.4, class:"n-ico", "stroke-width":"1.5" }));
+    g.appendChild(svgEl("path", { d:`M${x+3},${y+16} C${x+3},${y+11} ${x+15},${y+11} ${x+15},${y+16}`, class:"n-ico", "stroke-width":"1.5" }));
+  } else if (icon === "service") {
+    g.appendChild(svgEl("circle", { cx:x+8, cy:y+8, r:4.2, class:"n-ico", "stroke-width":"1.6", "stroke-dasharray":"2.2 1.4" }));
+    g.appendChild(svgEl("circle", { cx:x+14, cy:y+13, r:3.2, class:"n-ico", "stroke-width":"1.4", "stroke-dasharray":"1.8 1.2" }));
+  } else if (icon === "script") {
+    g.appendChild(svgEl("path", { d:`M${x+5},${y+4} H${x+15} L${x+13},${y+16} H${x+3} Z`, class:"n-ico", "stroke-width":"1.4" }));
+    g.appendChild(svgEl("line", { x1:x+6, y1:y+8, x2:x+12, y2:y+8, class:"n-ico", "stroke-width":"1.1" }));
+    g.appendChild(svgEl("line", { x1:x+5, y1:y+12, x2:x+11, y2:y+12, class:"n-ico", "stroke-width":"1.1" }));
+  } else if (icon === "rule") {
+    g.appendChild(svgEl("rect", { x:x+4, y:y+4, width:13, height:11, class:"n-ico", "stroke-width":"1.4" }));
+    g.appendChild(svgEl("line", { x1:x+4, y1:y+8, x2:x+17, y2:y+8, class:"n-ico", "stroke-width":"1.2" }));
+    g.appendChild(svgEl("line", { x1:x+9, y1:y+8, x2:x+9, y2:y+15, class:"n-ico", "stroke-width":"1.2" }));
+  }
+}
+
+function drawSubMarker(g, cx, by) {
+  g.appendChild(svgEl("rect", { x:cx-6, y:by-13, width:12, height:10, fill:"#0b1120", class:"n-ico", "stroke-width":"1.3" }));
+  g.appendChild(svgEl("line", { x1:cx, y1:by-11, x2:cx, y2:by-5, class:"n-ico", "stroke-width":"1.3" }));
+  g.appendChild(svgEl("line", { x1:cx-3, y1:by-8, x2:cx+3, y2:by-8, class:"n-ico", "stroke-width":"1.3" }));
+}
+
+function drawMultiMarker(g, cx, by) {
+  [-4, 0, 4].forEach(dx => g.appendChild(svgEl("line", { x1:cx+dx, y1:by-12, x2:cx+dx, y2:by-4, class:"n-ico", "stroke-width":"1.6" })));
+}
+
+function draw() {
+  const ll = document.getElementById("llayer");
+  const el = document.getElementById("elayer");
+  const nl = document.getElementById("nlayer");
+  ll.innerHTML = ""; el.innerHTML = ""; nl.innerHTML = "";
+
+  // Swimlanes
+  LANES.forEach(ln => {
+    const r = svgEl("rect", { x:ln.x, y:ln.y, width:ln.w, height:ln.h, class:"lane-box" });
+    if (hlKey === "swimlane") { r.setAttribute("stroke","#facc15"); r.setAttribute("stroke-width","3"); }
+    ll.appendChild(r);
+    const t = svgEl("text", { x:ln.x+14, y:ln.y+18, class:"lane-lbl" });
+    t.textContent = ln.lbl;
+    ll.appendChild(t);
+  });
+
+  // Edges
+  EDGES.forEach(e => {
+    const ts = st[e.to], fs = st[e.from];
+    let cls = "e-pending";
+    if (ts === "error" || fs === "error") cls = "e-error";
+    else if (ts === "running") cls = "e-running";
+    else if (ts === "done") cls = "e-done";
+    const p = svgEl("path", { d:e.d, class:`e-path ${cls}` });
+    if (hlKey === "seq_flow") { p.setAttribute("stroke","#facc15"); p.setAttribute("stroke-width","3.5"); }
+    el.appendChild(p);
+    if (e.lbl) {
+      const t = svgEl("text", { x:e.lx, y:e.ly, class:"edge-lbl" });
+      t.textContent = e.lbl;
+      el.appendChild(t);
+    }
+  });
+
+  // Loop-back Edges
+  LOOPS.forEach(lp => {
+    const isErr = st[lp.gate] === "error";
+    const p = svgEl("path", { d:lp.d, class:`e-path ${isErr ? "e-error" : "e-pending"}` });
+    if (!isErr) p.setAttribute("stroke-dasharray", "5 4");
+    el.appendChild(p);
+    const t = svgEl("text", { x:lp.lx, y:lp.ly, class:"edge-lbl", fill: isErr ? "#f87171" : "#64748b" });
+    t.textContent = lp.lbl;
+    el.appendChild(t);
+  });
+
+  // Reference Artifacts (Data Object, Document, Multi-Doc, Data Store, Annotation)
+  ARTIFACTS.forEach(a => {
+    const p = svgEl("path", { d:a.link, class:"e-assoc" });
+    if (hlKey === "msg_flow") { p.setAttribute("stroke","#facc15"); p.setAttribute("stroke-width","3"); }
+    el.appendChild(p);
+
+    const g = svgEl("g", { class: (hlKey && a.sym.includes(hlKey)) ? "st-done st-highlight" : "st-pending" });
+    if (a.kind === "data_obj") {
+      g.appendChild(svgEl("path", { d:`M${a.x},${a.y} H${a.x+a.w-16} L${a.x+a.w},${a.y+16} V${a.y+a.h} H${a.x} Z`, class:"n-shape" }));
+      g.appendChild(svgEl("polyline", { points:`${a.x+a.w-16},${a.y} ${a.x+a.w-16},${a.y+16} ${a.x+a.w},${a.y+16}`, fill:"none", stroke:"#64748b", "stroke-width":"1.5" }));
+    } else if (a.kind === "doc") {
+      g.appendChild(svgEl("path", { d:`M${a.x},${a.y} H${a.x+a.w} V${a.y+a.h-10} Q${a.x+a.w*0.75},${a.y+a.h-20} ${a.x+a.w*0.5},${a.y+a.h-10} Q${a.x+a.w*0.25},${a.y+a.h} ${a.x},${a.y+a.h-10} Z`, class:"n-shape" }));
+    } else if (a.kind === "multidoc") {
+      g.appendChild(svgEl("rect", { x:a.x+8, y:a.y-8, width:a.w, height:a.h-6, rx:2, fill:"#0f172a", stroke:"#475569", "stroke-width":"1.4" }));
+      g.appendChild(svgEl("rect", { x:a.x+4, y:a.y-4, width:a.w, height:a.h-6, rx:2, fill:"#131c31", stroke:"#475569", "stroke-width":"1.4" }));
+      g.appendChild(svgEl("path", { d:`M${a.x},${a.y} H${a.x+a.w} V${a.y+a.h-10} Q${a.x+a.w*0.75},${a.y+a.h-18} ${a.x+a.w*0.5},${a.y+a.h-10} Q${a.x+a.w*0.25},${a.y+a.h-2} ${a.x},${a.y+a.h-10} Z`, class:"n-shape" }));
+    } else if (a.kind === "datastore") {
+      const rx = a.w/2, ry = 10;
+      g.appendChild(svgEl("path", { d:`M${a.x},${a.y+ry} A${rx},${ry} 0 0,1 ${a.x+a.w},${a.y+ry} V${a.y+a.h-ry} A${rx},${ry} 0 0,1 ${a.x},${a.y+a.h-ry} Z`, class:"n-shape" }));
+      g.appendChild(svgEl("ellipse", { cx:a.x+rx, cy:a.y+ry, rx:rx, ry:ry, class:"n-shape" }));
+    } else if (a.kind === "annotation") {
+      g.appendChild(svgEl("polyline", { points:`${a.x+16},${a.y} ${a.x},${a.y} ${a.x},${a.y+a.h} ${a.x+16},${a.y+a.h}`, fill:"none", stroke: (hlKey==="annotation"?"#facc15":"#64748b"), "stroke-width":"2.2" }));
+    }
+    a.txt.split("\n").forEach((ln, li) => {
+      const t = svgEl("text", { x: a.kind==="annotation" ? a.x+12 : a.x+a.w/2, y: a.y + (a.kind==="datastore"?34:24) + li*16, "text-anchor": a.kind==="annotation" ? "start" : "middle", "font-size":"11", class:"n-txt" });
+      t.textContent = ln;
+      g.appendChild(t);
+    });
+    nl.appendChild(g);
+  });
+
+  // Main Flow Nodes
+  NODES.forEach((n, i) => {
+    const isHL = hlKey && n.sym.includes(hlKey);
+    const g = svgEl("g", { class:`st-${st[n.id]} ${isHL ? "st-highlight" : ""}` });
+    g.style.cursor = "pointer";
+    g.onclick = () => showDetail(i, true);
+
+    const cx = n.x + n.w/2, cy = n.y + n.h/2;
+
+    if (n.shape === "start") {
+      g.appendChild(svgEl("circle", { cx, cy, r:n.w/2, class:"n-shape" }));
+      const t = svgEl("text", { x:cx, y:cy+4, "text-anchor":"middle", "font-size":"10.5", "font-weight":"800", class:"n-txt" });
+      t.textContent = n.txt; g.appendChild(t);
+
+    } else if (n.shape === "end") {
+      const c = svgEl("circle", { cx, cy, r:n.w/2, class:"n-shape" });
+      c.style.strokeWidth = "5.5";
+      g.appendChild(c);
+      n.txt.split("\n").forEach((l, li) => {
+        const t = svgEl("text", { x:cx, y:cy-2+li*14, "text-anchor":"middle", "font-size":"10.5", "font-weight":"800", class:"n-txt" });
+        t.textContent = l; g.appendChild(t);
+      });
+
+    } else if (n.shape === "timer") {
+      g.appendChild(svgEl("circle", { cx, cy, r:n.w/2, class:"n-shape" }));
+      g.appendChild(svgEl("circle", { cx, cy, r:n.w/2 - 5, class:"n-ico", "stroke-width":"1.6" }));
+      g.appendChild(svgEl("line", { x1:cx, y1:cy, x2:cx, y2:cy-13, class:"n-ico", "stroke-width":"2" }));
+      g.appendChild(svgEl("line", { x1:cx, y1:cy, x2:cx+10, y2:cy+4, class:"n-ico", "stroke-width":"2" }));
+      const t = svgEl("text", { x:cx, y:n.y+n.h+15, "text-anchor":"middle", "font-size":"10.5", "font-weight":"700", class:"n-txt" });
+      t.textContent = "Timer ctx.sleep"; g.appendChild(t);
+
+    } else if (n.shape === "xor" || n.shape === "and") {
+      g.appendChild(svgEl("polygon", { points:`${cx},${n.y} ${n.x+n.w},${cy} ${cx},${n.y+n.h} ${n.x},${cy}`, class:"n-shape" }));
+      if (n.shape === "xor") {
+        // Small official X badge at top corner inside diamond
+        g.appendChild(svgEl("line", { x1:cx-6, y1:n.y+12, x2:cx+6, y2:n.y+24, class:"n-ico", "stroke-width":"2.2" }));
+        g.appendChild(svgEl("line", { x1:cx+6, y1:n.y+12, x2:cx-6, y2:n.y+24, class:"n-ico", "stroke-width":"2.2" }));
+        const ls = n.txt.split("\n");
+        ls.forEach((l, li) => {
+          const t = svgEl("text", { x:cx, y:cy - (ls.length-1)*7 + li*15 + 10, "text-anchor":"middle", "font-size":"11", class:"n-txt" });
+          t.textContent = l; g.appendChild(t);
+        });
+      } else {
+        // Big official + inside parallel gateway
+        g.appendChild(svgEl("line", { x1:cx, y1:cy-13, x2:cx, y2:cy+13, class:"n-ico", "stroke-width":"3.2" }));
+        g.appendChild(svgEl("line", { x1:cx-13, y1:cy, x2:cx+13, y2:cy, class:"n-ico", "stroke-width":"3.2" }));
+        const t = svgEl("text", { x:cx, y:n.y+n.h+14, "text-anchor":"middle", "font-size":"10", "font-weight":"800", class:"n-txt" });
+        t.textContent = n.txt.split("\n")[0]; g.appendChild(t);
+      }
+
+    } else if (n.shape === "manual_in") {
+      // ISO 5807 Slanted-top Trapezoid
+      g.appendChild(svgEl("polygon", { points:`${n.x},${n.y+16} ${n.x+n.w},${n.y} ${n.x+n.w},${n.y+n.h} ${n.x},${n.y+n.h}`, class:"n-shape" }));
+      const ls = n.txt.split("\n");
+      ls.forEach((l, li) => {
+        const t = svgEl("text", { x:cx, y:cy + 4 - (ls.length-1)*8 + li*17, "text-anchor":"middle", "font-size":"11.5", class:"n-txt" });
+        t.textContent = l; g.appendChild(t);
+      });
+
+    } else if (n.shape === "prep") {
+      // ISO 5807 Hexagon (Preparation)
+      const ins = 26;
+      g.appendChild(svgEl("polygon", { points:`${n.x+ins},${n.y} ${n.x+n.w-ins},${n.y} ${n.x+n.w},${cy} ${n.x+n.w-ins},${n.y+n.h} ${n.x+ins},${n.y+n.h} ${n.x},${cy}`, class:"n-shape" }));
+      drawTaskIcon(g, "user", n.x+28, n.y+8);
+      const ls = n.txt.split("\n");
+      ls.forEach((l, li) => {
+        const t = svgEl("text", { x:cx+6, y:cy - (ls.length-1)*9 + li*18 + 4, "text-anchor":"middle", "font-size":"11.5", class:"n-txt" });
+        t.textContent = l; g.appendChild(t);
+      });
+
+    } else if (n.shape === "group6") {
+      const items = [
+        { t:"1. TOPO + SOND\nSIRGAS 2000 + SPT", ic:"user" },
+        { t:"2. ARQ + IMPL + PAV\n26 Pranchas + NBR 9050", ic:"user" },
+        { t:"3. EST + FUN + MURO\nEdiLabs OK-02 + NBR 6118", ic:"rule" },
+        { t:"4. HID + DRE + GAS\nPredial + Drenagem Ext.", ic:"user" },
+        { t:"5. ELE + ILU + SPDA\n45 LED + Cabeamento", ic:"user" },
+        { t:"6. PPCI + HVAC\nCERCON + Climatização", ic:"rule" }
+      ];
+      const bw = 248, gap = 20;
+      items.forEach((it, k) => {
+        const bx = n.x + k * (bw + gap);
+        // Fork & Join distributor lines
+        g.appendChild(svgEl("line", { x1:bx+bw/2, y1:n.y-16, x2:bx+bw/2, y2:n.y, stroke:"#475569", "stroke-width":"1.5" }));
+        g.appendChild(svgEl("line", { x1:bx+bw/2, y1:n.y+n.h, x2:bx+bw/2, y2:n.y+n.h+14, stroke:"#475569", "stroke-width":"1.5" }));
+        g.appendChild(svgEl("rect", { x:bx, y:n.y, width:bw, height:n.h, rx:9, class:"n-shape" }));
+        drawTaskIcon(g, it.ic, bx+8, n.y+7);
+        drawMultiMarker(g, bx+bw/2-14, n.y+n.h);
+        drawSubMarker(g, bx+bw/2+14, n.y+n.h);
+        it.t.split("\n").forEach((l, li) => {
+          const t = svgEl("text", { x:bx+bw/2, y:n.y+44+li*18, "text-anchor":"middle", "font-size":"11.5", class:"n-txt" });
+          t.textContent = l; g.appendChild(t);
+        });
+      });
+      // Horizontal bus bars connecting to Fork & Join
+      g.appendChild(svgEl("line", { x1:n.x+bw/2, y1:n.y-16, x2:n.x+5*(bw+gap)+bw/2, y2:n.y-16, stroke:"#475569", "stroke-width":"1.5" }));
+      g.appendChild(svgEl("line", { x1:n.x+bw/2, y1:n.y+n.h+14, x2:n.x+5*(bw+gap)+bw/2, y2:n.y+n.h+14, stroke:"#475569", "stroke-width":"1.5" }));
+
+    } else if (n.shape === "group3c" || n.shape === "group3b") {
+      const items = n.shape === "group3c"
+        ? [
+            { t:"Trilha 3A: Folhas A0–A4 (ISO 5457)\nPage Setup/Aba 1:1 (LISP) + CTB ISO 128-2", ic:"script" },
+            { t:"Trilha 3B: Notas & Textos (ISO 3098)\nAlturas 1,8–20 mm + EXTMIN/EXTMAX", ic:"rule" },
+            { t:"Trilha 3C: Carimbo 180mm (ISO 7200)\nRT/CREA-GO + Tarja LO (26+ Pranchas)", ic:"user" }
+          ]
+        : [
+            { t:"Trilha 4A: 11 Famílias & 16 IFCSYSTEM\nPset_UEG_LO_Governanca + 7 Cores", ic:"service" },
+            { t:"Trilha 4B: Clash Detection 3D SI (v2.0)\n22→0 Clashes Críticos • 58 Luvas NBR", ic:"service", errEv:true },
+            { t:"Trilha 4C: 3DViewer + Viewer Local\nAuditoria Visual WebGL + Quantitativo SINAPI", ic:"service" }
+          ];
+      const bw = 440, gap = 45;
+      items.forEach((it, k) => {
+        const bx = n.x + k * (bw + gap);
+        g.appendChild(svgEl("line", { x1:bx+bw/2, y1:n.y-14, x2:bx+bw/2, y2:n.y, stroke:"#475569", "stroke-width":"1.5" }));
+        g.appendChild(svgEl("line", { x1:bx+bw/2, y1:n.y+n.h, x2:bx+bw/2, y2:n.y+n.h+14, stroke:"#475569", "stroke-width":"1.5" }));
+        g.appendChild(svgEl("rect", { x:bx, y:n.y, width:bw, height:n.h, rx:10, class:"n-shape" }));
+        drawTaskIcon(g, it.ic, bx+10, n.y+8);
+        drawSubMarker(g, bx+bw/2, n.y+n.h);
+        it.t.split("\n").forEach((l, li) => {
+          const t = svgEl("text", { x:bx+bw/2+6, y:n.y+42+li*19, "text-anchor":"middle", "font-size":"12", class:"n-txt" });
+          t.textContent = l; g.appendChild(t);
+        });
+        // Boundary Error Event attached to Clash Detection 3D!
+        if (it.errEv) {
+          const ex = bx + bw - 22, ey = n.y + n.h;
+          const eg = svgEl("g");
+          eg.appendChild(svgEl("circle", { cx:ex, cy:ey, r:16, fill:"#450a0a", stroke: (hlKey==="ev_error"?"#facc15":"#ef4444"), "stroke-width":"2" }));
+          eg.appendChild(svgEl("circle", { cx:ex, cy:ey, r:12.5, fill:"none", stroke:"#ef4444", "stroke-width":"1.4" }));
+          eg.appendChild(svgEl("polygon", { points:`${ex+2},${ey-8} ${ex-5},${ey+1} ${ex+1},${ey+1} ${ex-2},${ey+8} ${ex+6},${ey-1} ${ex},${ey-1}`, fill:"#fca5a5" }));
+          g.appendChild(eg);
+        }
+      });
+      g.appendChild(svgEl("line", { x1:n.x+bw/2, y1:n.y-14, x2:n.x+2*(bw+gap)+bw/2, y2:n.y-14, stroke:"#475569", "stroke-width":"1.5" }));
+      g.appendChild(svgEl("line", { x1:n.x+bw/2, y1:n.y+n.h+14, x2:n.x+2*(bw+gap)+bw/2, y2:n.y+n.h+14, stroke:"#475569", "stroke-width":"1.5" }));
+
+    } else {
+      // Standard BPMN Task (Rounded Rect + Corner Type Icon)
+      g.appendChild(svgEl("rect", { x:n.x, y:n.y, width:n.w, height:n.h, rx:10, class:"n-shape" }));
+      if (n.icon) drawTaskIcon(g, n.icon, n.x+10, n.y+8);
+      const ls = n.txt.split("\n");
+      ls.forEach((l, li) => {
+        const t = svgEl("text", { x:cx+8, y:cy - (ls.length-1)*9 + li*18 + 4, "text-anchor":"middle", "font-size":"12", class:"n-txt" });
+        t.textContent = l; g.appendChild(t);
+      });
+    }
+
+    nl.appendChild(g);
+  });
+
+  // Side list
+  const sl = document.getElementById("slist");
+  sl.innerHTML = "";
+  NODES.forEach((n, i) => {
+    const d = document.createElement("div");
+    d.className = `srow ${st[n.id]}`;
+    d.onclick = () => showDetail(i, true);
+    const shortTxt = n.txt.replace(/\n/g, " ").slice(0, 32);
+    d.innerHTML = `<span style="display:flex;align-items:center;"><span class="dot ${st[n.id]}"></span>${i+1}. ${shortTxt}</span><span class="sym-tag">${n.shape.toUpperCase()}</span>`;
+    sl.appendChild(d);
+  });
+}
+
+function showDetail(i, doFocus) {
+  const n = NODES[i];
+  document.getElementById("d-sym").textContent = n.symLbl;
+  document.getElementById("d-ai").textContent = "IA: " + n.ai;
+  document.getElementById("d-sw").textContent = n.sw;
+  document.getElementById("d-title").textContent = `${i+1}. ${n.txt.replace(/\n/g, " — ")}`;
+  document.getElementById("d-desc").textContent = n.desc;
+  document.getElementById("d-std").textContent = n.std;
+  document.getElementById("d-gate").textContent = n.gate;
+  document.getElementById("d-cmd").textContent = n.cmd;
+  if (doFocus) focusNode(n);
+}
+
+function stepNext() {
+  if (idx >= 0 && idx < NODES.length) {
+    if (st[NODES[idx].id] === "error") return;
+    st[NODES[idx].id] = "done";
+  }
+  idx++;
+  if (idx >= NODES.length) {
+    clearInterval(timer); timer = null;
+    draw(); fitView(); return;
+  }
+  st[NODES[idx].id] = "running";
+  draw(); showDetail(idx, true);
+}
+
+function playAll() {
+  if (timer) { clearInterval(timer); timer = null; return; }
+  if (idx >= NODES.length - 1) resetAll();
+  stepNext();
+  timer = setInterval(() => {
+    if (idx >= NODES.length - 1) {
+      if (idx >= 0 && st[NODES[idx].id] === "running") st[NODES[idx].id] = "done";
+      clearInterval(timer); timer = null;
+      draw(); fitView();
+    } else stepNext();
+  }, 1450);
+}
+
+function triggerGap() {
+  clearInterval(timer); timer = null;
+  if (idx < 0) {
+    // Jump straight to GATE 4 to demonstrate the real 22-clash interruption & loop
+    for (let k = 0; k < 18; k++) st[NODES[k].id] = "done";
+    idx = 18; // GATE 4
+  }
+  st[NODES[idx].id] = "error";
+  draw(); showDetail(idx, true);
+  document.getElementById("d-cmd").textContent =
+    `[ERRO / INTERRUPÇÃO ISO GATE] Gap bloqueante detectado em ${NODES[idx].id.toUpperCase()}!\n` +
+    `Fluxo interrompido em VERMELHO — acionando loop de retorno corretivo.\n` +
+    `Clique em '🔧 Corrigir Gap & Retomar' para revalidar e prosseguir.`;
+}
+
+function fixGap() {
+  if (idx < 0 || idx >= NODES.length) return;
+  st[NODES[idx].id] = "done";
+  draw();
+  setTimeout(stepNext, 420);
+}
+
+function resetAll() {
+  clearInterval(timer); timer = null; idx = -1;
+  NODES.forEach(n => st[n.id] = "pending");
+  draw(); fitView();
+}
+
+function jumpToSymbol(key, label) {
+  hlKey = key;
+  document.getElementById("hlBanner").textContent = `★ Destacando símbolo ISO: ${label}`;
+  openTab('tab3', document.querySelectorAll('.tab-btn')[2]);
+  draw();
+  const matchIdx = NODES.findIndex(n => n.sym.includes(key));
+  if (matchIdx >= 0) {
+    setTimeout(() => showDetail(matchIdx, true), 90);
+  }
+}
+
+function clearHighlight() {
+  hlKey = null;
+  document.getElementById("hlBanner").textContent = "";
+  draw();
+}
+
+// Pan & Zoom
+const cv = document.getElementById("canvas");
+let drag = false, sx = 0, sy = 0;
+cv.addEventListener("mousedown", e => { drag = true; sx = e.clientX - tx; sy = e.clientY - ty; });
+window.addEventListener("mouseup", () => drag = false);
+window.addEventListener("mousemove", e => { if (!drag) return; tx = e.clientX - sx; ty = e.clientY - sy; applyT(); });
+cv.addEventListener("wheel", e => { e.preventDefault(); zoom(e.deltaY < 0 ? 1.12 : 0.89); }, { passive: false });
+
+renderCatalog('all');
+draw();
+</script>
+</body>
+</html>

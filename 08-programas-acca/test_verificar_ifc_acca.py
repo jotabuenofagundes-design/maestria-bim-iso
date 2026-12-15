@@ -200,6 +200,52 @@ class TestVerificador(unittest.TestCase):
         ifc = self._arquivo(montar(), "ok.ifc")
         self.assertEqual(vif.main([str(ifc), "--json", str(self.dir / "nao" / "existe" / "r.json")]), 2)
 
+    def test_nome_edificius_sem_fabricante_acca_nao_e_acca(self):
+        # Caso real: IFC gerado por script Python com aplicação chamada "..._Edificius".
+        corpo = CORPO_VALIDO.replace("'ACCA software'", "'UEG - Gerencia de Infraestrutura'").replace(
+            "'Edificius','Edificius'", "'SLMB_R06_OpenBIM_Edificius','SLMB_R06'")
+        rel = vif.avaliar(self._arquivo(montar(origem="Python OpenBIM IFC2X3", corpo=corpo)))
+        self.assertFalse(rel["origem_acca"])
+        self.assertTrue(any("não foi exportado" in a for a in rel["alertas"]))
+        self.assertEqual(rel["aplicacoes"][0]["fabricante"], "UEG - Gerencia de Infraestrutura")
+
+    def test_fabricante_acca_declarado(self):
+        rel = vif.avaliar(self._arquivo(montar(origem="OutroCAD")))
+        self.assertTrue(rel["origem_acca"])  # fabricante da IfcApplication é 'ACCA software'
+
+    def test_arquivo_truncado_reprova(self):
+        completo = montar()
+        for corte, motivo in (
+            (completo.replace("ENDSEC;\nEND-ISO-10303-21;\n", ""), "sem encerramento"),
+            (completo[: completo.index("#62=")] + "#62=IFCOPENINGELEMENT('6Yv", "meio do registro"),
+            (completo.replace("END-ISO-10303-21;\n", "#99=IFCWALL('abc"), "texto aberto"),
+            (completo + "/* comentário sem fim", "comentário aberto"),
+        ):
+            with self.subTest(motivo=motivo):
+                rel = vif.avaliar(self._arquivo(corte))
+                self.assertEqual(rel["situacao"], "REPROVADO", motivo)
+
+    def test_varias_secoes_data_aceitas(self):
+        texto = montar().replace("ENDSEC;\nEND-ISO-10303-21;", "ENDSEC;\nDATA;\n#900=IFCWALL('9Yv',$,'P2',$,'ARQ',$,$,$);\nENDSEC;\nEND-ISO-10303-21;")
+        self.assertEqual(vif.avaliar(self._arquivo(texto))["situacao"], "APROVADO")
+
+    def test_compatibilidade_motor_clash(self):
+        rel = vif.avaliar(self._arquivo(montar()))
+        self.assertFalse(rel["compativel_motor_clash"])  # ObjectType vazio no fixture
+        corpo = CORPO_VALIDO.replace("'Parede',$,$", "'Parede',$,'ARQ'").replace("'Pilar',$,$", "'Pilar',$,'EST'")
+        corpo += "#80=IFCFACETEDBREP(#81);\n"
+        rel = vif.avaliar(self._arquivo(montar(corpo=corpo)))
+        self.assertTrue(rel["compativel_motor_clash"], rel["alertas"])
+        corpo2 = corpo + "#82=IFCEXTRUDEDAREASOLID(#1,#2,#3,1.);\n"
+        rel = vif.avaliar(self._arquivo(montar(corpo=corpo2)))
+        self.assertFalse(rel["compativel_motor_clash"])
+
+    def test_disciplinas_iguais_as_do_motor(self):
+        motor = (Path(__file__).resolve().parents[1] / "03-scripts-bim-clash" / "clash_detection_3d.py").read_text(encoding="utf-8")
+        import re as _re
+        pares = _re.findall(r'\("([A-Z]{3})",\s*"([A-Z]{3})"\)', motor)
+        self.assertEqual({d for p in pares for d in p}, vif.DISCIPLINAS_MOTOR_CLASH)
+
     def test_analisar_parametros(self):
         self.assertEqual(
             vif.analisar_parametros("'a''b',#12,.T.,$,*,(1.5,'x'),IFCLABEL('y')"),

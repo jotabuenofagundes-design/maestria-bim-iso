@@ -36,6 +36,19 @@ CLASSES_CONSTRUTIVAS = (
     "IFCPILE", "IFCDOOR", "IFCWINDOW", "IFCSTAIR", "IFCROOF", "IFCRAILING",
     "IFCPIPESEGMENT", "IFCFLOWSEGMENT", "IFCOPENINGELEMENT", "IFCSPACE",
 )
+# Contrato do motor 03-scripts-bim-clash/clash_detection_3d.py (manter igual a HARD_CLASH_PAIRS e
+# CONTACT_INTERFACE_PAIRS de lá; um teste confere): ele só lê geometria IfcFacetedBrep e usa o
+# ObjectType do elemento como código de disciplina.
+DISCIPLINAS_MOTOR_CLASH = {"ARQ", "EST", "FUN", "ILU", "CER", "HID", "PAV"}
+GEOMETRIA_MOTOR_CLASH = "IFCFACETEDBREP"
+GEOMETRIAS_NAO_LIDAS = (
+    "IFCEXTRUDEDAREASOLID", "IFCTRIANGULATEDFACESET", "IFCPOLYGONALFACESET", "IFCMAPPEDITEM",
+    "IFCBOOLEANCLIPPINGRESULT", "IFCBOOLEANRESULT", "IFCADVANCEDBREP", "IFCSWEPTDISKSOLID",
+    "IFCREVOLVEDAREASOLID", "IFCFACEBASEDSURFACEMODEL", "IFCSHELLBASEDSURFACEMODEL",
+)
+# Classes cujo ObjectType (5º atributo) o motor usa como disciplina.
+CLASSES_COM_DISCIPLINA = tuple(c for c in CLASSES_CONSTRUTIVAS if c not in ("IFCOPENINGELEMENT", "IFCSPACE"))
+
 # Entidades guardadas por id para resolver a unidade de comprimento do projeto.
 ENTIDADES_UNIDADE = {"IFCUNITASSIGNMENT", "IFCSIUNIT", "IFCCONVERSIONBASEDUNIT",
                      "IFCCONVERSIONBASEDUNITWITHOFFSET"}
@@ -54,7 +67,7 @@ RE_TOKEN = re.compile(
 # ---------------------------------------------------------------------------
 # Leitura de registros
 # ---------------------------------------------------------------------------
-def registros_step(fh, sha) -> Iterator[str]:
+def registros_step(fh, sha, estado: Optional[Dict[str, bool]] = None) -> Iterator[str]:
     """Divide o fluxo em registros STEP, ignorando ';' dentro de textos e comentários.
 
     O escape '' dentro de texto funciona por alternância: fechar e reabrir o texto
@@ -98,6 +111,9 @@ def registros_step(fh, sha) -> Iterator[str]:
             partes.append(bloco[inicio:])
         anterior = bloco[-1]
     resto = "".join(partes).strip()
+    if estado is not None:
+        # Texto, comentário ou registro sem ';' no fim indicam arquivo truncado.
+        estado["fim_incompleto"] = em_texto or em_comentario or bool(resto)
     if resto:
         yield resto
 
@@ -199,21 +215,38 @@ def analisar_ifc(caminho: Path) -> Dict[str, Any]:
     cabecalho: Dict[str, List[Any]] = {}
     projetos: List[List[Any]] = []
     aplicacoes: List[List[Any]] = []
+    organizacoes: Dict[str, str] = {}   # id → nome, para achar o fabricante declarado da aplicação
     unidades: Dict[str, Tuple[str, str]] = {}
     primeiro_registro: Optional[str] = None
+    ultimo_registro = ""
+    secoes: List[str] = []           # sequência de HEADER/DATA/ENDSEC, para conferir a estrutura
+    object_types: Counter = Counter()
+    estado: Dict[str, bool] = {}
 
     with caminho.open("rb") as fh:
-        for reg in registros_step(fh, sha):
+        for reg in registros_step(fh, sha, estado):
+            limpo = reg.strip().upper()
             if primeiro_registro is None:
-                primeiro_registro = reg.strip().upper()
+                primeiro_registro = limpo
+            ultimo_registro = limpo
+            if limpo in ("HEADER", "DATA", "ENDSEC"):
+                secoes.append(limpo)
+                continue
             m = RE_ENTIDADE.match(reg)
             if m:
                 ident, tipo, args = "#" + m.group(1), m.group(2).upper(), m.group(3)
                 contagem[tipo] += 1
-                if tipo == "IFCPROJECT":
+                if tipo in CLASSES_COM_DISCIPLINA:
+                    a = analisar_parametros(args)
+                    ot = a[4] if len(a) > 4 and isinstance(a[4], str) and not a[4].startswith("#") else None
+                    object_types[ot.strip().upper() if ot else "(vazio)"] += 1
+                elif tipo == "IFCPROJECT":
                     projetos.append(analisar_parametros(args))
                 elif tipo == "IFCAPPLICATION":
                     aplicacoes.append(analisar_parametros(args))
+                elif tipo == "IFCORGANIZATION":
+                    a = analisar_parametros(args)
+                    organizacoes[ident] = a[1] if len(a) > 1 and isinstance(a[1], str) else ""
                 elif tipo in ENTIDADES_UNIDADE:
                     unidades[ident] = (tipo, args)
                 continue
@@ -231,11 +264,29 @@ def analisar_ifc(caminho: Path) -> Dict[str, Any]:
     sistema_origem = fn[5] if len(fn) > 5 and isinstance(fn[5], str) else ""
 
     unidade, problema_unidade = _resolver_unidade(projetos, unidades)
+    # HEADER; ... ENDSEC; seguido de uma ou mais seções DATA; ... ENDSEC; (ISO 10303-21).
+    corpo = secoes[2:]
+    estrutura_ok = (
+        secoes[:2] == ["HEADER", "ENDSEC"]
+        and len(corpo) >= 2
+        and corpo == ["DATA", "ENDSEC"] * (len(corpo) // 2)
+    )
     return {
         "cabecalho_iso": primeiro_registro == "ISO-10303-21",
+        "encerramento_ok": ultimo_registro == "END-ISO-10303-21" and estrutura_ok,
+        "fim_incompleto": bool(estado.get("fim_incompleto")),
+        "object_types": object_types,
         "esquema": esquema,
         "sistema_origem": sistema_origem,
-        "aplicacoes": [[a for a in ap if isinstance(a, str) and not a.startswith("#")] for ap in aplicacoes],
+        # IfcApplication(ApplicationDeveloper, Version, ApplicationFullName, ApplicationIdentifier)
+        "aplicacoes": [
+            {
+                "fabricante": organizacoes.get(ap[0], "") if ap and isinstance(ap[0], str) else "",
+                "versao": ap[1] if len(ap) > 1 and isinstance(ap[1], str) else "",
+                "nome": ap[2] if len(ap) > 2 and isinstance(ap[2], str) else "",
+            }
+            for ap in aplicacoes
+        ],
         "unidade_comprimento": unidade,
         "problema_unidade": problema_unidade,
         "contagem": contagem,
@@ -265,6 +316,13 @@ def avaliar(caminho: Path) -> Dict[str, Any]:
 
     if not fatos["cabecalho_iso"]:
         bloqueantes.append("Cabeçalho 'ISO-10303-21' ausente: o arquivo não é um IFC STEP válido.")
+    if fatos["fim_incompleto"]:
+        bloqueantes.append("Arquivo termina no meio de um registro, texto ou comentário: exportação interrompida.")
+    if not fatos["encerramento_ok"]:
+        bloqueantes.append(
+            "Encerramento STEP ausente ou fora de ordem (HEADER/ENDSEC/DATA/ENDSEC/END-ISO-10303-21): "
+            "o arquivo pode estar truncado."
+        )
 
     esquema = fatos["esquema"]
     if not esquema:
@@ -301,10 +359,38 @@ def avaliar(caminho: Path) -> Dict[str, Any]:
     if contagem.get("IFCOPENINGELEMENT", 0) == 0:
         alertas.append("Nenhum IfcOpeningElement: luvas e aberturas não serão conferidas no Gate 4.")
 
-    origem = " ".join([fatos["sistema_origem"]] + [" ".join(a) for a in fatos["aplicacoes"]])
-    eh_acca = bool(re.search(r"ACCA|EDIFICIUS|EDILUS|USBIM", origem, re.IGNORECASE))
+    # Compatibilidade com o motor de clash do repositório (não reprova o IFC, mas invalida o clash).
+    problemas_motor: List[str] = []
+    n_brep = contagem.get(GEOMETRIA_MOTOR_CLASH, 0)
+    outras = {g: contagem[g] for g in GEOMETRIAS_NAO_LIDAS if contagem.get(g)}
+    if outras:
+        problemas_motor.append(
+            f"Geometrias que o motor de clash não lê (só lê IfcFacetedBrep, encontrado {n_brep}): {outras}."
+        )
+    ots: Counter = fatos["object_types"]
+    fora = {k: v for k, v in ots.items() if k not in DISCIPLINAS_MOTOR_CLASH}
+    if fora:
+        problemas_motor.append(
+            f"ObjectType fora dos códigos de disciplina do motor {sorted(DISCIPLINAS_MOTOR_CLASH)}: {fora}. "
+            "Esses elementos não são comparados."
+        )
+    for prob in problemas_motor:
+        alertas.append(f"[Motor de clash] {prob}")
+
+    # Rastreabilidade: só conta como ACCA quem DECLARA a ACCA como sistema de origem ou fabricante.
+    # Citar "Edificius" ou "EdiLus" só no nome da aplicação não basta (um script pode usar o nome).
+    declarado = " ".join([fatos["sistema_origem"]] + [a["fabricante"] for a in fatos["aplicacoes"]])
+    eh_acca = bool(re.search(r"\bACCA\b", declarado, re.IGNORECASE))
+    nomes = " ".join(a["nome"] for a in fatos["aplicacoes"])
     if not eh_acca:
-        alertas.append("Programa de origem não identificado como ACCA: confira a rastreabilidade.")
+        if re.search(r"EDIFICIUS|EDILUS|USBIM", nomes, re.IGNORECASE):
+            alertas.append(
+                f"A aplicação se chama '{nomes.strip()}', mas o sistema de origem é "
+                f"'{fatos['sistema_origem']}' e o fabricante não é a ACCA: o arquivo não foi exportado "
+                "por um programa ACCA."
+            )
+        else:
+            alertas.append("Programa de origem não identificado como ACCA: confira a rastreabilidade.")
 
     relatorio.update(
         situacao="REPROVADO" if bloqueantes else "APROVADO",
@@ -318,6 +404,8 @@ def avaliar(caminho: Path) -> Dict[str, Any]:
             c: contagem.get(c, 0) for c in ("IFCPROJECT", "IFCSITE", "IFCBUILDING", "IFCBUILDINGSTOREY")
         },
         classes_construtivas={c: contagem[c] for c in CLASSES_CONSTRUTIVAS if contagem.get(c)},
+        disciplinas_object_type=dict(ots),
+        compativel_motor_clash=not problemas_motor,
         sha256=fatos["sha256"],
         bloqueantes=bloqueantes,
         alertas=alertas,

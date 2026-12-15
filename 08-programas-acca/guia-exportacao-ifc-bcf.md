@@ -39,7 +39,10 @@ O verificador lê só o cabeçalho e as entidades do arquivo STEP (biblioteca pa
 - unidade de comprimento (`IfcSIUnit` com `LENGTHUNIT` e prefixo);
 - presença de `IfcProject`, `IfcSite`, `IfcBuilding` e `IfcBuildingStorey`;
 - contagem das principais classes construtivas e de `IfcOpeningElement`;
-- hash SHA-256 para o manifesto ISO 19650.
+- hash SHA-256 para o manifesto ISO 19650;
+- arquivo completo: encerramento `END-ISO-10303-21;` e nenhum registro, texto ou comentário cortado no fim (exportação interrompida reprova);
+- origem declarada: só conta como ACCA quando a ACCA aparece como sistema de origem ou fabricante da aplicação (nome de programa citado não basta);
+- compatibilidade com o motor de clash (geometria e `ObjectType`), em alertas e no campo `compativel_motor_clash`.
 
 Código de saída `0` = aprovado; `1` = há reprovações bloqueantes (o arquivo não segue para o clash nem para o usBIM).
 
@@ -51,12 +54,29 @@ O motor de clash do repositório (`03-scripts-bim-clash/clash_detection_3d.py`) 
    - com a receita `MergeProjects` do `ifcpatch` (IfcOpenShell), também disponível no Blender + Bonsai; ou
    - pelo programa de coordenação que exporte o modelo federado em IFC.
    Antes, confira que todas as disciplinas usam o **mesmo esquema IFC**, a **mesma unidade** e o **mesmo ponto de origem** (itens 1 e 2 da seção 1).
-2. **Pré-verificar o federado** com `verificar_ifc_acca.py`: ele precisa ter exatamente um `IfcProject`.
+2. **Pré-verificar o federado** com `verificar_ifc_acca.py`: ele precisa ter exatamente um `IfcProject` e o relatório precisa trazer `"compativel_motor_clash": true` (veja o contrato abaixo).
 3. **Rodar o clash** no arquivo federado:
    ```bash
    python3 03-scripts-bim-clash/clash_detection_3d.py --ifc SLMB_FED_R03.ifc --out-json clash_fed_r03.json
    ```
-4. Ao final, rodar o validador de gates (`03-scripts-bim-clash/fluxo_validacao_iso_lo.py`).
+4. **Rodar o validador de gates apontando para esta rodada.** Sem `--ifc` e `--clash-json`, ele audita o relatório RF.14 já registrado no manifesto, e não o modelo recém-exportado:
+   ```bash
+   python3 03-scripts-bim-clash/fluxo_validacao_iso_lo.py --ifc SLMB_FED_R03.ifc --clash-json clash_fed_r03.json
+   ```
+
+### Contrato do motor de clash
+
+O motor `clash_detection_3d.py` só compara o que atende a estas condições. O que fica de fora é **ignorado em silêncio**, e o resultado pode ser "0 clashes" sem nenhuma comparação feita:
+
+| Condição | Exigência do motor | Como conferir |
+|---|---|---|
+| Geometria | Só lê `IfcFacetedBrep`. Sólidos extrudados (`IfcExtrudedAreaSolid`), malhas (`IfcTriangulatedFaceSet`), tipos mapeados (`IfcMappedItem`) e booleanos não são lidos. | Alerta `[Motor de clash] Geometrias que o motor de clash não lê` |
+| Disciplina | Usa o `ObjectType` de cada elemento como código de disciplina: `ARQ`, `EST`, `FUN`, `ILU`, `CER`, `HID` ou `PAV`. Outro valor ou vazio: o elemento não é comparado. | Alerta `[Motor de clash] ObjectType fora dos códigos` e campo `disciplinas_object_type` |
+| Pares comparados | Conflitos rígidos: `EST`, `FUN`, `ILU`, `CER` e `ARQ` contra `HID`. Contatos esperados: `EST`, `FUN`, `CER` e `ILU` contra `PAV`. | Lista `HARD_CLASH_PAIRS` e `CONTACT_INTERFACE_PAIRS` no motor |
+
+Se o verificador indicar `"compativel_motor_clash": false`, **o resultado do motor não vale como coordenação**. Nesse caso:
+- converta a geometria para `IfcFacetedBrep` e preencha o `ObjectType` com o código da disciplina antes de federar; **ou**
+- use uma ferramenta de clash que leia qualquer geometria IFC, como o IfcClash do IfcOpenShell (também no Blender + Bonsai), e registre o resultado nos tópicos BCF.
 
 > Relatórios de clash de disciplinas isoladas servem só para conferência interna de cada equipe. Eles **não substituem** a coordenação multidisciplinar, que exige o modelo federado.
 

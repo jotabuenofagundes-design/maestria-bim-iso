@@ -1,0 +1,55 @@
+{
+  "descricao": "Regras de disciplina do SLMB/UEG para o converter_ifc_motor_clash.py. Avaliadas em ordem; a primeira que casar vence. 'nome_regex' é aplicado ao Name do elemento (sem diferenciar maiúsculas); 'classes' restringe à classe de origem ou à classe do motor.",
+  "regras": [
+    {
+      "descricao": "Drenagem e hidráulica nomeadas HID_*",
+      "nome_regex": "^HID_",
+      "disciplina": "HID"
+    },
+    {
+      "descricao": "Passagens de água, tubos camisa e travessias",
+      "nome_regex": "passagem de [aá]gua|tubo camisa|travessia",
+      "disciplina": "HID"
+    },
+    {
+      "descricao": "Canaletas, caixas, bocas de lobo e dissipadores de drenagem",
+      "nome_regex": "canaleta|caixa (de passagem|coletora)|boca de lobo|dissipador",
+      "disciplina": "HID"
+    },
+    {
+      "descricao": "Iluminação externa (postes LED, refletores, balizadores, luminárias de solo)",
+      "nome_regex": "poste_led|refletor|balizador|luminaria|lumin[aá]ria|ilumina",
+      "disciplina": "ILU"
+    },
+    {
+      "descricao": "Pavimentação e sinalização horizontal",
+      "nome_regex": "cal[cç]ada|cbuq|grama|demarca|vagas?\\b|eixo das vias|rotat[oó]ria|corredor de circula|estacionamento|passagem interna|faixas? de pedestre|rebaixo de cal|^acesso pt",
+      "disciplina": "PAV"
+    },
+    {
+      "descricao": "Blocos e estacas",
+      "nome_regex": "^(bloco|estaca)\\b",
+      "disciplina": "FUN"
+    },
+    {
+      "descricao": "Pilares e baldrames do muro",
+      "nome_regex": "^(pilar|baldrame)\\b",
+      "disciplina": "EST"
+    },
+    {
+      "descricao": "Cercamento: gradis, montantes, portões, chumbadores e fixações",
+      "nome_regex": "gradil|montante|port[aã]o|chumbador|fixa[cç][aã]o|^poste pt",
+      "disciplina": "CER"
+    },
+    {
+      "descricao": "Muretas, rodapés estanques e pingadeiras",
+      "nome_regex": "mureta|rodap[eé]|pingadeira",
+      "disciplina": "ARQ"
+    },
+    {
+      "descricao": "Volume da edificação do Hospital Veterinário",
+      "nome_regex": "volume do pr[eé]dio",
+      "disciplina": "ARQ"
+    }
+  ]
+}
